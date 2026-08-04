@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- CANVAS_HEIGHT: 600 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capstone 项目路线图</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+        }
+        #container {
+            width: 100%;
+            max-width: 880px;
+            height: 600px;
+            margin: 0 auto;
+            padding: 8px 14px 8px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 { font-size: 18px; color: #3949ab; margin-bottom: 2px; }
+        .subtitle { font-size: 12px; color: #6c757d; margin-bottom: 4px; }
+        #toolbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        button {
+            background: #3949ab;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        button:hover { background: #303f9f; }
+        #toolbar .hint { font-size: 12px; color: #6c757d; }
+        #main { flex: 1; display: flex; gap: 10px; min-height: 0; }
+        #diagram {
+            flex: 1 1 auto;
+            min-width: 0;
+            background: #eef3fb;
+            border: 1px solid #dbe3f0;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #diagram svg { max-width: 100%; }
+        #panel {
+            flex: 0 0 292px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 12px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #334155;
+        }
+        #panel h3 { font-size: 14px; color: #3949ab; margin-bottom: 6px; }
+        #panel h4 { font-size: 13px; color: #3949ab; margin: 8px 0 3px; }
+        #panel ul { padding-left: 18px; margin: 3px 0 6px; }
+        #panel li { margin-bottom: 2px; }
+        #panel .chip {
+            display: inline-block;
+            background: #e8eaf6;
+            color: #3949ab;
+            border-radius: 10px;
+            padding: 1px 8px;
+            font-size: 11.5px;
+            margin: 4px 0;
+        }
+        #panel .deliv {
+            background: #fff8e1;
+            border-left: 3px solid #ffb300;
+            padding: 5px 8px;
+            border-radius: 3px;
+            margin: 4px 0 6px;
+        }
+        #panel .chain {
+            background: #eef3fb;
+            border-left: 3px solid #4682b4;
+            padding: 5px 8px;
+            border-radius: 3px;
+            margin-top: 6px;
+            font-size: 12px;
+        }
+        #panel .warn {
+            background: #ffebee;
+            border-left: 3px solid #d32f2f;
+            padding: 5px 8px;
+            border-radius: 3px;
+            margin-top: 6px;
+        }
+        .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; margin-bottom: 8px; }
+        .legend span { display: inline-flex; align-items: center; gap: 4px; }
+        .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+        #tooltip {
+            position: fixed;
+            pointer-events: none;
+            background: #263238;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-family: Arial, 'Microsoft YaHei', sans-serif;
+            font-size: 12px;
+            max-width: 270px;
+            line-height: 1.5;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 99;
+        }
+        .node { cursor: pointer; }
+        /* 评估 ⇄ 安全 迭代高亮 */
+        .node.iter-hl rect, .node.iter-hl polygon {
+            stroke: #fb8c00 !important;
+            stroke-width: 4px !important;
+            filter: drop-shadow(0 0 5px rgba(251, 140, 0, 0.75));
+        }
+        /* 点击节点的短暂高亮 */
+        .node.picked rect, .node.picked polygon {
+            stroke: #3949ab !important;
+            stroke-width: 4px !important;
+        }
+    </style>
+    <script>
+        // Mermaid click 指令的全局回调（须在渲染前存在于 window 上）
+        window.__simClick = function (id) { if (window.__simHandler) window.__simHandler(id); };
+    </script>
+</head>
+<body>
+    <div id="container">
+        <h1>Capstone 项目路线图</h1>
+        <div class="subtitle">七个环节按序推进，证据链逐环累积；红色虚线是评估与安全之间的回炉路径——二者是迭代关系，不是单向关卡。</div>
+        <div id="toolbar">
+            <button id="btnAll">全部展开：七环节出站标准对照</button>
+            <button id="btnReset">回到总览</button>
+            <span class="hint">点击环节或交付物节点查看详情；悬停 / 点击红色虚线查看回炉触发条件</span>
+        </div>
+        <div id="main">
+            <div id="diagram"></div>
+            <div id="panel"></div>
+        </div>
+    </div>
+    <div id="tooltip"></div>
+
+    <script src="../lib/mermaid.min.js"></script>
+    <script type="module">
+        // CANVAS_HEIGHT: 600
+        const CANVAS_HEIGHT = 600;
+
+        const mermaid = window.mermaid;
+
+        const MERMAID_SRC = `flowchart LR
+    subgraph G1[" "]
+        direction TD
+        S1["① 需求分析"]:::st1
+        D1["交付物<br/>任务规格与成功标准"]:::dl1
+        S1 --- D1
+    end
+    subgraph G2[" "]
+        direction TD
+        S2["② 设计画布"]:::st2
+        D2["交付物<br/>Agent Design Canvas"]:::dl2
+        S2 --- D2
+    end
+    subgraph G3[" "]
+        direction TD
+        S3["③ 工具清单"]:::st3
+        D3["交付物<br/>工具清单与 Schema 草案"]:::dl3
+        S3 --- D3
+    end
+    subgraph G4[" "]
+        direction TD
+        S4["④ 评估方案"]:::st4
+        D4["交付物<br/>黄金集与评估管线"]:::dl4
+        S4 --- D4
+    end
+    subgraph G5[" "]
+        direction TD
+        S5["⑤ 安全审查"]:::st5
+        D5["交付物<br/>威胁模型与护栏清单"]:::dl5
+        S5 --- D5
+    end
+    subgraph G6[" "]
+        direction TD
+        S6["⑥ 部署清单"]:::st6
+        D6["交付物<br/>部署清单与回滚方案"]:::dl6
+        S6 --- D6
+    end
+    subgraph G7[" "]
+        direction TD
+        S7["⑦ 演示与复盘"]:::st7
+        D7["交付物<br/>演示材料与复盘报告"]:::dl7
+        S7 --- D7
+    end
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S4 --> S5
+    S5 --> S6
+    S6 --> S7
+    S5 -.->|"评估暴露风险时回炉"| S4
+
+    classDef st1 fill:#4682B4,stroke:#2f5d7c,stroke-width:2px,color:#fff,font-size:16px
+    classDef st2 fill:#483D8B,stroke:#332a66,stroke-width:2px,color:#fff,font-size:16px
+    classDef st3 fill:#1E90FF,stroke:#1668b4,stroke-width:2px,color:#fff,font-size:16px
+    classDef st4 fill:#008B8B,stroke:#016060,stroke-width:2px,color:#fff,font-size:16px
+    classDef st5 fill:#5C6BC0,stroke:#3f4a8c,stroke-width:2px,color:#fff,font-size:16px
+    classDef st6 fill:#3949AB,stroke:#28327a,stroke-width:2px,color:#fff,font-size:16px
+    classDef st7 fill:#9370DB,stroke:#6b4fa3,stroke-width:2px,color:#fff,font-size:16px
+    classDef dl1 fill:#FFD700,stroke:#c7a400,stroke-width:1.5px,color:#3e2723,font-size:14px
+    classDef dl2 fill:#FFB300,stroke:#c68800,stroke-width:1.5px,color:#3e2723,font-size:14px
+    classDef dl3 fill:#FFA000,stroke:#c67a00,stroke-width:1.5px,color:#3e2723,font-size:14px
+    classDef dl4 fill:#FB8C00,stroke:#c66a00,stroke-width:1.5px,color:#fff,font-size:14px
+    classDef dl5 fill:#F57C00,stroke:#bf6100,stroke-width:1.5px,color:#fff,font-size:14px
+    classDef dl6 fill:#FF8A65,stroke:#d9653f,stroke-width:1.5px,color:#3e2723,font-size:14px
+    classDef dl7 fill:#B8860B,stroke:#8a6508,stroke-width:1.5px,color:#fff,font-size:14px
+    classDef stageBox fill:#f7f9ff,stroke:#c5cae9,stroke-width:1px
+    class G1,G2,G3,G4,G5,G6,G7 stageBox
+
+    click S1 call __simClick()
+    click S2 call __simClick()
+    click S3 call __simClick()
+    click S4 call __simClick()
+    click S5 call __simClick()
+    click S6 call __simClick()
+    click S7 call __simClick()
+    click D1 call __simClick()
+    click D2 call __simClick()
+    click D3 call __simClick()
+    click D4 call __simClick()
+    click D5 call __simClick()
+    click D6 call __simClick()
+    click D7 call __simClick()
+
+    linkStyle default stroke:#999,stroke-width:2px,font-size:14px
+    linkStyle 13 stroke:#d32f2f,stroke-width:2.5px`;
+
+        // 环节数据：交付物、出站标准、对应章节（第 13 章小节）
+        const STAGES = [
+            {
+                id: 'S1', delivId: 'D1', name: '① 需求分析',
+                delivName: '任务规格与成功标准',
+                delivDesc: '一页纸任务规格：用户是谁、输入输出是什么、怎样算成功。',
+                exits: [
+                    '任务可被客观评估，没有"好用""智能"这类模糊词',
+                    '成功标准量化为可测指标（准确率、时延、成本上限）',
+                    '明确边界：写清智能体不做什么'
+                ],
+                chapter: '第 13 章 · 需求分析（Requirements Analysis）'
+            },
+            {
+                id: 'S2', delivId: 'D2', name: '② 设计画布',
+                delivName: 'Agent Design Canvas',
+                delivDesc: '把角色、目标、工具、记忆、评估位等要素一次性摆到同一张画布上。',
+                exits: [
+                    '画布各格全部填写，没有空格留到"以后再说"',
+                    '每个设计决策都能回指到需求分析的某一条',
+                    '团队凭画布即可分工，无需口头补充'
+                ],
+                chapter: '第 13 章 · 智能体设计画布（Agent Design Canvas）'
+            },
+            {
+                id: 'S3', delivId: 'D3', name: '③ 工具清单',
+                delivName: '工具清单与 Schema 草案',
+                delivDesc: '每个工具的名称、参数、返回、错误语义与幂等性说明。',
+                exits: [
+                    '每个工具都有 JSON Schema 草案，描述写给模型看',
+                    '幂等性与失败时的行为写明，没有"万能工具"',
+                    '工具数量克制：宁少勿多，避免选择困难'
+                ],
+                chapter: '第 13 章 · 工具清单设计（Tool Inventory Design）'
+            },
+            {
+                id: 'S4', delivId: 'D4', name: '④ 评估方案',
+                delivName: '黄金集与评估管线',
+                delivDesc: '覆盖关键场景的黄金数据集，外加可一键运行的回归评估流程。',
+                exits: [
+                    '黄金集覆盖关键场景与已知边界 case',
+                    '指标门槛数值化（如黄金集通过率不低于 90%）',
+                    '回归评估可重复运行，结果可对比、可归因'
+                ],
+                chapter: '第 13 章 · 评估方案（Evaluation Plan）'
+            },
+            {
+                id: 'S5', delivId: 'D5', name: '⑤ 安全审查',
+                delivName: '威胁模型与护栏清单',
+                delivDesc: '逐项列出注入、外泄、越权等威胁及对应的护栏与负责人。',
+                exits: [
+                    '威胁模型覆盖提示注入、数据外泄、动作越权',
+                    '每层护栏有明确实现位置与负责人',
+                    '红队用例全部跑过一遍并记录结果'
+                ],
+                chapter: '第 13 章 · 安全审查（Safety Review）'
+            },
+            {
+                id: 'S6', delivId: 'D6', name: '⑥ 部署清单',
+                delivName: '部署清单与回滚方案',
+                delivDesc: '上线前的核对清单：密钥、限流、审计、回滚，一个都不能少。',
+                exits: [
+                    '黄金集通过率过门槛才允许进入部署',
+                    '密钥管理、限流、审计追踪全部就位',
+                    '回滚方案真实演练过，不是纸面承诺'
+                ],
+                chapter: '第 13 章 · 部署清单（Deployment Checklist）'
+            },
+            {
+                id: 'S7', delivId: 'D7', name: '⑦ 演示与复盘',
+                delivName: '演示材料与复盘报告',
+                delivDesc: '可复现的演示，加上记录权衡与教训的复盘报告。',
+                exits: [
+                    '演示路径可复现，不依赖临场运气',
+                    '复盘写清每个权衡的理由与代价',
+                    '移交文档齐全，别人能接手继续迭代'
+                ],
+                chapter: '第 13 章 · 演示与文档（Demo and Documentation）/ 项目复盘（Capstone Retrospective）'
+            }
+        ];
+        const STAGE_BY_ID = {};
+        STAGES.forEach((s, i) => { STAGE_BY_ID[s.id] = i; STAGE_BY_ID[s.delivId] = i; });
+
+        const diagramEl = document.getElementById('diagram');
+        const panel = document.getElementById('panel');
+        const tooltip = document.getElementById('tooltip');
+        let backflowActive = false;
+        let pickedId = null;
+
+        mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: 'loose',
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                subGraphTitleMargin: { top: 10, bottom: 14 }
+            }
+        });
+
+        function showOverview() {
+            backflowActive = false;
+            panel.innerHTML = `
+                <h3>如何阅读这张路线图</h3>
+                <div class="legend">
+                    <span><i class="dot" style="background:#4682B4"></i>主链路环节（冷色）</span>
+                    <span><i class="dot" style="background:#FFB300"></i>交付物（暖色）</span>
+                    <span><i class="dot" style="background:#d32f2f"></i>回炉路径（红虚线）</span>
+                </div>
+                <p>Capstone 项目按 <strong>需求分析 → 设计画布 → 工具清单 → 评估方案 → 安全审查 → 部署清单 → 演示与复盘</strong> 七个环节推进，顺序不可随意调换：每个环节的交付物，都是下一环节的输入。</p>
+                <ul>
+                    <li><strong>点击环节节点</strong>：查看交付物、出站标准与对应章节</li>
+                    <li><strong>点击交付物节点</strong>：聚焦该交付物的内容要点</li>
+                    <li><strong>悬停红色虚线</strong>：查看回炉触发条件</li>
+                    <li><strong>点击红色虚线</strong>：理解评估 ⇄ 安全的迭代关系</li>
+                    <li><strong>全部展开</strong>：对照七个环节的出站标准</li>
+                </ul>
+                <div class="chain">记住主线：证据链逐环累积——前面环节的交付物质量，决定后面环节能不能走通。</div>`;
+            applyMarks();
+        }
+
+        function showStage(id, focusDeliv) {
+            const i = STAGE_BY_ID[id];
+            if (i === undefined) return;
+            backflowActive = false;
+            pickedId = STAGES[i].id;
+            const s = STAGES[i];
+            const chain = STAGES.slice(0, i + 1).map(x => x.delivName).join(' → ');
+            panel.innerHTML = `
+                <h3>${s.name}${focusDeliv ? ' · 交付物' : ''}</h3>
+                <div class="chip">${s.chapter}</div>
+                <div class="deliv"><strong>交付物：${s.delivName}</strong><br/>${s.delivDesc}</div>
+                <h4>出站标准（满足才可进入下一环节）</h4>
+                <ul>${s.exits.map(e => `<li>${e}</li>`).join('')}</ul>
+                <div class="chain"><strong>证据链累积到此：</strong><br/>${chain}</div>`;
+            applyMarks();
+        }
+
+        function showAll() {
+            backflowActive = false;
+            pickedId = null;
+            panel.innerHTML = `
+                <h3>七环节出站标准对照</h3>
+                ${STAGES.map(s => `
+                    <h4>${s.name} <span style="color:#6c757d;font-weight:400">→ ${s.delivName}</span></h4>
+                    <ul>${s.exits.map(e => `<li>${e}</li>`).join('')}</ul>`).join('')}
+                <div class="chain">共同原则：每一环的出站标准都是下一环的入场券；任何一环放水，代价都在后面加倍偿还。</div>`;
+            applyMarks();
+        }
+
+        function showBackflow() {
+            backflowActive = true;
+            pickedId = null;
+            panel.innerHTML = `
+                <h3>评估 ⇄ 安全：迭代关系</h3>
+                <div class="warn"><strong>触发条件：</strong>回归评估暴露高风险失败案例，或安全审查发现新的威胁场景时，必须带着问题回到上一环，而不是带病进入部署。</div>
+                <h4>这个循环怎么转</h4>
+                <ul>
+                    <li>评估跑出的失败案例 → 转化为安全审查的新威胁用例</li>
+                    <li>安全审查加上的护栏 → 必须回到评估管线重新回归</li>
+                    <li>循环往复，直到风险清单清零、黄金集通过率稳定过门槛</li>
+                </ul>
+                <div class="chain">在真实项目里，评估方案与安全审查之间要往返多轮——把这条虚线画成单向箭头，是初学者最常见的误解。</div>`;
+            applyMarks();
+        }
+
+        // 重绘后重新挂上动态高亮
+        function applyMarks() {
+            diagramEl.querySelectorAll('.node.iter-hl').forEach(n => n.classList.remove('iter-hl'));
+            diagramEl.querySelectorAll('.node.picked').forEach(n => n.classList.remove('picked'));
+            if (backflowActive) ['S4', 'S5'].forEach(markNode);
+            if (pickedId) markNode(pickedId);
+        }
+        function markNode(nodeId) {
+            diagramEl.querySelectorAll('.node').forEach(n => {
+                const m = /^flowchart-([A-Za-z0-9_]+)-\d+$/.exec(n.id || '');
+                if (m && m[1] === nodeId) n.classList.add(backflowActive && (nodeId === 'S4' || nodeId === 'S5') ? 'iter-hl' : 'picked');
+            });
+        }
+
+        window.__simHandler = function (id) { showStage(id, /^D/.test(id)); };
+
+        // 事件委托兜底（click 指令之外的保险）+ 回流虚线交互
+        diagramEl.addEventListener('click', (e) => {
+            const backEl = e.target.closest && e.target.closest('.backflow');
+            if (backEl) { showBackflow(); return; }
+            const g = e.target.closest && e.target.closest('.node');
+            if (g) {
+                const m = /^flowchart-([A-Za-z0-9_]+)-\d+$/.exec(g.id || '');
+                if (m && STAGE_BY_ID[m[1]] !== undefined) showStage(m[1], /^D/.test(m[1]));
+            }
+        });
+
+        function showTip(html, x, y) {
+            tooltip.innerHTML = html;
+            tooltip.style.opacity = '1';
+            const w = tooltip.offsetWidth, h = tooltip.offsetHeight;
+            tooltip.style.left = Math.min(x + 14, window.innerWidth - w - 10) + 'px';
+            tooltip.style.top = Math.min(y + 14, window.innerHeight - h - 10) + 'px';
+        }
+        function hideTip() { tooltip.style.opacity = '0'; }
+
+        let renderSeq = 0;
+        async function renderGraph() {
+            const { svg } = await mermaid.render('capGraph' + (renderSeq++), MERMAID_SRC);
+            diagramEl.innerHTML = svg;
+            postRender();
+        }
+
+        function postRender() {
+            // 定位回流虚线（含"回炉"字样的边标签对应的边路径）
+            const labels = Array.from(diagramEl.querySelectorAll('.edgeLabel'));
+            const idx = labels.findIndex(l => l.textContent.includes('回炉'));
+            const paths = Array.from(diagramEl.querySelectorAll('.edgePath'));
+            if (idx >= 0 && paths[idx]) {
+                [paths[idx], labels[idx]].forEach(el => {
+                    el.classList.add('backflow');
+                    el.style.cursor = 'pointer';
+                    el.addEventListener('mouseenter', (e) => showTip(
+                        '<strong>回炉触发条件</strong><br/>评估暴露高风险失败案例，或安全审查发现新威胁场景时，带着问题返回上一环返工。',
+                        e.clientX, e.clientY));
+                    el.addEventListener('mousemove', (e) => showTip(tooltip.innerHTML, e.clientX, e.clientY));
+                    el.addEventListener('mouseleave', hideTip);
+                    el.addEventListener('click', (e) => { e.stopPropagation(); showBackflow(); });
+                });
+            }
+            applyMarks();
+        }
+
+        document.getElementById('btnAll').addEventListener('click', showAll);
+        document.getElementById('btnReset').addEventListener('click', showOverview);
+
+        renderGraph();
+        showOverview();
+
+        // 窗口缩放时重绘 Mermaid，保持响应式
+        let rsz;
+        window.addEventListener('resize', () => {
+            clearTimeout(rsz);
+            rsz = setTimeout(renderGraph, 250);
+        });
+    </script>
+</body>
+</html>

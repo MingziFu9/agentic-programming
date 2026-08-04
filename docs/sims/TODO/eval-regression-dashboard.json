@@ -1,0 +1,15 @@
+{
+  "sim_id": "eval-regression-dashboard",
+  "diagram_name": "评估回归看板",
+  "chapter_number": 13,
+  "chapter_title": "综合实战项目 Capstone Project",
+  "chapter_dir": "13-capstone-project",
+  "chapter_rel_dir": "chapters/13-capstone-project",
+  "library": "Chart.js",
+  "bloom_level": null,
+  "bloom_verb": null,
+  "learning_objective": null,
+  "completion_status": "specified",
+  "extracted_date": "2026-08-04",
+  "specification": "Type: chart\n**sim-id:** eval-regression-dashboard<br/>\n**Library:** Chart.js<br/>\n**Status:** Specified\n\n**学习目标：** 分析（Analyzing）智能体迭代过程中任务成功率、事实准确率、成本三类指标随版本变更的联动关系，评估（Evaluating）\"改提示词\"\"换模型\"等变更的真实收益。\n\n**画面与布局：** 画布 880×500，响应式适应窗口缩放。主图为多序列折线图，横轴为版本 v0.1–v1.0，纵轴为百分比；三条序列分别为主题覆盖率、事实准确率、单周成本（成本归一化到百分比刻度）。各版本节点上方标注该版本的变更内容（如 v0.4\"重写工具描述\"）。图例可点击切换序列显隐。\n\n**交互控制：** 点击图例显示/隐藏对应序列；悬停任一版本节点，浮层显示该版本三项指标值与变更说明；点击节点，下方详情面板展开该版本变更的因果分析（如\"v0.4 重写工具描述后覆盖率上升、成本下降——模型减少了误调用\"）；\"对比模式\"开关并排显示 v0.1 与当前版本的雷达对比。\n\n**行为：** 用户可观察到一个关键模式：v0.6\"升级旗舰模型\"使事实准确率微升但成本显著上升，而 v0.4\"重写工具描述\"以零成本换来更大收益——直观支撑\"上下文与工具工程的收益常大于换模型\"的复盘结论。\n\n**实现要点：** Chart.js line 类型；九个版本的指标与变更说明内置为 JSON；成本序列用第二 y 轴或归一化处理；详情面板为 HTML div；resize 时调用 chart.resize()。"
+}

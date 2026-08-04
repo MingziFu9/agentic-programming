@@ -1,0 +1,24 @@
+{
+  "title": "评估回归看板",
+  "description": "评估回归看板",
+  "creator": "智能体编程 Agentic Programming",
+  "author": "《智能体编程》编写组",
+  "date": "2026-08-04",
+  "subject": [
+    "智能体编程 Agentic Programming"
+  ],
+  "type": "Interactive Simulation",
+  "format": "text/html",
+  "language": "en",
+  "rights": "CC BY-NC-SA 4.0",
+  "identifier": "eval-regression-dashboard",
+  "library": "Chart.js",
+  "bloomLevel": "TBD",
+  "bloomVerb": "TBD",
+  "completion_status": "built",
+  "canvasHeight": 500,
+  "chapter_number": 13,
+  "chapter_title": "综合实战项目 Capstone Project",
+  "chapter_dir": "13-capstone-project",
+  "chapter_rel_dir": "chapters/13-capstone-project"
+}

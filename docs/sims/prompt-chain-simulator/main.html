@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>提示词链与巨型提示词对比模拟</title>
+    <script src="../lib/p5.js"></script>
+    <style>
+        body { margin: 0; padding: 0; font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif; }
+        main { position: relative; }
+    </style>
+</head>
+<body>
+    <main></main>
+    <script>
+'use strict';
+/* =====================================================================
+   提示词链与巨型提示词对比模拟（第 3 章 提示词工程）
+   同一个多职责任务，分别用「巨型提示词」和「提示词链」执行；
+   注入故障后对比：巨型模式下错误被静默吞掉、格式完美但内容错误，
+   链式模式下错误被校验关卡当场拦截、流程中止且可精确定位。
+   ===================================================================== */
+
+// ===== 画布尺寸约定（canvasHeight 与 metadata.json 保持一致）=====
+const DRAW_HEIGHT = 430;      // 绘制区高度
+const CONTROL_HEIGHT = 110;   // 控制区高度
+let canvasWidth = 920;        // 初始宽度（运行时取容器宽度，响应式）
+let drawHeight = DRAW_HEIGHT;
+let controlHeight = CONTROL_HEIGHT;
+let canvasHeight = drawHeight + controlHeight;  // 430 + 110 = 540
+const margin = 15;
+const defaultTextSize = 16;
+
+// 主题色：与教材 indigo/orange 协调，全部使用 CSS 命名色
+const COL = {
+  primary: 'indigo', accent: 'darkorange',
+  pending: 'lightgray', running: 'dodgerblue', passed: 'seagreen', blocked: 'crimson',
+  ink: 'black', sub: 'darkslategray', border: 'silver', panel: 'white', hint: 'dimgray'
+};
+let colCache = {}; // p5.Color 缓存，用于 250ms 状态过渡动画
+
+// ===== 内置任务与步骤脚本（正常 / 故障两组数据）=====
+const TASK_INPUT = '输入工单邮件：「我要退订上个月的 Pro 套餐并申请退款。」';
+const STEPS = [
+  { name: '分类', tier: '小模型',
+    prompt: '只做意图分类：从固定枚举中选一个类别，输出 JSON，不回答用户。（约 60 字）',
+    okOut: '输出 {"category":"退款申请"}，置信度 0.93',
+    faultOut: '输出 {"category":"产品咨询"} —— 误判（邮件实为退款诉求）' },
+  { name: '校验 1', tier: '小模型（规则）',
+    prompt: '确定性规则校验：类别必须在枚举内，且不得与邮件关键词冲突。（约 45 字）',
+    okOut: '通过：类别合法，与关键词无冲突',
+    faultOut: '拦截：分类结果非法 —— 邮件含「退款」关键词，与「产品咨询」冲突' },
+  { name: '抽取', tier: '中模型',
+    prompt: '抽取 order_id / plan / refund_amount 三个字段，缺失输出 null，禁止编造。（约 70 字）',
+    okOut: '输出 {"order_id":"A-10293","plan":"Pro","refund_amount":199.00}',
+    faultOut: '输出 {"order_id":"A-10293","plan":"Pro","refund_amount":null} —— 缺字段' },
+  { name: '校验 2', tier: '小模型（规则）',
+    prompt: '必填字段非空、金额格式合法，任一不满足即驳回。（约 40 字）',
+    okOut: '通过：三个字段齐备，金额格式合法',
+    faultOut: '拦截：缺少必填字段 refund_amount' },
+  { name: '起草', tier: '大模型',
+    prompt: '基于已校验 JSON 起草 150 字内回复，语气温和并承诺退款时限。（约 90 字）',
+    okOut: '草稿：「您好，已受理订单 A-10293 的退款 ¥199.00，将于 3 个工作日内原路退回……」',
+    faultOut: '' }
+];
+const MONOLITH = {
+  name: '巨型提示词', tier: '大模型（被迫全程高档）',
+  prompt: '一个约 800 字的提示词包揽分类、校验、抽取、再校验与起草；职责混杂，无法分级用模。',
+  duties: '职责混杂：分类 ＋ 校验 ＋ 抽取 ＋ 校验 ＋ 起草（全部塞进一个 Prompt）',
+  outputs: {
+    none: [
+      '输出《退款受理回复》：「已受理订单 A-10293 的退款 ¥199.00，3 个工作日内退回……」',
+      '结果碰巧正确，但过程完全是黑箱：无法观察中间步骤。'
+    ],
+    misclassify: [
+      '输出《产品咨询答复》：「感谢您的咨询！Pro 套餐包含 50 席位，支持……」',
+      '一份格式完美的错误报告：分类在框内被静默误判为「产品咨询」，',
+      '没有任何环节发现 —— 错误被吞掉，且巨型框内无节点可定位。'
+    ],
+    missing: [
+      '输出《退款受理回复》：「……退款金额：¥ —— ，将尽快为您退回……」',
+      '缺失字段 refund_amount 被静默留空，无人发现，格式依旧完美。'
+    ]
+  }
+};
+const FAULT_OPTIONS = [
+  { id: 'none', label: '无故障' },
+  { id: 'misclassify', label: '分类误判' },
+  { id: 'missing', label: '抽取缺字段' }
+];
+
+// ===== 运行状态 =====
+let mode = 'chain';              // 'mono' | 'chain'
+let fault = 'none';
+let nodeStatus = [];             // [{cur, prev, changedAt}] —— 灰=待执行 蓝=执行中 绿=通过 红=拦截
+let monoStatus = { cur: 'pending', prev: 'pending', changedAt: 0 };
+let runPhase = 'idle';           // idle | running | done | blocked
+let events = [], evIdx = 0, elapsed = 0;
+let outputLines = [];            // [{text, color}]
+let verdict = null;              // {text, color}
+let selected = -1;               // 选中的节点索引；99 = 巨型框
+let modeToggleRects = [], nodeRects = [], monoRect = null;
+let runBtn, faultSel;
+let mouseOverCanvas = false;
+const STEP_MS = 620;             // 每个节点的执行时长
+const GAP_MS = 120;              // 节点之间的间隔
+const TRANSITION_MS = 250;       // 状态颜色过渡动画时长
+
+// ===== 工具函数 =====
+function wrapLines(s, maxW) {
+  const lines = [];
+  let cur = '';
+  for (const ch of s) {
+    if (ch === '\n') { lines.push(cur); cur = ''; continue; }
+    if (cur && textWidth(cur + ch) > maxW) { lines.push(cur); cur = ch; }
+    else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function inRect(px, py, r) { return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h; }
+function T(s, x, y) { noStroke(); text(s, x, y); }
+
+function layout() {
+  const leftW = Math.round((canvasWidth - 3 * margin) * 0.56);
+  const rightX = margin * 2 + leftW;
+  const rightW = canvasWidth - rightX - margin;
+  return { leftX: margin, leftW, rightX, rightW };
+}
+
+// ===== p5 生命周期 =====
+function setup() {
+  updateCanvasSize();
+  const cnv = createCanvas(canvasWidth, canvasHeight);
+  cnv.parent(document.querySelector('main'));
+  cnv.mouseOver(() => mouseOverCanvas = true);
+  cnv.mouseOut(() => mouseOverCanvas = false);
+
+  for (const k of ['pending', 'running', 'passed', 'blocked']) colCache[k] = color(COL[k]);
+
+  runBtn = createButton('运行');
+  runBtn.parent(document.querySelector('main'));
+  runBtn.style('font-size', '14px');
+  runBtn.mousePressed(startRun);
+
+  faultSel = createSelect();
+  faultSel.parent(document.querySelector('main'));
+  for (const f of FAULT_OPTIONS) faultSel.option(f.label, f.id);
+  faultSel.selected('none');
+  faultSel.style('font-size', '13px');
+  faultSel.changed(() => { fault = faultSel.value(); resetRun(); });
+
+  resetRun();
+  repositionControls();
+  describe('提示词链与巨型提示词对比模拟：切换两种模式运行同一工单任务，注入故障后观察巨型提示词如何静默吞掉错误、提示词链如何被校验关卡当场拦截。', LABEL);
+}
+
+function updateCanvasSize() {
+  const container = document.querySelector('main');
+  if (container) canvasWidth = container.offsetWidth;
+}
+function repositionControls() {
+  const L = layout();
+  runBtn.position(10, drawHeight + 8);
+  faultSel.position(L.rightX + 2, 330);
+}
+function windowResized() {
+  updateCanvasSize();
+  resizeCanvas(canvasWidth, canvasHeight);
+  repositionControls();
+}
+
+// ===== 运行控制 =====
+function resetRun() {
+  nodeStatus = STEPS.map(() => ({ cur: 'pending', prev: 'pending', changedAt: 0 }));
+  monoStatus = { cur: 'pending', prev: 'pending', changedAt: 0 };
+  runPhase = 'idle';
+  events = []; evIdx = 0; elapsed = 0;
+  outputLines = [];
+  verdict = null;
+  selected = -1;
+}
+function setNode(k, st) {
+  nodeStatus[k] = { cur: st, prev: nodeStatus[k].cur, changedAt: millis() };
+}
+function setMono(st) {
+  monoStatus = { cur: st, prev: monoStatus.cur, changedAt: millis() };
+}
+function blockedIndex() {
+  return fault === 'misclassify' ? 1 : (fault === 'missing' ? 3 : -1);
+}
+function pushOut(text, col) {
+  outputLines.push({ text, color: col });
+}
+function startRun() {
+  resetRun();
+  runPhase = 'running';
+  if (mode === 'mono') {
+    events.push({ t: 0, act: () => setMono('running') });
+    events.push({ t: 1500, act: resolveMono });
+  } else {
+    const bi = blockedIndex();
+    let t = 0;
+    for (let i = 0; i < STEPS.length; i++) {
+      const k = i;
+      events.push({ t: t, act: () => setNode(k, 'running') });
+      events.push({ t: t + STEP_MS, act: () => resolveNode(k) });
+      t += STEP_MS + GAP_MS;
+      if (k === bi) break; // 被拦截后流程中止
+    }
+  }
+}
+function resolveNode(k) {
+  const s = STEPS[k];
+  if (k === blockedIndex()) {
+    setNode(k, 'blocked');
+    pushOut(s.name + '：' + s.faultOut, COL.blocked);
+    verdict = {
+      text: '流程中止：' + (fault === 'misclassify' ? '分类结果非法' : '缺少必填字段 refund_amount') +
+            '。故障被拦截在「' + s.name + '」，未产生任何对外输出 —— 错误可以被精确定位。',
+      color: COL.blocked
+    };
+    runPhase = 'blocked';
+    return;
+  }
+  setNode(k, 'passed');
+  const useFault = (fault === 'misclassify' && k === 0) || (fault === 'missing' && k === 2);
+  pushOut(s.name + '：' + (useFault ? s.faultOut : s.okOut), COL.sub);
+  if (k === STEPS.length - 1) {
+    verdict = { text: '链路执行完成：5 步各司其职，任何一步出错都能精确定位到具体节点。', color: COL.passed };
+    runPhase = 'done';
+  }
+}
+function resolveMono() {
+  setMono('passed');
+  const lines = MONOLITH.outputs[fault];
+  for (const ln of lines) pushOut(ln, fault === 'none' ? COL.sub : COL.accent);
+  verdict = fault === 'none'
+    ? { text: '执行完成 —— 但过程是黑箱：无法观察中间步骤，也无法分级用模。', color: COL.passed }
+    : { text: '错误被静默吞掉：输出格式完美、内容错误，巨型框内没有任何环节能发现或定位它。', color: COL.accent };
+  runPhase = 'done';
+}
+function processEvents() {
+  if (runPhase !== 'running') return;
+  if (mouseOverCanvas) elapsed += deltaTime; // 鼠标离开画布时暂停推进，节省资源
+  while (evIdx < events.length && events[evIdx].t <= elapsed) {
+    events[evIdx].act();
+    evIdx++;
+  }
+}
+
+// ===== 交互 =====
+function mousePressed() {
+  if (mouseX < 0 || mouseX > canvasWidth || mouseY < 0 || mouseY > drawHeight) return;
+  for (const r of modeToggleRects) {
+    if (inRect(mouseX, mouseY, r)) {
+      if (mode !== r.mode) { mode = r.mode; resetRun(); }
+      return;
+    }
+  }
+  if (mode === 'chain') {
+    for (let i = 0; i < nodeRects.length; i++) {
+      if (inRect(mouseX, mouseY, nodeRects[i])) { selected = i; return; }
+    }
+  } else if (monoRect && inRect(mouseX, mouseY, monoRect)) {
+    selected = 99;
+    return;
+  }
+}
+
+// ===== 绘制 =====
+function nodeFillColor(ns) {
+  const dt = millis() - ns.changedAt;
+  if (ns.prev === ns.cur || dt >= TRANSITION_MS) return colCache[ns.cur];
+  return lerpColor(colCache[ns.prev], colCache[ns.cur], dt / TRANSITION_MS);
+}
+function textColorFor(status) { return status === 'pending' ? COL.ink : 'white'; }
+
+function draw() {
+  // 容器宽度变化时自适应（含非 window 事件的 iframe 宽度变化）
+  const container = document.querySelector('main');
+  if (container && container.offsetWidth !== canvasWidth) {
+    canvasWidth = container.offsetWidth;
+    resizeCanvas(canvasWidth, canvasHeight);
+    repositionControls();
+  }
+  processEvents();
+
+  const L = layout();
+
+  // 绘制区与控制区底色（MicroSim 统一风格）
+  fill('aliceblue'); stroke('silver');
+  rect(0, 0, canvasWidth, drawHeight);
+  fill('white');
+  rect(0, drawHeight, canvasWidth, controlHeight);
+
+  // 标题
+  noStroke(); fill(COL.ink);
+  textSize(canvasWidth < 600 ? 16 : 20);
+  textStyle(BOLD); textAlign(CENTER, TOP);
+  T('提示词链 vs 巨型提示词：故障隔离对比', canvasWidth / 2, 10);
+  textStyle(NORMAL);
+
+  drawModeToggle();
+
+  // 任务输入行
+  fill(COL.sub); textSize(12.5); textAlign(LEFT, CENTER);
+  T(TASK_INPUT, L.leftX + 2, 96);
+
+  if (mode === 'chain') drawChain(L); else drawMono(L);
+  drawDetailStrip(L);
+  drawOutputPanel(L);
+  drawControlArea();
+  updateCursor();
+}
+
+function drawModeToggle() {
+  const w = Math.min(320, canvasWidth - 2 * margin);
+  const h = 28, x = (canvasWidth - w) / 2, y = 42, half = w / 2;
+  modeToggleRects = [
+    { x: x, y: y, w: half, h: h, mode: 'mono' },
+    { x: x + half, y: y, w: half, h: h, mode: 'chain' }
+  ];
+  textSize(14); textAlign(CENTER, CENTER);
+  const labels = [['巨型提示词', 'mono'], ['提示词链', 'chain']];
+  for (let i = 0; i < 2; i++) {
+    const r = modeToggleRects[i];
+    const active = mode === labels[i][1];
+    stroke(COL.primary); strokeWeight(1.5);
+    fill(active ? COL.primary : 'white');
+    rect(r.x, r.y, r.w, r.h, i === 0 ? [8, 0, 0, 8] : [0, 8, 8, 0]);
+    noStroke(); fill(active ? 'white' : COL.ink);
+    textStyle(active ? BOLD : NORMAL);
+    T(labels[i][0], r.x + r.w / 2, r.y + r.h / 2);
+  }
+  textStyle(NORMAL); strokeWeight(1);
+}
+
+function drawChain(L) {
+  const n = STEPS.length;
+  const gap = Math.max(14, L.leftW * 0.04);
+  const nodeW = (L.leftW - (n - 1) * gap) / n;
+  const nodeY = 125, nodeH = 70;
+  nodeRects = [];
+  textAlign(CENTER, CENTER);
+  for (let i = 0; i < n; i++) {
+    const x = L.leftX + i * (nodeW + gap);
+    const r = { x, y: nodeY, w: nodeW, h: nodeH };
+    nodeRects.push(r);
+    const ns = nodeStatus[i];
+    // 连线箭头（先画线，节点盖在两端）
+    if (i < n - 1) {
+      const x1 = x + nodeW + 2, x2 = x + nodeW + gap - 2, ymid = nodeY + nodeH / 2;
+      stroke('gray'); strokeWeight(1.5);
+      line(x1, ymid, x2, ymid);
+      const passedEdge = nodeStatus[i].cur === 'passed' || nodeStatus[i].cur === 'blocked';
+      fill(passedEdge ? COL.passed : 'gray');
+      noStroke();
+      triangle(x2, ymid, x2 - 7, ymid - 4, x2 - 7, ymid + 4);
+    }
+    // 节点本体
+    stroke('gray'); strokeWeight(ns.cur === 'running' ? 2 + sin(millis() / 150) : 1.2);
+    fill(nodeFillColor(ns));
+    if (selected === i) { stroke(COL.accent); strokeWeight(3); }
+    rect(x, nodeY, nodeW, nodeH, 10);
+    // 节点文字
+    noStroke(); fill(textColorFor(ns.cur));
+    textSize(canvasWidth < 560 ? 12 : 14); textStyle(BOLD);
+    T(STEPS[i].name, x + nodeW / 2, nodeY + nodeH / 2 - 10);
+    textStyle(NORMAL); textSize(11);
+    fill(ns.cur === 'pending' ? COL.hint : 'white');
+    T(STEPS[i].tier, x + nodeW / 2, nodeY + nodeH / 2 + 14);
+    // 拦截标记
+    if (ns.cur === 'blocked') {
+      fill('white'); textSize(13); textStyle(BOLD);
+      T('拦截', x + nodeW / 2, nodeY - 12);
+      textStyle(NORMAL);
+    }
+  }
+  strokeWeight(1);
+}
+
+function drawMono(L) {
+  monoRect = { x: L.leftX + 8, y: 125, w: L.leftW - 16, h: 116 };
+  const r = monoRect;
+  stroke('gray'); strokeWeight(monoStatus.cur === 'running' ? 2 + sin(millis() / 150) : 1.5);
+  fill(nodeFillColor(monoStatus));
+  if (selected === 99) { stroke(COL.accent); strokeWeight(3); }
+  rect(r.x, r.y, r.w, r.h, 14);
+  noStroke(); fill(textColorFor(monoStatus.cur));
+  textAlign(CENTER, CENTER);
+  textSize(17); textStyle(BOLD);
+  T(MONOLITH.name, r.x + r.w / 2, r.y + 26);
+  textStyle(NORMAL); textSize(12);
+  T(MONOLITH.tier, r.x + r.w / 2, r.y + 50);
+  textSize(11.5);
+  fill(monoStatus.cur === 'pending' ? COL.hint : 'white');
+  T(MONOLITH.duties, r.x + r.w / 2, r.y + 78);
+  strokeWeight(1);
+}
+
+function drawDetailStrip(L) {
+  const x = L.leftX, y = 300, w = L.leftW, h = 118;
+  fill('white'); stroke(COL.border);
+  rect(x, y, w, h, 10);
+  textAlign(LEFT, TOP);
+  if (selected === -1) {
+    noStroke(); fill(COL.hint); textSize(13);
+    T('点击任一节点，查看该步的提示词摘要与建议模型档位。', x + 12, y + 12);
+    textSize(12);
+    T('链式模式下每步职责单一 —— 提示词短小可维护，还能按步分级用模（小 / 中 / 大模型）。', x + 12, y + 40);
+    return;
+  }
+  const isMono = selected === 99;
+  const s = isMono ? MONOLITH : STEPS[selected];
+  noStroke(); fill(COL.primary); textSize(14); textStyle(BOLD);
+  const head = isMono ? '巨型提示词 ｜ 建议模型档位：' + s.tier
+                      : '步骤 ' + (selected + 1) + ' · ' + s.name + ' ｜ 建议模型档位：' + s.tier;
+  T(head, x + 12, y + 10);
+  textStyle(NORMAL); fill(COL.ink); textSize(12.5);
+  const promptLines = wrapLines('提示词摘要：' + s.prompt, w - 24);
+  for (let i = 0; i < Math.min(2, promptLines.length); i++) T(promptLines[i], x + 12, y + 34 + i * 17);
+  // 当前输出（若已解析）
+  let outLine = '';
+  if (isMono) {
+    if (runPhase === 'done') outLine = MONOLITH.outputs[fault][0];
+  } else if (nodeStatus[selected].cur === 'passed' || nodeStatus[selected].cur === 'blocked') {
+    const useFault = (fault === 'misclassify' && selected === 0) || (fault === 'missing' && selected === 2) ||
+                     (selected === blockedIndex());
+    outLine = useFault ? s.faultOut : s.okOut;
+  }
+  if (outLine) {
+    fill(COL.sub); textSize(12);
+    const lines = wrapLines('当前输出：' + outLine, w - 24);
+    for (let i = 0; i < Math.min(2, lines.length); i++) T(lines[i], x + 12, y + 74 + i * 16);
+  } else {
+    fill(COL.hint); textSize(12);
+    T(isMono ? '所有职责挤在一起 —— 提示词臃肿，只能全程使用最高档位模型。'
+             : '职责单一 —— 该步提示词短小可维护，可用更低档位模型省钱。', x + 12, y + 74);
+  }
+}
+
+function drawOutputPanel(L) {
+  const x = L.rightX, y = 85, w = L.rightW, h = 215;
+  fill('white'); stroke(COL.border);
+  rect(x, y, w, h, 10);
+  noStroke(); fill(COL.ink); textSize(15); textStyle(BOLD); textAlign(LEFT, TOP);
+  T('输出面板', x + 12, y + 8);
+  textStyle(NORMAL); textSize(12);
+  let ly = y + 32;
+  const maxY = y + h - 46;
+  if (outputLines.length === 0) {
+    fill(COL.hint);
+    T(runPhase === 'running' ? '执行中……' : '点击左下方「运行」开始执行。', x + 12, ly);
+  } else {
+    for (const ol of outputLines) {
+      fill(ol.color);
+      const lines = wrapLines(ol.text, w - 24);
+      for (const ln of lines) {
+        if (ly > maxY) break;
+        T(ln, x + 12, ly); ly += 16;
+      }
+      ly += 2;
+      if (ly > maxY) break;
+    }
+  }
+  if (verdict) {
+    fill(verdict.color); textSize(12); textStyle(BOLD);
+    const lines = wrapLines(verdict.text, w - 24);
+    let vy = y + h - 6 - lines.length * 15;
+    for (const ln of lines) { T(ln, x + 12, vy); vy += 15; }
+    textStyle(NORMAL);
+  }
+  // 故障注入下拉（内置于右侧面板）
+  noStroke(); fill(COL.ink); textSize(13); textStyle(BOLD);
+  T('故障注入：', x + 2, 308);
+  textStyle(NORMAL);
+  fill(COL.hint); textSize(11.5);
+  const tips = wrapLines('建议实验：选择「分类误判」→ 两种模式各运行一次，对比错误是被吞掉还是被拦截。', w - 4);
+  let ty = 360;
+  for (const ln of tips) { T(ln, x + 2, ty); ty += 16; }
+}
+
+function drawControlArea() {
+  textAlign(LEFT, CENTER);
+  // 操作提示
+  noStroke(); fill(COL.sub); textSize(12.5);
+  T('点击顶部开关切换模式；点击节点查看该步提示词摘要与模型档位。', 110, drawHeight + 17);
+  T('在右侧选择「故障注入」后重新运行，对比两种模式。', 110, drawHeight + 35);
+  // 图例
+  const legend = [['待执行', 'pending'], ['执行中', 'running'], ['通过', 'passed'], ['拦截', 'blocked']];
+  let lx = 12;
+  const ly = drawHeight + 64;
+  textSize(12.5);
+  for (const [label, key] of legend) {
+    fill(colCache[key]); stroke('gray');
+    rect(lx, ly - 6, 13, 13, 3);
+    noStroke(); fill(COL.ink);
+    T(label, lx + 18, ly + 1);
+    lx += 18 + textWidth(label) + 22;
+  }
+  // 状态行
+  const stMap = { idle: ['就绪 —— 点击「运行」开始', COL.hint],
+                  running: ['运行中……', COL.running],
+                  done: ['执行完成', COL.passed],
+                  blocked: ['流程被校验关卡拦截', COL.blocked] };
+  const [stText, stCol] = stMap[runPhase];
+  noStroke(); fill(stCol); textSize(13); textStyle(BOLD);
+  T('状态：' + stText, 12, drawHeight + 92);
+  textStyle(NORMAL);
+}
+
+function updateCursor() {
+  let hand = false;
+  for (const r of modeToggleRects) if (inRect(mouseX, mouseY, r)) hand = true;
+  if (mode === 'chain') {
+    for (const r of nodeRects) if (inRect(mouseX, mouseY, r)) hand = true;
+  } else if (monoRect && inRect(mouseX, mouseY, monoRect)) hand = true;
+  cursor(hand ? HAND : ARROW);
+}
+    </script>
+</body>
+</html>

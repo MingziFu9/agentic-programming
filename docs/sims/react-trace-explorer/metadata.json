@@ -1,0 +1,24 @@
+{
+  "title": "ReAct 循环轨迹回放器",
+  "description": "ReAct 循环轨迹回放器",
+  "creator": "智能体编程 Agentic Programming",
+  "author": "《智能体编程》编写组",
+  "date": "2026-08-04",
+  "subject": [
+    "智能体编程 Agentic Programming"
+  ],
+  "type": "Interactive Simulation",
+  "format": "text/html",
+  "language": "en",
+  "rights": "CC BY-NC-SA 4.0",
+  "identifier": "react-trace-explorer",
+  "library": "p5.js",
+  "bloomLevel": "Apply/Analyze",
+  "bloomVerb": "应用三元组模型解读轨迹，分析观察对思考的影响",
+  "completion_status": "built",
+  "chapter_number": 4,
+  "chapter_title": "推理与规划 Reasoning & Planning",
+  "chapter_dir": "04-reasoning-planning",
+  "chapter_rel_dir": "chapters/04-reasoning-planning",
+  "canvasHeight": 520
+}

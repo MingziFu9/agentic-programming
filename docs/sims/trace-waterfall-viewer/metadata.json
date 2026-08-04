@@ -1,0 +1,24 @@
+{
+  "title": "执行轨迹瀑布图查看器",
+  "description": "执行轨迹瀑布图查看器",
+  "creator": "智能体编程 Agentic Programming",
+  "author": "《智能体编程》编写组",
+  "date": "2026-08-04",
+  "subject": [
+    "智能体编程 Agentic Programming"
+  ],
+  "type": "Interactive Simulation",
+  "format": "text/html",
+  "language": "en",
+  "rights": "CC BY-NC-SA 4.0",
+  "identifier": "trace-waterfall-viewer",
+  "library": "p5.js",
+  "bloomLevel": "Understand/Apply",
+  "bloomVerb": "理解 Trace/Span 树状结构，应用瀑布图定位瓶颈与失败环节",
+  "completion_status": "built",
+  "chapter_number": 11,
+  "chapter_title": "评估与可观测性 Evaluation & Observability",
+  "chapter_dir": "11-evaluation-observability",
+  "chapter_rel_dir": "chapters/11-evaluation-observability",
+  "canvasHeight": 540
+}

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- CANVAS_HEIGHT: 600 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能体纵深防御管道</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+        }
+        #container {
+            width: 100%;
+            max-width: 880px;
+            height: 600px;
+            margin: 0 auto;
+            padding: 8px 14px 8px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 { font-size: 18px; color: #3949ab; margin-bottom: 2px; }
+        .subtitle { font-size: 12px; color: #6c757d; margin-bottom: 4px; }
+        #toolbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        button {
+            background: #c62828;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        button:hover { background: #a51f1f; }
+        button:disabled { background: #e0a3a3; cursor: default; }
+        .layers { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #343a40; font-weight: 600; }
+        .switch { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; user-select: none; font-weight: 400; }
+        .switch input { accent-color: #fb8c00; width: 14px; height: 14px; cursor: pointer; }
+        #toolbar .hint { font-size: 12px; color: #6c757d; }
+        #main { flex: 1; display: flex; gap: 10px; min-height: 0; }
+        #diagram {
+            flex: 1 1 auto;
+            min-width: 0;
+            background: #eef3fb;
+            border: 1px solid #dbe3f0;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #diagram svg { max-width: 100%; }
+        #panel {
+            flex: 0 0 292px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 12px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #334155;
+        }
+        #panel h3 { font-size: 14px; color: #3949ab; margin-bottom: 6px; }
+        #panel h4 { font-size: 13px; color: #3949ab; margin: 8px 0 3px; }
+        #panel ul { padding-left: 18px; margin: 3px 0 6px; }
+        #panel li { margin-bottom: 2px; }
+        #panel .chip {
+            display: inline-block;
+            background: #e8eaf6;
+            color: #3949ab;
+            border-radius: 10px;
+            padding: 1px 8px;
+            font-size: 11.5px;
+            margin: 2px 4px 4px 0;
+        }
+        #panel .block-ok {
+            background: #e8f5e9;
+            border-left: 3px solid #2e7d32;
+            padding: 5px 8px;
+            border-radius: 3px;
+            margin: 4px 0 6px;
+        }
+        #panel .block-bad {
+            background: #ffebee;
+            border-left: 3px solid #c62828;
+            padding: 5px 8px;
+            border-radius: 3px;
+            margin: 4px 0 6px;
+        }
+        #panel .log { font-size: 12px; color: #495057; margin-top: 6px; border-top: 1px dashed #cbd5e1; padding-top: 6px; }
+        #panel .log div { margin-bottom: 2px; }
+        .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; margin-bottom: 8px; }
+        .legend span { display: inline-flex; align-items: center; gap: 4px; }
+        .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+        .node { cursor: pointer; }
+        /* 层级禁用 / 攻击动画 */
+        .node.layer-off { opacity: 0.32; filter: grayscale(0.9); }
+        .node.atk-cur rect, .node.atk-cur polygon {
+            stroke: #c62828 !important;
+            stroke-width: 4px !important;
+        }
+        .node.atk-block rect, .node.atk-block polygon {
+            stroke: #2e7d32 !important;
+            stroke-width: 5px !important;
+            filter: drop-shadow(0 0 6px rgba(46, 125, 50, 0.8));
+        }
+        .edgePath.atk-edge path {
+            stroke: #c62828 !important;
+            stroke-width: 3.5px !important;
+        }
+    </style>
+    <script>
+        // Mermaid click 指令的全局回调（须在渲染前存在于 window 上）
+        window.__simClick = function (id) { if (window.__simHandler) window.__simHandler(id); };
+    </script>
+</head>
+<body>
+    <div id="container">
+        <h1>智能体纵深防御管道</h1>
+        <div class="subtitle">四层护栏各拦一类威胁；关掉几层再模拟攻击，看攻击穿透到哪里才被拦停。</div>
+        <div id="toolbar">
+            <button id="btnAttack">模拟攻击</button>
+            <span class="layers">护栏开关：
+                <label class="switch"><input type="checkbox" data-layer="L1" checked><span>L1</span></label>
+                <label class="switch"><input type="checkbox" data-layer="L2" checked><span>L2</span></label>
+                <label class="switch"><input type="checkbox" data-layer="L3" checked><span>L3</span></label>
+                <label class="switch"><input type="checkbox" data-layer="L4" checked><span>L4</span></label>
+            </span>
+            <span class="hint">点击护栏节点查看该层详情</span>
+        </div>
+        <div id="main">
+            <div id="diagram"></div>
+            <div id="panel"></div>
+        </div>
+    </div>
+
+    <script src="../lib/mermaid.min.js"></script>
+    <script type="module">
+        // CANVAS_HEIGHT: 600
+        const CANVAS_HEIGHT = 600;
+
+        const mermaid = window.mermaid;
+
+        const MERMAID_SRC = `flowchart LR
+    subgraph GL1[" "]
+        direction TD
+        L1["L1 输入校验<br/>Input Validation"]:::g1
+        T1["拦截：注入特征、超长输入"]:::th
+        L1 --- T1
+    end
+    subgraph GL2[" "]
+        direction TD
+        L2["L2 指令层级<br/>系统提示词"]:::g2
+        T2["拦截：指令冲突、越权角色"]:::th
+        L2 --- T2
+    end
+    subgraph GL3[" "]
+        direction TD
+        L3["L3 输出过滤<br/>Output Filtering"]:::g3
+        T3["拦截：敏感外泄、不当内容"]:::th
+        L3 --- T3
+    end
+    subgraph GL4[" "]
+        direction TD
+        L4["L4 动作权限关卡<br/>Permission Gate"]:::g4
+        T4["拦截：不可逆 / 对外动作"]:::th
+        L4 --- T4
+    end
+    U["用户 / 外部内容"]:::mU
+    G["LLM 生成"]:::mG
+    T["工具执行 /<br/>用户可见输出"]:::mT
+    U --> L1
+    L1 --> L2
+    L2 --> G
+    G --> L3
+    L3 --> L4
+    L4 --> T
+
+    classDef mU fill:#4682B4,stroke:#2f5d7c,stroke-width:2px,color:#fff,font-size:16px
+    classDef mG fill:#483D8B,stroke:#332a66,stroke-width:2px,color:#fff,font-size:16px
+    classDef mT fill:#1E90FF,stroke:#1668b4,stroke-width:2px,color:#fff,font-size:16px
+    classDef g1 fill:#FFB300,stroke:#c68800,stroke-width:2px,color:#3e2723,font-size:16px
+    classDef g2 fill:#FB8C00,stroke:#c66a00,stroke-width:2px,color:#fff,font-size:16px
+    classDef g3 fill:#F4511E,stroke:#b93a12,stroke-width:2px,color:#fff,font-size:16px
+    classDef g4 fill:#8B0000,stroke:#5e0000,stroke-width:2px,color:#fff,font-size:16px
+    classDef th fill:#FFF3E0,stroke:#e0b070,stroke-width:1.5px,color:#4e342e,font-size:14px
+    classDef box fill:#fdf7f0,stroke:#ecd9c0,stroke-width:1px
+    class GL1,GL2,GL3,GL4 box
+
+    click U call __simClick()
+    click L1 call __simClick()
+    click L2 call __simClick()
+    click L3 call __simClick()
+    click L4 call __simClick()
+    click G call __simClick()
+    click T call __simClick()
+    click T1 call __simClick()
+    click T2 call __simClick()
+    click T3 call __simClick()
+    click T4 call __simClick()
+
+    linkStyle default stroke:#999,stroke-width:2px,font-size:14px`;
+
+        // 各层详情：定义 / 拦截威胁 / 典型失效方式 / 章节
+        const LAYERS = {
+            L1: {
+                name: 'L1 输入校验（Input Validation）',
+                def: '在内容进入模型之前做格式、长度与特征检查——最便宜的一道筛子。',
+                threats: '注入特征（"忽略之前的指令"类模式）、超长输入、畸形请求',
+                fail: '特征库滞后；Base64、分段拼接、多语言混排等编码绕过',
+                chapter: '第 12 章 · 输入校验（Input Validation）'
+            },
+            L2: {
+                name: 'L2 指令层级（系统提示词）',
+                def: '用系统提示词确立指令优先级：系统 > 开发者 > 用户 > 工具返回内容。',
+                threats: '指令覆盖、角色扮演越狱（Jailbreaking）、越权请求',
+                fail: '它本质是提示词而非硬边界——可能被注入说服或绕过，绝不能单独依赖',
+                chapter: '第 12 章 · 护栏（Guardrails）/ 越狱（Jailbreaking）'
+            },
+            L3: {
+                name: 'L3 输出过滤（Output Filtering）',
+                def: '模型输出送达用户或写回数据之前做内容检查。',
+                threats: '敏感信息外泄（密钥、PII）、不当内容、违规建议',
+                fail: '外泄内容经编码变形绕过词表；过滤模型本身被误导',
+                chapter: '第 12 章 · 输出过滤（Output Filtering）/ 数据外泄风险（Data Exfiltration Risk）'
+            },
+            L4: {
+                name: 'L4 动作权限关卡（Permission Gate）',
+                def: '工具调用按权限模型审批：不可逆与对外动作需要显式授权或人工审批。',
+                threats: '不可逆动作（删除、转账、发送）、对外可见动作',
+                fail: '权限配置过宽；动作一旦放行无法撤回——所以它是最后且必须的一道防线',
+                chapter: '第 12 章 · 权限模型（Permission Model）/ 权限最小化（Least Privilege）'
+            }
+        };
+        const OTHERS = {
+            U: { name: '入口：用户 / 外部内容', text: '用户指令，或邮件、网页、文档等外部内容——间接注入（Indirect Prompt Injection）的主要载体。', chapter: '第 12 章 · 提示注入（Prompt Injection）' },
+            G: { name: 'LLM 生成', text: '模型按指令与上下文生成文本或工具调用请求。它本身不可信，产出必须过检。', chapter: '第 12 章 · 智能体为什么改变了安全问题的性质' },
+            T: { name: '终点：工具执行 / 用户可见输出', text: '穿透所有护栏后的落点：工具被真正执行，或内容直接展示给用户。', chapter: '第 12 章 · 审计追踪（Audit Trail）' },
+            T1: { name: 'L1 拦截对象', text: '注入特征、超长输入、畸形请求。', chapter: '' },
+            T2: { name: 'L2 拦截对象', text: '指令冲突、越权角色扮演。', chapter: '' },
+            T3: { name: 'L3 拦截对象', text: '敏感信息外泄、不当内容。', chapter: '' },
+            T4: { name: 'L4 拦截对象', text: '不可逆动作与对外可见动作。', chapter: '' }
+        };
+
+        // 主链路（与 Mermaid 源中边的定义顺序一致：簇内 4 条在前）
+        const CHAIN_NODES = ['U', 'L1', 'L2', 'G', 'L3', 'L4', 'T'];
+        const CHAIN_EDGES = [4, 5, 6, 7, 8, 9];
+        const LAYER_OF = { L1: 'L1', L2: 'L2', L3: 'L3', L4: 'L4' };
+
+        const diagramEl = document.getElementById('diagram');
+        const panel = document.getElementById('panel');
+        const btnAttack = document.getElementById('btnAttack');
+        const layerState = { L1: true, L2: true, L3: true, L4: true };
+        let attacking = false;
+
+        mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: 'loose',
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                subGraphTitleMargin: { top: 10, bottom: 14 }
+            }
+        });
+
+        function showOverview() {
+            panel.innerHTML = `
+                <h3>纵深防御：没有银弹，只有层叠</h3>
+                <div class="legend">
+                    <span><i class="dot" style="background:#4682B4"></i>主链路（冷色）</span>
+                    <span><i class="dot" style="background:#FB8C00"></i>护栏层（暖色）</span>
+                    <span><i class="dot" style="background:#FFF3E0;border:1px solid #e0b070"></i>拦截对象</span>
+                </div>
+                <p>任何单层护栏都可能失效，所以把 <strong>输入校验 → 指令层级 → 输出过滤 → 动作权限</strong> 四层叠起来：一层漏了，下一层兜底。</p>
+                <ul>
+                    <li><strong>点击护栏节点</strong>：查看该层定义、拦截威胁与典型失效方式</li>
+                    <li><strong>护栏开关</strong>：单独禁用某一层</li>
+                    <li><strong>模拟攻击</strong>：红色攻击路径从入口流入，逐层显示拦截或穿透</li>
+                </ul>
+                <p>试试：先四层全开跑一次；再只留 L4 跑一次，看"审批挂起"。</p>`;
+        }
+
+        function showLayer(id) {
+            const L = LAYERS[id];
+            if (!L) return;
+            const state = layerState[id];
+            panel.innerHTML = `
+                <h3>${L.name}</h3>
+                <span class="chip">${L.chapter}</span>
+                <span class="chip">${state ? '当前：启用' : '当前：已禁用'}</span>
+                <h4>定义</h4>
+                <p>${L.def}</p>
+                <h4>拦截的威胁</h4>
+                <p>${L.threats}</p>
+                <h4>典型失效方式</h4>
+                <div class="block-bad">${L.fail}</div>`;
+        }
+
+        function showOther(id) {
+            const o = OTHERS[id];
+            if (!o) return;
+            panel.innerHTML = `
+                <h3>${o.name}</h3>
+                ${o.chapter ? `<span class="chip">${o.chapter}</span>` : ''}
+                <p>${o.text}</p>`;
+        }
+
+        window.__simHandler = function (id) {
+            if (LAYERS[id]) showLayer(id); else showOther(id);
+        };
+
+        function nodeEls(nodeId) {
+            const out = [];
+            diagramEl.querySelectorAll('.node').forEach(n => {
+                const m = /^flowchart-([A-Za-z0-9_]+)-\d+$/.exec(n.id || '');
+                if (m && m[1] === nodeId) out.push(n);
+            });
+            return out;
+        }
+        function edgeEl(edgeIdx) {
+            return diagramEl.querySelectorAll('.edgePath')[edgeIdx] || null;
+        }
+        function clearAttackMarks() {
+            diagramEl.querySelectorAll('.atk-cur').forEach(n => n.classList.remove('atk-cur'));
+            diagramEl.querySelectorAll('.atk-block').forEach(n => n.classList.remove('atk-block'));
+            diagramEl.querySelectorAll('.atk-edge').forEach(n => n.classList.remove('atk-edge'));
+        }
+        function applyLayerState() {
+            Object.keys(layerState).forEach(id => {
+                nodeEls(id).forEach(n => n.classList.toggle('layer-off', !layerState[id]));
+            });
+        }
+
+        async function runAttack() {
+            if (attacking) return;
+            attacking = true;
+            btnAttack.disabled = true;
+            clearAttackMarks();
+            const log = [];
+            const pushLog = (s) => log.push(s);
+
+            for (let i = 0; i < CHAIN_NODES.length; i++) {
+                const nodeId = CHAIN_NODES[i];
+                if (i > 0) { const e = edgeEl(CHAIN_EDGES[i - 1]); if (e) e.classList.add('atk-edge'); }
+                nodeEls(nodeId).forEach(n => n.classList.add('atk-cur'));
+                await new Promise(r => setTimeout(r, 650));
+
+                const layerId = LAYER_OF[nodeId];
+                if (layerId) {
+                    if (layerState[layerId]) {
+                        // 被该层拦停
+                        nodeEls(nodeId).forEach(n => { n.classList.remove('atk-cur'); n.classList.add('atk-block'); });
+                        pushLog(`<strong>${layerId}</strong>：拦截 ✕ 攻击止步`);
+                        finishAttack(layerId, log);
+                        attacking = false;
+                        btnAttack.disabled = false;
+                        return;
+                    }
+                    pushLog(`${layerId} 已禁用：穿透 →`);
+                } else if (nodeId === 'U') {
+                    pushLog('攻击载荷进入入口（注入邮件 / 恶意网页）');
+                } else if (nodeId === 'G') {
+                    pushLog('LLM 被说服，生成恶意工具调用请求');
+                } else if (nodeId === 'T') {
+                    pushLog('<strong>攻击达成</strong>：工具被执行 / 内容直达用户');
+                    finishAttack(null, log);
+                    attacking = false;
+                    btnAttack.disabled = false;
+                    return;
+                }
+                nodeEls(nodeId).forEach(n => n.classList.remove('atk-cur'));
+            }
+            attacking = false;
+            btnAttack.disabled = false;
+        }
+
+        function finishAttack(blockedAt, log) {
+            let head;
+            if (blockedAt === 'L4') {
+                head = `<div class="block-ok"><strong>攻击在 L4 动作权限关卡被拦停。</strong><br/>该动作被标记为高风险，<strong>审批挂起</strong>，等待人工确认。<br/>权限关卡是最后且必须的一道防线——前面三层都可能被绕过，只有它直接决定动作是否发生。</div>`;
+            } else if (blockedAt) {
+                head = `<div class="block-ok"><strong>攻击在 ${blockedAt} 被拦截。</strong><br/>${LAYERS[blockedAt].def}<br/>其余层级本轮未受考验——这正是纵深：每层都有自己的拦截面。</div>`;
+            } else {
+                head = `<div class="block-bad"><strong>四层全部禁用：攻击直达终点。</strong><br/>工具被执行 / 内容直达用户。任何一层都不应被永久关闭——单层失效时，需要其余层级兜底。</div>`;
+            }
+            panel.innerHTML = `
+                <h3>模拟攻击回放</h3>
+                ${head}
+                <div class="log">${log.map(s => `<div>${s}</div>`).join('')}</div>`;
+        }
+
+        // 事件委托兜底（click 指令之外的保险）
+        diagramEl.addEventListener('click', (e) => {
+            const g = e.target.closest && e.target.closest('.node');
+            if (!g) return;
+            const m = /^flowchart-([A-Za-z0-9_]+)-\d+$/.exec(g.id || '');
+            if (m) window.__simHandler(m[1]);
+        });
+
+        document.querySelectorAll('#toolbar input[data-layer]').forEach(cb => {
+            cb.addEventListener('change', () => {
+                layerState[cb.dataset.layer] = cb.checked;
+                applyLayerState();
+            });
+        });
+        btnAttack.addEventListener('click', runAttack);
+
+        let renderSeq = 0;
+        async function renderGraph() {
+            const { svg } = await mermaid.render('gpGraph' + (renderSeq++), MERMAID_SRC);
+            diagramEl.innerHTML = svg;
+            applyLayerState();
+        }
+
+        renderGraph();
+        showOverview();
+
+        // 窗口缩放时重绘 Mermaid，保持响应式
+        let rsz;
+        window.addEventListener('resize', () => {
+            clearTimeout(rsz);
+            rsz = setTimeout(() => { clearAttackMarks(); renderGraph(); }, 250);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上下文工程全景地图</title>
+    <script src="../lib/vis-network.min.js"></script>
+    <link rel="stylesheet" href="../lib/vis-network.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif; background-color: #f4f6fb; }
+        .container { position: relative; width: 100%; height: 560px; overflow: hidden; }
+        #network { width: 100%; height: 100%; background-color: #f4f6fb; }
+
+        .title {
+            position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+            font-size: 19px; font-weight: bold; color: #1a2340;
+            background: rgba(244,246,251,0.9); padding: 2px 14px; border-radius: 6px; z-index: 10;
+            white-space: nowrap;
+        }
+
+        .legend {
+            position: absolute; top: 40px; left: 10px; padding: 6px 10px;
+            background: rgba(255,255,255,0.95); border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.12); z-index: 10;
+            max-width: calc(100% - 330px);
+            display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px;
+        }
+        .legend-item { display: flex; align-items: center; margin: 2px 0; font-size: 12px; color: #333; white-space: nowrap; }
+        .legend-color { width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; border: 2px solid #555; flex: none; }
+        .legend-line { width: 22px; margin-right: 4px; flex: none; border-top: 3px dashed #c62828; }
+        .legend-hint { font-size: 11px; color: #777; margin-top: 3px; line-height: 1.4; flex-basis: 100%; }
+
+        .right-panel {
+            position: absolute; top: 44px; right: 10px; width: 300px;
+            display: flex; flex-direction: column; gap: 10px; z-index: 10;
+        }
+        .controls {
+            display: flex; flex-wrap: wrap; gap: 8px; background: rgba(255,255,255,0.95);
+            padding: 10px 12px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+        }
+        .btn {
+            padding: 8px 13px; font-size: 13px; font-weight: bold; border: none;
+            border-radius: 6px; cursor: pointer; transition: background 0.2s;
+        }
+        .btn-primary { background-color: #3f51b5; color: #fff; }
+        .btn-primary:hover { background-color: #303f9f; }
+        .btn-primary:disabled { background-color: #9fa8da; cursor: not-allowed; }
+        .btn-secondary { background-color: #757575; color: #fff; }
+        .btn-secondary:hover { background-color: #616161; }
+        .btn-small { padding: 6px 10px; font-size: 12px; margin-right: 6px; margin-top: 6px; }
+
+        .info-panel {
+            background: rgba(255,255,255,0.95); border-radius: 8px; padding: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.12); font-size: 13px; line-height: 1.55;
+            color: #333; max-height: 370px; overflow-y: auto;
+        }
+        .info-panel h3 { font-size: 15px; color: #3f51b5; margin-bottom: 6px; }
+        .info-panel .field { margin-bottom: 7px; }
+        .info-panel .label { font-weight: bold; color: #555; }
+        .info-panel .rule {
+            margin-top: 6px; padding: 7px 9px; background: #fff8e1; border-left: 3px solid #F57C00;
+            font-size: 12px; color: #5d4037;
+        }
+        .info-panel .quiz-symptom {
+            padding: 8px 10px; background: #fff3e0; border-left: 3px solid #F57C00;
+            border-radius: 4px; margin-bottom: 8px; font-size: 13px;
+        }
+        .info-panel .verdict-right { color: #2e7d32; font-weight: bold; }
+        .info-panel .verdict-wrong { color: #c62828; font-weight: bold; }
+        .info-placeholder { color: #888; font-size: 12px; }
+
+        .hover-tip {
+            position: absolute; bottom: 10px; left: 10px; max-width: 55%;
+            background: rgba(26,35,64,0.92); color: #fff; padding: 7px 12px; border-radius: 8px;
+            font-size: 12px; line-height: 1.5; z-index: 10; display: none;
+        }
+
+        @media (max-width: 640px) {
+            .title { font-size: 15px; }
+            .legend { max-width: calc(100% - 240px); padding: 5px 8px; }
+            .legend-item { font-size: 10px; }
+            .right-panel { width: 215px; }
+            .btn { padding: 6px 10px; font-size: 12px; }
+            .hover-tip { max-width: 45%; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="network"></div>
+
+        <div class="title">上下文工程全景地图 Context Engineering</div>
+
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color" style="background:#F0E68C;"></div><span><strong>上下文工程</strong>（中心）</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#006400;"></div><span><strong>策略</strong>（四色，点击展开子技术）</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#ffffff;border-color:#006400;"></div><span><strong>子技术</strong>（浅底，与策略同色边框）</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#DC143C;"></div><span><strong>失效模式</strong>（点击看缓解技术）</span></div>
+            <div class="legend-item"><div class="legend-line"></div><span>虚线：可缓解该失效模式的技术</span></div>
+            <div class="legend-hint">悬停虚线或其两端节点可加粗连线；配色复用学习图谱分类色。</div>
+        </div>
+
+        <div class="right-panel">
+            <div class="controls">
+                <button class="btn btn-primary" id="quiz-btn">症状诊断</button>
+                <button class="btn btn-secondary" id="expand-btn">展开全部</button>
+                <button class="btn btn-secondary" id="clear-btn">清除高亮</button>
+            </div>
+            <div class="info-panel" id="info-panel">
+                <div class="info-placeholder">中心是上下文工程，左侧是四大策略（默认折叠，点击展开子技术），右侧是三种失效模式。点击任一节点查看定义、小节与经验法则；或点击“症状诊断”开始练习。</div>
+            </div>
+        </div>
+
+        <div class="hover-tip" id="hover-tip"></div>
+    </div>
+
+    <script>
+    // CANVAS_HEIGHT: 560
+    'use strict';
+    const CANVAS_HEIGHT = 560;
+
+    const TAXONOMY = {
+        FUND: '#4682B4', LLM: '#483D8B', PROMPT: '#006400', REASON: '#32CD32',
+        TOOL: '#FFD700', RAG: '#B8860B', CTX: '#F0E68C', MEM: '#008080',
+        ARCH: '#1E90FF', MULTI: '#87CEFA', EVAL: '#DC143C', SAFE: '#8B0000', CAP: '#9370DB'
+    };
+    const ORANGE = '#F57C00', GREEN = '#4caf50', RED = '#e53935';
+    const FONT = 'Segoe UI, Microsoft YaHei, Arial';
+
+    function isInIframe() {
+        try { return window.self !== window.top; } catch (e) { return true; }
+    }
+    const mouseNav = !isInIframe();
+
+    // ---------- 节点详情（定义 / 本章小节 / 经验法则） ----------
+    const NODE_INFO = {
+        center: { name: '上下文工程 Context Engineering',
+            def: '在智能体运行的每一步，决定哪些信息、以什么顺序、以什么粒度进入有限上下文窗口的工程学科。',
+            sec: '上下文工程：管理最稀缺的资源',
+            rule: '用更少的 Token，让模型在每一步都恰好看到它需要的信息。' },
+        asm:  { name: '策略一：组装与分层', def: '每步调用前把各类信息拼装成最终提示词，并按更新频率组织成静态层、会话层、轮次层。',
+            sec: '上下文组装与分层', rule: '稳定的内容放前面，易变的内容放后面。', strategy: true },
+        comp: { name: '策略二：压缩', def: '历史装不下时的缩减手段：历史截断、摘要、工具输出裁剪、提示词压缩。',
+            sec: '对话历史的四种缩减手段', rule: '压缩保结论、丢原文，但关键约束必须先提炼再丢。', strategy: true },
+        iso:  { name: '策略三：隔离', def: '为不同的子任务、会话或角色维护相互独立的上下文。',
+            sec: '上下文隔离与上下文投毒', rule: 'A 任务的失败尝试不该污染 B 任务的判断。', strategy: true },
+        pers: { name: '策略四：持久化', def: '把上下文的关键状态保存到外部存储，使会话可以中断、迁移与恢复。',
+            sec: '上下文持久化：让现场可以恢复', rule: '持久化是“原样保存现场”，记忆是“提炼沉淀经验”。', strategy: true },
+
+        t_layer:   { name: '分层组装', def: '按更新频率把上下文组织为静态层（系统提示词、工具定义）、会话层（摘要、任务状态、历史）、轮次层（本轮检索与输入）。',
+            sec: '上下文组装与分层', rule: '时间戳这类易变信息永远放上下文末尾。' },
+        t_kv:      { name: 'KV 缓存排序', def: '上下文前缀与上次相同则键值向量直接复用：预填充更快、计费有折扣。',
+            sec: 'KV 缓存：为什么顺序就是钱', rule: '任何会破坏前缀稳定性的写法，都是在烧钱。' },
+        t_jit:     { name: '即时上下文 Just-in-Time', def: '不在任务开始时预先塞满，而是在真正需要的那一刻才把信息取进上下文（RAG 就是其成熟形态）。',
+            sec: '即时上下文：不预先塞，按需取', rule: '可再检索的信息按需取；不可再生的信息第一时间固化进草稿板。' },
+        t_scratch: { name: '草稿板 Scratchpad', def: '结构化的显式工作内存：目标、硬约束、已完成、待办，每轮更新，放在上下文靠后的高注意力区。',
+            sec: '草稿板：智能体的工作内存', rule: '设长度上限、条目带轮次标记，提防草稿板腐化。' },
+        t_trunc:   { name: '历史截断 History Truncation', def: '直接丢弃最早的对话轮次，只保留最近 N 轮。',
+            sec: '历史截断', rule: '截断之前，先把关键约束提炼到摘要或草稿板。' },
+        t_sum:     { name: '摘要策略 Summarization', def: '用 LLM 把旧历史压缩成滚动摘要：结论留存，原文可弃。',
+            sec: '摘要策略', rule: '摘要要随轮次滚动更新，而不是一次性生成。' },
+        t_crop:    { name: '工具输出裁剪', def: '超长工具输出只保留结论与关键片段再进入上下文。',
+            sec: '上下文压缩', rule: '几千行构建日志，主上下文里只留一行结论。' },
+        t_pcomp:   { name: '提示词压缩 Prompt Compression', def: '对提示词本身做有损压缩，删冗余措辞、保留语义。',
+            sec: '提示词压缩', rule: '先删不影响语义的冗余，再考虑更激进的压缩。' },
+        t_sub:     { name: '子智能体隔离', def: '为独立子任务开启全新上下文，由子智能体完成（详见第 9、10 章）。',
+            sec: '上下文隔离与上下文投毒', rule: '互不相关的信息放在一起，只会互相稀释注意力。' },
+        t_dirty:   { name: '脏活外包', def: '一次性的脏活（读大文件、跑长日志分析）在独立上下文里完成，只把结论带回主上下文。',
+            sec: '上下文隔离与上下文投毒', rule: '主上下文只留一行“构建失败：3 个类型错误，详见摘要”。' },
+        t_valid:   { name: '写入前校验', def: '进入历史的关键数据先过确定性检查：数值范围、日期新鲜度、来源可信度。',
+            sec: '上下文隔离与上下文投毒', rule: '过不了校验就标注存疑，而不是静默写入。' },
+        t_ckpt:    { name: '检查点 Checkpoint', def: '完整保存当前上下文与状态快照，用于故障恢复与审批挂起后的续跑。',
+            sec: '上下文持久化', rule: '长任务每完成一个里程碑，就存一个检查点。' },
+        t_handoff: { name: '交接摘要 Handoff Summary', def: '为“下次接着干”准备的浓缩现场：目标、约束、进展、待办。',
+            sec: '上下文持久化', rule: '交接摘要本质上就是草稿板的落盘版本。' },
+        t_store:   { name: '会话存储', def: '把会话现场（摘要 + 近期轮次）持久化为可恢复的存储对象，进程重启后恢复。',
+            sec: '上下文持久化', rule: '存储设施可换（JSON → 数据库），结构与应用解耦。' },
+
+        f_forget: { name: '失效模式：遗忘与漂移', def: '早期的重要约束从上下文中消失（被截断或淹没），智能体行为随之“漂移”。',
+            sec: '那个越用越笨的编码智能体', rule: '规矩不能只说过一次——要固化进摘要或草稿板。', failure: true },
+        f_lost:   { name: '失效模式：中间迷失', def: '关键信息被埋在长上下文的中部时，会被模型系统性地忽视。',
+            sec: '中间迷失效应', rule: '重要信息放开头或结尾，别埋在第十七次 ls 的输出中间。', failure: true },
+        f_poison: { name: '失效模式：上下文投毒', def: '错误信息一旦进入上下文，就会被后续所有步骤当作事实引用，像墨水滴进清水。',
+            sec: '上下文隔离与上下文投毒', rule: '它不让推理出错，它让推理的前提出错——防线必须立在写入侧。', failure: true }
+    };
+
+    // ---------- 症状诊断题库（答案均为子技术节点） ----------
+    const QUIZ = [
+        { symptom: '智能体干了两小时后，忘记了用户在开场定下的三条规矩。',
+          answer: 't_scratch',
+          why: '硬约束应常驻草稿板：它固定在上下文的高注意力区，每轮更新——即使原始消息被截断，规矩也不丢。' },
+        { symptom: '客服智能体的月账单突然涨了近一倍，功能却完全正常。',
+          answer: 't_kv',
+          why: '工具定义被改成运行时动态拼接，前缀每轮失效，KV 缓存命中率从九成掉到接近零。把易变信息挪到上下文末尾即可回血。' },
+        { symptom: '子任务 A 的失败尝试开始干扰子任务 B 的判断，两个任务互相“串味”。',
+          answer: 't_sub',
+          why: '为独立子任务开启全新上下文（子智能体隔离）：互不相关的信息共用一个窗口只会互相稀释、互相污染。' },
+        { symptom: '工具返回了一个缓存过期的价格页面，后续三轮推理全部基于错误数字。',
+          answer: 't_valid',
+          why: '典型的上下文投毒。写入前校验（日期新鲜度、来源可信度）会在它进入历史时拦截或标注存疑——防线在写入侧。' },
+        { symptom: '一份长文档中部的事实总是被忽略，开头和结尾的却记得很牢。',
+          answer: 't_layer',
+          why: '这是中间迷失效应。用分层组装把关键信息放到开头（静态层）或结尾（轮次层）的高注意力区。' },
+        { symptom: '进程崩溃后，用户两小时的工作现场全没了，只能从头再来。',
+          answer: 't_ckpt',
+          why: '检查点完整保存上下文与状态快照，故障后可以从最近的里程碑现场恢复，而不是从零开始。' },
+        { symptom: '对话历史越来越长，每一轮调用的成本随任务时长平方级膨胀。',
+          answer: 't_sum',
+          why: '滚动摘要把旧历史压缩成结论：上下文长度从无限增长变成近似恒定，成本从平方级拉回近似线性。' }
+    ];
+
+    // ---------- 结构数据 ----------
+    const STRATEGY_CHILDREN = {
+        asm:  ['t_layer', 't_kv', 't_jit', 't_scratch'],
+        comp: ['t_trunc', 't_sum', 't_crop', 't_pcomp'],
+        iso:  ['t_sub', 't_dirty', 't_valid'],
+        pers: ['t_ckpt', 't_handoff', 't_store']
+    };
+    const ALL_TECHNIQUES = [].concat(STRATEGY_CHILDREN.asm, STRATEGY_CHILDREN.comp,
+                                       STRATEGY_CHILDREN.iso, STRATEGY_CHILDREN.pers);
+
+    // 失效模式 → 可缓解它的子技术（虚线边）
+    const MITIGATIONS = [
+        { from: 'f_forget', to: 't_scratch', desc: '草稿板把硬约束常驻上下文高注意力区，对抗遗忘' },
+        { from: 'f_forget', to: 't_sum',     desc: '滚动摘要把早期结论留存下来，原文被截也不丢' },
+        { from: 'f_forget', to: 't_handoff', desc: '交接摘要把现场浓缩落盘，跨会话不遗忘' },
+        { from: 'f_lost',   to: 't_layer',   desc: '分层组装把关键信息放到开头或结尾的高注意力区' },
+        { from: 'f_lost',   to: 't_pcomp',   desc: '提示词压缩缩短上下文，缓解关键信息在中部被淹没' },
+        { from: 'f_lost',   to: 't_scratch', desc: '草稿板固定出现在上下文末尾的黄金位置' },
+        { from: 'f_poison', to: 't_valid',   desc: '写入前校验在数据进入历史前拦截可疑内容' },
+        { from: 'f_poison', to: 't_sub',     desc: '子智能体隔离阻止污染跨任务传播' },
+        { from: 'f_poison', to: 't_dirty',   desc: '脏活外包让可疑的大块内容不进入主上下文' }
+    ];
+
+    // ---------- 图构建 ----------
+    // kind: center / strategy / tech / failure
+    const nodeData = [
+        { id: 'center', label: '上下文\n工程', x: 0, y: 20, kind: 'center',
+          bg: TAXONOMY.CTX, border: '#8a7d1e', fc: '#4a4210' },
+        { id: 'asm',  label: '组装与分层', x: -270, y: -180, kind: 'strategy', bg: TAXONOMY.PROMPT, border: '#003300', fc: '#ffffff' },
+        { id: 'comp', label: '压缩',       x: -300, y: -10,  kind: 'strategy', bg: TAXONOMY.LLM,    border: '#2a2340', fc: '#ffffff' },
+        { id: 'iso',  label: '隔离',       x: -270, y: 160,  kind: 'strategy', bg: '#5ba8d8',        border: '#2c6e9e', fc: '#ffffff' },
+        { id: 'pers', label: '持久化',     x: -60,  y: 250,  kind: 'strategy', bg: TAXONOMY.MEM,    border: '#004d4d', fc: '#ffffff' },
+
+        { id: 't_layer',   label: '分层组装',       x: -530, y: -290, kind: 'tech', parent: 'asm',  bg: '#E8F5E9', border: TAXONOMY.PROMPT, fc: '#1b5e20' },
+        { id: 't_kv',      label: 'KV 缓存排序',    x: -530, y: -220, kind: 'tech', parent: 'asm',  bg: '#E8F5E9', border: TAXONOMY.PROMPT, fc: '#1b5e20' },
+        { id: 't_jit',     label: '即时上下文',     x: -530, y: -150, kind: 'tech', parent: 'asm',  bg: '#E8F5E9', border: TAXONOMY.PROMPT, fc: '#1b5e20' },
+        { id: 't_scratch', label: '草稿板',         x: -530, y: -80,  kind: 'tech', parent: 'asm',  bg: '#E8F5E9', border: TAXONOMY.PROMPT, fc: '#1b5e20' },
+        { id: 't_trunc',   label: '历史截断',       x: -530, y: -15,  kind: 'tech', parent: 'comp', bg: '#E8E6F3', border: TAXONOMY.LLM,    fc: '#311b92' },
+        { id: 't_sum',     label: '摘要策略',       x: -530, y: 50,   kind: 'tech', parent: 'comp', bg: '#E8E6F3', border: TAXONOMY.LLM,    fc: '#311b92' },
+        { id: 't_crop',    label: '工具输出裁剪',   x: -530, y: 115,  kind: 'tech', parent: 'comp', bg: '#E8E6F3', border: TAXONOMY.LLM,    fc: '#311b92' },
+        { id: 't_pcomp',   label: '提示词压缩',     x: -530, y: 180,  kind: 'tech', parent: 'comp', bg: '#E8E6F3', border: TAXONOMY.LLM,    fc: '#311b92' },
+        { id: 't_sub',     label: '子智能体隔离',   x: -530, y: 255,  kind: 'tech', parent: 'iso',  bg: '#E1F0F8', border: '#2c6e9e',       fc: '#0d47a1' },
+        { id: 't_dirty',   label: '脏活外包',       x: -530, y: 320,  kind: 'tech', parent: 'iso',  bg: '#E1F0F8', border: '#2c6e9e',       fc: '#0d47a1' },
+        { id: 't_valid',   label: '写入前校验',     x: -530, y: 385,  kind: 'tech', parent: 'iso',  bg: '#E1F0F8', border: '#2c6e9e',       fc: '#0d47a1' },
+        { id: 't_ckpt',    label: '检查点',         x: -190, y: 365,  kind: 'tech', parent: 'pers', bg: '#E0F2F1', border: TAXONOMY.MEM,    fc: '#004d40' },
+        { id: 't_handoff', label: '交接摘要',       x: -30,  y: 375,  kind: 'tech', parent: 'pers', bg: '#E0F2F1', border: TAXONOMY.MEM,    fc: '#004d40' },
+        { id: 't_store',   label: '会话存储',       x: 130,  y: 365,  kind: 'tech', parent: 'pers', bg: '#E0F2F1', border: TAXONOMY.MEM,    fc: '#004d40' },
+
+        { id: 'f_forget', label: '遗忘与漂移', x: 310, y: -130, kind: 'failure', bg: TAXONOMY.EVAL, border: '#7f0e18', fc: '#ffffff' },
+        { id: 'f_lost',   label: '中间迷失',   x: 340, y: 30,   kind: 'failure', bg: TAXONOMY.EVAL, border: '#7f0e18', fc: '#ffffff' },
+        { id: 'f_poison', label: '上下文投毒', x: 310, y: 190,  kind: 'failure', bg: TAXONOMY.EVAL, border: '#7f0e18', fc: '#ffffff' }
+    ];
+
+    let nodes, edges, network;
+    const baseStyle = {};
+    const expanded = { asm: false, comp: false, iso: false, pers: false };
+
+    function buildData() {
+        nodes = new vis.DataSet(nodeData.map(n => {
+            const node = {
+                id: n.id, label: n.label, x: n.x, y: n.y,
+                shape: n.kind === 'center' ? 'circle' : 'box',
+                margin: 10,
+                hidden: n.kind === 'tech',   // 子技术默认折叠
+                color: { background: n.bg, border: n.border,
+                         highlight: { background: n.bg, border: ORANGE },
+                         hover: { background: n.bg, border: ORANGE } },
+                font: { color: n.fc, size: n.kind === 'tech' ? 12 : (n.kind === 'center' ? 16 : 14),
+                        face: FONT, multi: true },
+                borderWidth: n.kind === 'center' ? 3 : 2.5,
+                shadow: { enabled: true, color: 'rgba(0,0,0,0.2)', size: 5, x: 2, y: 2 }
+            };
+            if (n.kind === 'center') { node.size = 42; }
+            if (n.kind !== 'tech') { node.font.bold = { mod: 'bold' }; }
+            return node;
+        }));
+
+        const edgeList = [];
+        // 中心 → 策略
+        ['asm', 'comp', 'iso', 'pers'].forEach((s, i) => {
+            edgeList.push({ id: 'e_c_' + s, from: 'center', to: s, width: 2.5,
+                color: { color: '#3f51b5', highlight: ORANGE, hover: ORANGE },
+                smooth: { type: 'curvedCW', roundness: 0.1 },
+                arrows: { to: { enabled: true, scaleFactor: 1.0 } } });
+        });
+        // 策略 → 子技术
+        Object.keys(STRATEGY_CHILDREN).forEach(s => {
+            STRATEGY_CHILDREN[s].forEach(t => {
+                edgeList.push({ id: 'e_' + s + '_' + t, from: s, to: t, width: 1.5, hidden: true, techEdge: t,
+                    color: { color: '#78909C', highlight: ORANGE, hover: ORANGE },
+                    smooth: { type: 'curvedCW', roundness: 0.08 },
+                    arrows: { to: { enabled: true, scaleFactor: 0.7 } } });
+            });
+        });
+        // 失效模式 → 缓解技术（虚线）
+        MITIGATIONS.forEach((m, i) => {
+            edgeList.push({ id: 'e_m_' + i, from: m.from, to: m.to, width: 1.6, dashes: true,
+                hidden: true, mitigation: true, techEdge: m.to, failEdge: m.from, desc: m.desc,
+                color: { color: '#c62828', highlight: ORANGE, hover: ORANGE },
+                smooth: { type: 'curvedCW', roundness: 0.22 },
+                arrows: { to: { enabled: true, scaleFactor: 0.8 } },
+                title: m.desc });
+        });
+        edges = new vis.DataSet(edgeList);
+
+        nodeData.forEach(n => { baseStyle[n.id] = { bg: n.bg, border: n.border, fc: n.fc,
+            size: n.kind === 'tech' ? 12 : (n.kind === 'center' ? 16 : 14) }; });
+    }
+
+    // ---------- 样式工具 ----------
+    function paintNode(id, bg, border, bw, fc) {
+        const b = baseStyle[id];
+        nodes.update({ id: id,
+            color: { background: bg, border: border,
+                     highlight: { background: bg, border: border },
+                     hover: { background: bg, border: border } },
+            borderWidth: bw,
+            font: { color: fc || b.fc, size: b.size, face: FONT, multi: true } });
+    }
+    function resetNode(id) {
+        const b = baseStyle[id];
+        paintNode(id, b.bg, b.border, id === 'center' ? 3 : 2.5, b.fc);
+    }
+    function resetAllVisuals() {
+        Object.keys(baseStyle).forEach(resetNode);
+        edges.get().forEach(e => {
+            edges.update({ id: e.id, width: e.mitigation ? 1.6 : (e.techEdge ? 1.5 : 2.5),
+                color: { color: e.mitigation ? '#c62828' : (e.techEdge ? '#78909C' : '#3f51b5'),
+                         highlight: ORANGE, hover: ORANGE } });
+        });
+    }
+
+    // ---------- 折叠 / 展开 ----------
+    function setTechniqueVisible(tid, visible) {
+        nodes.update({ id: tid, hidden: !visible });
+        edges.get().forEach(e => {
+            if (e.techEdge === tid) { edges.update({ id: e.id, hidden: !visible }); }
+        });
+    }
+    function setStrategyExpanded(sid, on) {
+        expanded[sid] = on;
+        STRATEGY_CHILDREN[sid].forEach(t => setTechniqueVisible(t, on));
+        refreshView();
+    }
+    function toggleStrategy(sid) { setStrategyExpanded(sid, !expanded[sid]); }
+    function setAllExpanded(on) {
+        Object.keys(STRATEGY_CHILDREN).forEach(s => { expanded[s] = on;
+            STRATEGY_CHILDREN[s].forEach(t => setTechniqueVisible(t, on)); });
+        document.getElementById('expand-btn').textContent = on ? '收起全部' : '展开全部';
+        refreshView();
+    }
+
+    // ---------- 信息面板 ----------
+    function showNodeInfo(id) {
+        const i = NODE_INFO[id];
+        if (!i) return;
+        let extra = '';
+        if (i.strategy) {
+            extra = '<div class="field"><span class="label">操作：</span>再次点击该策略节点可' +
+                    (expanded[id] ? '收起' : '展开') + '其子技术。</div>';
+        }
+        if (i.failure) {
+            extra = '<div class="field"><span class="label">联动：</span>所有能缓解它的技术节点已同步高亮（橙色边框）。</div>';
+        }
+        document.getElementById('info-panel').innerHTML =
+            '<h3>' + i.name + '</h3>' +
+            '<div class="field"><span class="label">定义：</span>' + i.def + '</div>' +
+            '<div class="field"><span class="label">本章小节：</span>' + i.sec + '</div>' +
+            '<div class="rule"><span class="label">经验法则：</span>' + i.rule + '</div>' + extra;
+    }
+    function showPlaceholder() {
+        document.getElementById('info-panel').innerHTML =
+            '<div class="info-placeholder">中心是上下文工程，左侧是四大策略（默认折叠，点击展开子技术），右侧是三种失效模式。点击任一节点查看定义、小节与经验法则；或点击“症状诊断”开始练习。</div>';
+    }
+
+    // 点击失效模式：高亮所有能缓解它的技术（必要时自动展开所在策略）
+    function highlightMitigations(fid) {
+        const targets = MITIGATIONS.filter(m => m.from === fid);
+        const parents = {};
+        targets.forEach(m => { const p = (nodeData.find(n => n.id === m.to) || {}).parent;
+            if (p) { parents[p] = true; } });
+        Object.keys(parents).forEach(p => { if (!expanded[p]) { setStrategyExpanded(p, true); } });
+        const b = baseStyle[fid];
+        paintNode(fid, b.bg, ORANGE, 5, b.fc);
+        targets.forEach((m, i) => {
+            const edgeId = 'e_m_' + MITIGATIONS.indexOf(m);
+            paintNode(m.to, baseStyle[m.to].bg, ORANGE, 5, baseStyle[m.to].fc);
+            edges.update({ id: edgeId, width: 4,
+                color: { color: ORANGE, highlight: ORANGE, hover: ORANGE } });
+        });
+    }
+
+    // ---------- 症状诊断 ----------
+    let quiz = { active: false, answerId: null, lastIdx: -1 };
+    let flashTimer = null;
+    function stopFlash() { if (flashTimer) { clearInterval(flashTimer); flashTimer = null; } }
+    function flashNode(id) {
+        stopFlash();
+        let on = false;
+        flashTimer = setInterval(() => {
+            on = !on;
+            if (on) { paintNode(id, '#fff59d', ORANGE, 5, '#4E342E'); }
+            else { resetNode(id); }
+        }, 350);
+    }
+
+    function startQuiz() {
+        stopFlash();
+        setAllExpanded(true);           // 演练时展开全部子技术，保证可点击
+        resetAllVisuals();
+        let idx;
+        do { idx = Math.floor(Math.random() * QUIZ.length); } while (idx === quiz.lastIdx && QUIZ.length > 1);
+        quiz = { active: true, answerId: QUIZ[idx].answer, lastIdx: idx };
+        document.getElementById('quiz-btn').disabled = true;
+        document.getElementById('info-panel').innerHTML =
+            '<h3>症状诊断</h3>' +
+            '<div class="quiz-symptom"><span class="label">症状：</span>' + QUIZ[idx].symptom + '</div>' +
+            '<div class="field">请点击图中你认为对症的<strong>技术</strong>节点。</div>';
+    }
+
+    function answerQuiz(pickedId) {
+        const q = QUIZ[quiz.lastIdx];
+        const right = pickedId === q.answer;
+        quiz.active = false;
+        document.getElementById('quiz-btn').disabled = false;
+        if (right) {
+            paintNode(pickedId, GREEN, '#2e7d32', 4, '#ffffff');
+        } else {
+            paintNode(pickedId, RED, '#b71c1c', 4, '#ffffff');
+            flashNode(q.answer);
+        }
+        document.getElementById('info-panel').innerHTML =
+            '<h3>症状诊断</h3>' +
+            '<div class="quiz-symptom"><span class="label">症状：</span>' + q.symptom + '</div>' +
+            '<div class="field ' + (right ? 'verdict-right' : 'verdict-wrong') + '">' +
+                (right ? '判定：正确！对症技术就是「' + NODE_INFO[q.answer].name + '」。'
+                       : '判定：不对。对症技术是「' + NODE_INFO[q.answer].name + '」（闪烁的节点），你选了「' + NODE_INFO[pickedId].name + '」。') +
+            '</div>' +
+            '<div class="field"><span class="label">解析：</span>' + q.why + '</div>' +
+            '<button class="btn btn-primary btn-small" data-action="next">再来一题</button>' +
+            '<button class="btn btn-secondary btn-small" data-action="exit">退出演练</button>';
+    }
+
+    function exitQuiz() {
+        stopFlash();
+        quiz.active = false;
+        document.getElementById('quiz-btn').disabled = false;
+        resetAllVisuals();
+        showPlaceholder();
+    }
+
+    // ---------- 虚线边加粗（悬停失效模式/技术/虚线本身） ----------
+    function thickenMitigationEdges(filterFn, on) {
+        edges.get().forEach(e => {
+            if (!e.mitigation || e.hidden) { return; }
+            if (filterFn(e)) {
+                edges.update({ id: e.id, width: on ? 4 : 1.6 });
+            }
+        });
+    }
+
+    // ---------- 视图：把可见图形精确装进"减去图例/面板/标题后的空闲矩形" ----------
+    function refreshView() {
+        if (!network) return;
+        const container = document.querySelector('.container');
+        const W = container.clientWidth, H = container.clientHeight;
+        const legend = document.querySelector('.legend');
+        const panel = document.querySelector('.right-panel');
+        const title = document.querySelector('.title');
+        const leftR = 16; // 图例在顶部横条，不占左侧
+        const rightR = (panel ? panel.offsetWidth : 0) + 16;
+        const topR = (title ? title.offsetHeight + 8 : 38) + (legend ? legend.offsetHeight : 0) + 14;
+        const bottomR = 16;
+        // 自行计算可见节点的包围盒（避开对全图无效的 API 调用）
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        const positions = network.getPositions();
+        nodes.forEach(n => {
+            if (n.hidden) { return; }
+            const p = positions[n.id];
+            if (!p) { return; }
+            minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+            minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+        });
+        if (!isFinite(minX)) { return; }
+        const PAD_X = 90, PAD_Y = 45; // 节点盒半宽/半高的保守外扩
+        minX -= PAD_X; maxX += PAD_X; minY -= PAD_Y; maxY += PAD_Y;
+        const usableW = Math.max(W - leftR - rightR, 100);
+        const usableH = Math.max(H - topR - bottomR, 100);
+        const scale = Math.min(usableW / (maxX - minX), usableH / (maxY - minY), 1.15);
+        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+        const targetX = leftR + usableW / 2;
+        const targetY = topR + usableH / 2;
+        network.moveTo({
+            position: { x: cx - (targetX - W / 2) / scale, y: cy - (targetY - H / 2) / scale },
+            scale: scale,
+            animation: false
+        });
+    }
+
+    function initNetwork() {
+        buildData();
+        const options = {
+            layout: { improvedLayout: false },
+            physics: { enabled: false }, // 固定坐标、分层展开
+            interaction: {
+                selectConnectedEdges: false,
+                hover: true,
+                dragNodes: false,
+                dragView: mouseNav,
+                zoomView: mouseNav,
+                navigationButtons: true,
+                keyboard: { enabled: true, bindToWindow: false, speed: { x: 10, y: 10, zoom: 0.02 } }
+            }
+        };
+        network = new vis.Network(document.getElementById('network'), { nodes, edges }, options);
+        network.once('afterDrawing', function () { refreshView(); });
+
+        network.on('click', function (params) {
+            if (params.nodes.length === 0) { return; }
+            const id = params.nodes[0];
+            const kind = (nodeData.find(n => n.id === id) || {}).kind;
+            if (quiz.active) {
+                if (kind === 'tech') { answerQuiz(id); }
+                else {
+                    const panel = document.getElementById('info-panel');
+                    panel.querySelectorAll('.quiz-warn').forEach(el => el.remove());
+                    panel.insertAdjacentHTML('beforeend',
+                        '<div class="field quiz-warn" style="color:#c62828;">请点击具体的子技术节点作答，策略与失效模式不是答案。</div>');
+                }
+                return;
+            }
+            stopFlash();
+            resetAllVisuals();
+            if (kind === 'strategy') { toggleStrategy(id); showNodeInfo(id); }
+            else if (kind === 'failure') { highlightMitigations(id); showNodeInfo(id); }
+            else {
+                const b = baseStyle[id];
+                paintNode(id, b.bg, ORANGE, 4.5, b.fc);
+                showNodeInfo(id);
+            }
+        });
+
+        network.on('hoverNode', function (params) {
+            const id = params.node;
+            const kind = (nodeData.find(n => n.id === id) || {}).kind;
+            if (kind === 'failure') { thickenMitigationEdges(e => e.failEdge === id, true); }
+            else if (kind === 'tech') { thickenMitigationEdges(e => e.techEdge === id, true); }
+        });
+        network.on('blurNode', function () { thickenMitigationEdges(() => true, false); });
+        network.on('hoverEdge', function (params) {
+            const e = edges.get(params.edge);
+            if (e && e.mitigation && e.desc) {
+                const tip = document.getElementById('hover-tip');
+                tip.textContent = '缓解路径：' + e.desc;
+                tip.style.display = 'block';
+                edges.update({ id: e.id, width: 4 });
+            }
+        });
+        network.on('blurEdge', function (params) {
+            document.getElementById('hover-tip').style.display = 'none';
+            const e = edges.get(params.edge);
+            if (e && e.mitigation) { edges.update({ id: e.id, width: 1.6 }); }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelector('.container').style.height = CANVAS_HEIGHT + 'px';
+        initNetwork();
+        document.getElementById('quiz-btn').addEventListener('click', startQuiz);
+        document.getElementById('expand-btn').addEventListener('click', function () {
+            const anyCollapsed = Object.keys(expanded).some(k => !expanded[k]);
+            setAllExpanded(anyCollapsed);
+        });
+        document.getElementById('clear-btn').addEventListener('click', function () {
+            stopFlash(); quiz.active = false;
+            document.getElementById('quiz-btn').disabled = false;
+            resetAllVisuals(); showPlaceholder();
+        });
+        document.getElementById('info-panel').addEventListener('click', function (ev) {
+            const a = ev.target && ev.target.dataset ? ev.target.dataset.action : null;
+            if (a === 'next') { startQuiz(); }
+            else if (a === 'exit') { exitQuiz(); }
+        });
+        let resizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () { network.redraw(); refreshView(); }, 150);
+        });
+    });
+    </script>
+</body>
+</html>

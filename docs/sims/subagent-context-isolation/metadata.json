@@ -1,0 +1,24 @@
+{
+  "title": "子代理上下文隔离模拟",
+  "description": "子代理上下文隔离模拟",
+  "creator": "智能体编程 Agentic Programming",
+  "author": "《智能体编程》编写组",
+  "date": "2026-08-04",
+  "subject": [
+    "智能体编程 Agentic Programming"
+  ],
+  "type": "Interactive Simulation",
+  "format": "text/html",
+  "language": "en",
+  "rights": "CC BY-NC-SA 4.0",
+  "identifier": "subagent-context-isolation",
+  "library": "p5.js",
+  "bloomLevel": "TBD",
+  "bloomVerb": "TBD",
+  "completion_status": "scaffold",
+  "canvasHeight": 520,
+  "chapter_number": 9,
+  "chapter_title": "单智能体架构 Agent Architecture",
+  "chapter_dir": "09-agent-architecture",
+  "chapter_rel_dir": "chapters/09-agent-architecture"
+}

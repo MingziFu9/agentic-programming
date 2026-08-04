@@ -1,0 +1,2056 @@
+{
+  "metadata": {
+    "title": "\u667a\u80fd\u4f53\u7f16\u7a0b Agentic Programming",
+    "description": "\u9762\u5411\u804c\u573a\u4eba\u58eb\u7684\u4e2d\u82f1\u53cc\u8bed\u4ea4\u4e92\u5f0f\u667a\u80fd\u6559\u6750\uff1a\u7cfb\u7edf\u638c\u63e1 AI \u667a\u80fd\u4f53\u7f16\u7a0b\uff0c\u4ece\u63d0\u793a\u8bcd\u5de5\u7a0b\u5230\u591a\u667a\u80fd\u4f53\u7cfb\u7edf\u5b9e\u6218\u3002",
+    "creator": "\u300a\u667a\u80fd\u4f53\u7f16\u7a0b\u300b\u7f16\u5199\u7ec4",
+    "date": "2026-07-28",
+    "version": "1.0",
+    "format": "Learning Graph JSON v1.0",
+    "schema": "https://raw.githubusercontent.com/dmccreary/learning-graphs/refs/heads/main/src/schema/learning-graph-schema.json",
+    "license": "CC BY-NC-SA 4.0 DEED"
+  },
+  "groups": {
+    "FUND": {
+      "classifierName": "Agent Foundations",
+      "color": "SteelBlue",
+      "font": {
+        "color": "white"
+      }
+    },
+    "LLM": {
+      "classifierName": "LLM Core",
+      "color": "DarkSlateBlue",
+      "font": {
+        "color": "white"
+      }
+    },
+    "PROMPT": {
+      "classifierName": "Prompt Engineering",
+      "color": "DarkGreen",
+      "font": {
+        "color": "white"
+      }
+    },
+    "REASON": {
+      "classifierName": "Reasoning & Planning",
+      "color": "LimeGreen",
+      "font": {
+        "color": "black"
+      }
+    },
+    "TOOL": {
+      "classifierName": "Tool Use & MCP",
+      "color": "Gold",
+      "font": {
+        "color": "black"
+      }
+    },
+    "RAG": {
+      "classifierName": "RAG & Retrieval",
+      "color": "DarkGoldenrod",
+      "font": {
+        "color": "white"
+      }
+    },
+    "CTX": {
+      "classifierName": "Context Engineering",
+      "color": "Khaki",
+      "font": {
+        "color": "black"
+      }
+    },
+    "MEM": {
+      "classifierName": "Memory Systems",
+      "color": "Teal",
+      "font": {
+        "color": "white"
+      }
+    },
+    "ARCH": {
+      "classifierName": "Agent Architecture",
+      "color": "DodgerBlue",
+      "font": {
+        "color": "white"
+      }
+    },
+    "MULTI": {
+      "classifierName": "Multi-Agent & Workflows",
+      "color": "LightSkyBlue",
+      "font": {
+        "color": "black"
+      }
+    },
+    "EVAL": {
+      "classifierName": "Evaluation & Observability",
+      "color": "Crimson",
+      "font": {
+        "color": "white"
+      }
+    },
+    "SAFE": {
+      "classifierName": "Safety & Operations",
+      "color": "DarkRed",
+      "font": {
+        "color": "white"
+      }
+    },
+    "CAP": {
+      "classifierName": "Capstone Project",
+      "color": "MediumPurple",
+      "font": {
+        "color": "white"
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": 1,
+      "label": "Intelligent Agent",
+      "group": "FUND",
+      "shape": "box"
+    },
+    {
+      "id": 2,
+      "label": "Agent Loop",
+      "group": "FUND"
+    },
+    {
+      "id": 3,
+      "label": "Agent Autonomy",
+      "group": "FUND"
+    },
+    {
+      "id": 4,
+      "label": "Agent vs Chatbot",
+      "group": "FUND"
+    },
+    {
+      "id": 5,
+      "label": "Environment",
+      "group": "FUND",
+      "shape": "box"
+    },
+    {
+      "id": 6,
+      "label": "State",
+      "group": "FUND",
+      "shape": "box"
+    },
+    {
+      "id": 7,
+      "label": "Goal-Oriented Behavior",
+      "group": "FUND"
+    },
+    {
+      "id": 8,
+      "label": "Perception",
+      "group": "FUND"
+    },
+    {
+      "id": 9,
+      "label": "Action Space",
+      "group": "FUND"
+    },
+    {
+      "id": 10,
+      "label": "Agent Component Model",
+      "group": "FUND"
+    },
+    {
+      "id": 11,
+      "label": "Agentic Workflow",
+      "group": "FUND"
+    },
+    {
+      "id": 12,
+      "label": "Non-Determinism",
+      "group": "FUND",
+      "shape": "box"
+    },
+    {
+      "id": 13,
+      "label": "Human-in-the-Loop",
+      "group": "FUND"
+    },
+    {
+      "id": 14,
+      "label": "Agent Design Tradeoffs",
+      "group": "FUND"
+    },
+    {
+      "id": 15,
+      "label": "Large Language Model",
+      "group": "LLM",
+      "shape": "box"
+    },
+    {
+      "id": 16,
+      "label": "Token",
+      "group": "LLM"
+    },
+    {
+      "id": 17,
+      "label": "Context Window",
+      "group": "LLM"
+    },
+    {
+      "id": 18,
+      "label": "Temperature",
+      "group": "LLM"
+    },
+    {
+      "id": 19,
+      "label": "System Prompt",
+      "group": "LLM"
+    },
+    {
+      "id": 20,
+      "label": "Inference",
+      "group": "LLM"
+    },
+    {
+      "id": 21,
+      "label": "Tokenization",
+      "group": "LLM"
+    },
+    {
+      "id": 22,
+      "label": "Top-P Sampling",
+      "group": "LLM"
+    },
+    {
+      "id": 23,
+      "label": "Hallucination",
+      "group": "LLM"
+    },
+    {
+      "id": 24,
+      "label": "Model Parameters",
+      "group": "LLM"
+    },
+    {
+      "id": 25,
+      "label": "Pretraining",
+      "group": "LLM"
+    },
+    {
+      "id": 26,
+      "label": "Instruction Tuning",
+      "group": "LLM"
+    },
+    {
+      "id": 27,
+      "label": "Context Length Limits",
+      "group": "LLM"
+    },
+    {
+      "id": 28,
+      "label": "Model Selection",
+      "group": "LLM"
+    },
+    {
+      "id": 29,
+      "label": "Latency",
+      "group": "LLM"
+    },
+    {
+      "id": 30,
+      "label": "Token Pricing",
+      "group": "LLM"
+    },
+    {
+      "id": 31,
+      "label": "Structured Output",
+      "group": "LLM"
+    },
+    {
+      "id": 32,
+      "label": "Model Capability Tiers",
+      "group": "LLM"
+    },
+    {
+      "id": 33,
+      "label": "Prompt Engineering",
+      "group": "PROMPT"
+    },
+    {
+      "id": 34,
+      "label": "Instruction Design",
+      "group": "PROMPT"
+    },
+    {
+      "id": 35,
+      "label": "Few-Shot Prompting",
+      "group": "PROMPT"
+    },
+    {
+      "id": 36,
+      "label": "Zero-Shot Prompting",
+      "group": "PROMPT"
+    },
+    {
+      "id": 37,
+      "label": "Role Prompting",
+      "group": "PROMPT"
+    },
+    {
+      "id": 38,
+      "label": "Output Formatting",
+      "group": "PROMPT"
+    },
+    {
+      "id": 39,
+      "label": "Prompt Templates",
+      "group": "PROMPT"
+    },
+    {
+      "id": 40,
+      "label": "Chain-of-Thought",
+      "group": "PROMPT"
+    },
+    {
+      "id": 41,
+      "label": "Prompt Chaining",
+      "group": "PROMPT"
+    },
+    {
+      "id": 42,
+      "label": "Negative Instructions",
+      "group": "PROMPT"
+    },
+    {
+      "id": 43,
+      "label": "Delimiters",
+      "group": "PROMPT"
+    },
+    {
+      "id": 44,
+      "label": "Prompt Versioning",
+      "group": "PROMPT"
+    },
+    {
+      "id": 45,
+      "label": "Persona Design",
+      "group": "PROMPT"
+    },
+    {
+      "id": 46,
+      "label": "Context Injection",
+      "group": "PROMPT"
+    },
+    {
+      "id": 47,
+      "label": "Prompt Evaluation",
+      "group": "PROMPT"
+    },
+    {
+      "id": 48,
+      "label": "System Prompt Patterns",
+      "group": "PROMPT"
+    },
+    {
+      "id": 49,
+      "label": "Prompt Compression",
+      "group": "CTX"
+    },
+    {
+      "id": 50,
+      "label": "Multilingual Prompting",
+      "group": "PROMPT"
+    },
+    {
+      "id": 51,
+      "label": "Agent Reasoning",
+      "group": "REASON"
+    },
+    {
+      "id": 52,
+      "label": "Task Decomposition",
+      "group": "REASON"
+    },
+    {
+      "id": 53,
+      "label": "ReAct Pattern",
+      "group": "REASON"
+    },
+    {
+      "id": 54,
+      "label": "Plan-and-Execute",
+      "group": "REASON"
+    },
+    {
+      "id": 55,
+      "label": "Reflection",
+      "group": "REASON"
+    },
+    {
+      "id": 56,
+      "label": "Self-Critique",
+      "group": "REASON"
+    },
+    {
+      "id": 57,
+      "label": "Tree-of-Thoughts",
+      "group": "REASON"
+    },
+    {
+      "id": 58,
+      "label": "Subgoal Setting",
+      "group": "REASON"
+    },
+    {
+      "id": 59,
+      "label": "Reasoning Models",
+      "group": "REASON"
+    },
+    {
+      "id": 60,
+      "label": "Tool-Integrated Reasoning",
+      "group": "REASON"
+    },
+    {
+      "id": 61,
+      "label": "Planning Horizon",
+      "group": "REASON"
+    },
+    {
+      "id": 62,
+      "label": "Error Recovery",
+      "group": "REASON"
+    },
+    {
+      "id": 63,
+      "label": "Thought-Action-Observation",
+      "group": "REASON"
+    },
+    {
+      "id": 64,
+      "label": "Reactive Planning",
+      "group": "REASON"
+    },
+    {
+      "id": 65,
+      "label": "Tool Use",
+      "group": "TOOL"
+    },
+    {
+      "id": 66,
+      "label": "Function Calling",
+      "group": "TOOL"
+    },
+    {
+      "id": 67,
+      "label": "Tool Schema",
+      "group": "TOOL"
+    },
+    {
+      "id": 68,
+      "label": "JSON Schema",
+      "group": "TOOL",
+      "shape": "box"
+    },
+    {
+      "id": 69,
+      "label": "Parallel Tool Calls",
+      "group": "TOOL"
+    },
+    {
+      "id": 70,
+      "label": "Tool Selection",
+      "group": "TOOL"
+    },
+    {
+      "id": 71,
+      "label": "Tool Error Handling",
+      "group": "TOOL"
+    },
+    {
+      "id": 72,
+      "label": "Code Execution Tool",
+      "group": "TOOL"
+    },
+    {
+      "id": 73,
+      "label": "Web Search Tool",
+      "group": "TOOL"
+    },
+    {
+      "id": 74,
+      "label": "File System Tool",
+      "group": "TOOL"
+    },
+    {
+      "id": 75,
+      "label": "API Integration",
+      "group": "TOOL",
+      "shape": "box"
+    },
+    {
+      "id": 76,
+      "label": "Idempotency",
+      "group": "TOOL"
+    },
+    {
+      "id": 77,
+      "label": "Model Context Protocol",
+      "group": "TOOL"
+    },
+    {
+      "id": 78,
+      "label": "MCP Server",
+      "group": "TOOL"
+    },
+    {
+      "id": 79,
+      "label": "MCP Client",
+      "group": "TOOL"
+    },
+    {
+      "id": 80,
+      "label": "MCP Tools",
+      "group": "TOOL"
+    },
+    {
+      "id": 81,
+      "label": "MCP Resources",
+      "group": "TOOL"
+    },
+    {
+      "id": 82,
+      "label": "MCP Transport",
+      "group": "TOOL"
+    },
+    {
+      "id": 83,
+      "label": "Tool Sandboxing",
+      "group": "TOOL"
+    },
+    {
+      "id": 84,
+      "label": "Retrieval-Augmented Generation",
+      "group": "RAG"
+    },
+    {
+      "id": 85,
+      "label": "Embedding",
+      "group": "RAG"
+    },
+    {
+      "id": 86,
+      "label": "Vector Database",
+      "group": "RAG"
+    },
+    {
+      "id": 87,
+      "label": "Semantic Search",
+      "group": "RAG"
+    },
+    {
+      "id": 88,
+      "label": "Chunking",
+      "group": "RAG"
+    },
+    {
+      "id": 89,
+      "label": "Chunk Size Tradeoffs",
+      "group": "RAG"
+    },
+    {
+      "id": 90,
+      "label": "Similarity Metrics",
+      "group": "RAG"
+    },
+    {
+      "id": 91,
+      "label": "Indexing Pipeline",
+      "group": "RAG"
+    },
+    {
+      "id": 92,
+      "label": "Query Rewriting",
+      "group": "RAG"
+    },
+    {
+      "id": 93,
+      "label": "Hybrid Search",
+      "group": "RAG"
+    },
+    {
+      "id": 94,
+      "label": "Reranking",
+      "group": "RAG"
+    },
+    {
+      "id": 95,
+      "label": "Retrieval Evaluation",
+      "group": "RAG"
+    },
+    {
+      "id": 96,
+      "label": "Grounding",
+      "group": "RAG"
+    },
+    {
+      "id": 97,
+      "label": "Citation Tracking",
+      "group": "RAG"
+    },
+    {
+      "id": 98,
+      "label": "Knowledge Base",
+      "group": "RAG"
+    },
+    {
+      "id": 99,
+      "label": "Context Stuffing",
+      "group": "CTX"
+    },
+    {
+      "id": 100,
+      "label": "Context Engineering",
+      "group": "CTX"
+    },
+    {
+      "id": 101,
+      "label": "Context Assembly",
+      "group": "CTX"
+    },
+    {
+      "id": 102,
+      "label": "Context Compression",
+      "group": "CTX"
+    },
+    {
+      "id": 103,
+      "label": "Context Isolation",
+      "group": "CTX"
+    },
+    {
+      "id": 104,
+      "label": "Context Persistence",
+      "group": "CTX"
+    },
+    {
+      "id": 105,
+      "label": "Scratchpad",
+      "group": "CTX"
+    },
+    {
+      "id": 106,
+      "label": "Conversation History",
+      "group": "CTX"
+    },
+    {
+      "id": 107,
+      "label": "History Truncation",
+      "group": "CTX"
+    },
+    {
+      "id": 108,
+      "label": "Summarization Strategy",
+      "group": "CTX"
+    },
+    {
+      "id": 109,
+      "label": "Context Layering",
+      "group": "CTX"
+    },
+    {
+      "id": 110,
+      "label": "Just-in-Time Context",
+      "group": "CTX"
+    },
+    {
+      "id": 111,
+      "label": "Context Poisoning",
+      "group": "CTX"
+    },
+    {
+      "id": 112,
+      "label": "Lost-in-the-Middle Effect",
+      "group": "CTX"
+    },
+    {
+      "id": 113,
+      "label": "KV Cache",
+      "group": "CTX"
+    },
+    {
+      "id": 114,
+      "label": "Agent Memory",
+      "group": "MEM"
+    },
+    {
+      "id": 115,
+      "label": "Short-Term Memory",
+      "group": "MEM"
+    },
+    {
+      "id": 116,
+      "label": "Long-Term Memory",
+      "group": "MEM"
+    },
+    {
+      "id": 117,
+      "label": "Semantic Memory",
+      "group": "MEM"
+    },
+    {
+      "id": 118,
+      "label": "Episodic Memory",
+      "group": "MEM"
+    },
+    {
+      "id": 119,
+      "label": "Procedural Memory",
+      "group": "MEM"
+    },
+    {
+      "id": 120,
+      "label": "Memory Write Policy",
+      "group": "MEM"
+    },
+    {
+      "id": 121,
+      "label": "Memory Retrieval",
+      "group": "MEM"
+    },
+    {
+      "id": 122,
+      "label": "Memory Consolidation",
+      "group": "MEM"
+    },
+    {
+      "id": 123,
+      "label": "Forgetting Strategies",
+      "group": "MEM"
+    },
+    {
+      "id": 124,
+      "label": "User Profiling",
+      "group": "MEM"
+    },
+    {
+      "id": 125,
+      "label": "Session State",
+      "group": "MEM"
+    },
+    {
+      "id": 126,
+      "label": "Memory Privacy",
+      "group": "MEM"
+    },
+    {
+      "id": 127,
+      "label": "Memory Store",
+      "group": "MEM"
+    },
+    {
+      "id": 128,
+      "label": "Agent Architecture",
+      "group": "ARCH"
+    },
+    {
+      "id": 129,
+      "label": "Agent Runtime",
+      "group": "ARCH"
+    },
+    {
+      "id": 130,
+      "label": "Event Loop",
+      "group": "ARCH"
+    },
+    {
+      "id": 131,
+      "label": "State Machine",
+      "group": "ARCH"
+    },
+    {
+      "id": 132,
+      "label": "Agent State Machine",
+      "group": "ARCH"
+    },
+    {
+      "id": 133,
+      "label": "Graph-Based Orchestration",
+      "group": "ARCH"
+    },
+    {
+      "id": 134,
+      "label": "Sub-Agent",
+      "group": "ARCH"
+    },
+    {
+      "id": 135,
+      "label": "Agent-as-Tool Pattern",
+      "group": "ARCH"
+    },
+    {
+      "id": 136,
+      "label": "Streaming Responses",
+      "group": "ARCH"
+    },
+    {
+      "id": 137,
+      "label": "Interrupt Handling",
+      "group": "ARCH"
+    },
+    {
+      "id": 138,
+      "label": "Checkpointing",
+      "group": "ARCH"
+    },
+    {
+      "id": 139,
+      "label": "Agent Frameworks",
+      "group": "ARCH"
+    },
+    {
+      "id": 140,
+      "label": "Framework Selection",
+      "group": "ARCH"
+    },
+    {
+      "id": 141,
+      "label": "Code-First vs Low-Code",
+      "group": "ARCH"
+    },
+    {
+      "id": 142,
+      "label": "Agent Specification",
+      "group": "ARCH"
+    },
+    {
+      "id": 143,
+      "label": "Single-Agent Limits",
+      "group": "ARCH"
+    },
+    {
+      "id": 144,
+      "label": "Multi-Agent System",
+      "group": "MULTI"
+    },
+    {
+      "id": 145,
+      "label": "Agent Communication",
+      "group": "MULTI"
+    },
+    {
+      "id": 146,
+      "label": "Orchestrator-Workers",
+      "group": "MULTI"
+    },
+    {
+      "id": 147,
+      "label": "Hierarchical Teams",
+      "group": "MULTI"
+    },
+    {
+      "id": 148,
+      "label": "Peer-to-Peer Agents",
+      "group": "MULTI"
+    },
+    {
+      "id": 149,
+      "label": "Agent Roles",
+      "group": "MULTI"
+    },
+    {
+      "id": 150,
+      "label": "Shared Memory",
+      "group": "MULTI"
+    },
+    {
+      "id": 151,
+      "label": "Message Passing",
+      "group": "MULTI"
+    },
+    {
+      "id": 152,
+      "label": "Agent Debate",
+      "group": "MULTI"
+    },
+    {
+      "id": 153,
+      "label": "Supervisor Pattern",
+      "group": "MULTI"
+    },
+    {
+      "id": 154,
+      "label": "Swarm Intelligence",
+      "group": "MULTI"
+    },
+    {
+      "id": 155,
+      "label": "Consensus Mechanisms",
+      "group": "MULTI"
+    },
+    {
+      "id": 156,
+      "label": "Router Pattern",
+      "group": "MULTI"
+    },
+    {
+      "id": 157,
+      "label": "Sequential Pipeline",
+      "group": "MULTI"
+    },
+    {
+      "id": 158,
+      "label": "Parallelization Pattern",
+      "group": "MULTI"
+    },
+    {
+      "id": 159,
+      "label": "Evaluator-Optimizer",
+      "group": "MULTI"
+    },
+    {
+      "id": 160,
+      "label": "Blackboard Architecture",
+      "group": "MULTI"
+    },
+    {
+      "id": 161,
+      "label": "Agent-to-Agent Protocol",
+      "group": "MULTI"
+    },
+    {
+      "id": 162,
+      "label": "Agent Evaluation",
+      "group": "EVAL"
+    },
+    {
+      "id": 163,
+      "label": "Task Success Rate",
+      "group": "EVAL"
+    },
+    {
+      "id": 164,
+      "label": "Trajectory Evaluation",
+      "group": "EVAL"
+    },
+    {
+      "id": 165,
+      "label": "LLM-as-Judge",
+      "group": "EVAL"
+    },
+    {
+      "id": 166,
+      "label": "Golden Dataset",
+      "group": "EVAL"
+    },
+    {
+      "id": 167,
+      "label": "Regression Testing",
+      "group": "EVAL"
+    },
+    {
+      "id": 168,
+      "label": "A/B Testing Agents",
+      "group": "EVAL"
+    },
+    {
+      "id": 169,
+      "label": "Human Evaluation",
+      "group": "EVAL"
+    },
+    {
+      "id": 170,
+      "label": "Rubric Design",
+      "group": "EVAL"
+    },
+    {
+      "id": 171,
+      "label": "Observability",
+      "group": "EVAL"
+    },
+    {
+      "id": 172,
+      "label": "Tracing",
+      "group": "EVAL"
+    },
+    {
+      "id": 173,
+      "label": "Trace Spans",
+      "group": "EVAL"
+    },
+    {
+      "id": 174,
+      "label": "Debug Logging",
+      "group": "EVAL"
+    },
+    {
+      "id": 175,
+      "label": "Token Cost Analysis",
+      "group": "EVAL"
+    },
+    {
+      "id": 176,
+      "label": "Failure Mode Analysis",
+      "group": "EVAL"
+    },
+    {
+      "id": 177,
+      "label": "Benchmark Suites",
+      "group": "EVAL"
+    },
+    {
+      "id": 178,
+      "label": "Prompt Injection",
+      "group": "SAFE"
+    },
+    {
+      "id": 179,
+      "label": "Jailbreaking",
+      "group": "SAFE"
+    },
+    {
+      "id": 180,
+      "label": "Guardrails",
+      "group": "SAFE"
+    },
+    {
+      "id": 181,
+      "label": "Input Validation",
+      "group": "SAFE"
+    },
+    {
+      "id": 182,
+      "label": "Output Filtering",
+      "group": "SAFE"
+    },
+    {
+      "id": 183,
+      "label": "Least Privilege",
+      "group": "SAFE"
+    },
+    {
+      "id": 184,
+      "label": "Permission Model",
+      "group": "SAFE"
+    },
+    {
+      "id": 185,
+      "label": "Data Exfiltration Risk",
+      "group": "SAFE"
+    },
+    {
+      "id": 186,
+      "label": "Secrets Management",
+      "group": "SAFE"
+    },
+    {
+      "id": 187,
+      "label": "Audit Trail",
+      "group": "SAFE"
+    },
+    {
+      "id": 188,
+      "label": "Rate Limiting",
+      "group": "SAFE"
+    },
+    {
+      "id": 189,
+      "label": "Cost Budgeting",
+      "group": "SAFE"
+    },
+    {
+      "id": 190,
+      "label": "Session Management",
+      "group": "SAFE"
+    },
+    {
+      "id": 191,
+      "label": "Graceful Degradation",
+      "group": "SAFE"
+    },
+    {
+      "id": 192,
+      "label": "Capstone Project",
+      "group": "CAP"
+    },
+    {
+      "id": 193,
+      "label": "Requirements Analysis",
+      "group": "CAP"
+    },
+    {
+      "id": 194,
+      "label": "Agent Design Canvas",
+      "group": "CAP"
+    },
+    {
+      "id": 195,
+      "label": "Tool Inventory Design",
+      "group": "CAP"
+    },
+    {
+      "id": 196,
+      "label": "Evaluation Plan",
+      "group": "CAP"
+    },
+    {
+      "id": 197,
+      "label": "Safety Review",
+      "group": "CAP"
+    },
+    {
+      "id": 198,
+      "label": "Deployment Checklist",
+      "group": "CAP"
+    },
+    {
+      "id": 199,
+      "label": "Demo and Documentation",
+      "group": "CAP"
+    },
+    {
+      "id": 200,
+      "label": "Capstone Retrospective",
+      "group": "CAP"
+    }
+  ],
+  "edges": [
+    {
+      "from": 2,
+      "to": 1
+    },
+    {
+      "from": 3,
+      "to": 1
+    },
+    {
+      "from": 4,
+      "to": 1
+    },
+    {
+      "from": 7,
+      "to": 1
+    },
+    {
+      "from": 8,
+      "to": 1
+    },
+    {
+      "from": 8,
+      "to": 5
+    },
+    {
+      "from": 9,
+      "to": 5
+    },
+    {
+      "from": 10,
+      "to": 1
+    },
+    {
+      "from": 11,
+      "to": 7
+    },
+    {
+      "from": 13,
+      "to": 3
+    },
+    {
+      "from": 14,
+      "to": 3
+    },
+    {
+      "from": 14,
+      "to": 10
+    },
+    {
+      "from": 16,
+      "to": 15
+    },
+    {
+      "from": 17,
+      "to": 16
+    },
+    {
+      "from": 18,
+      "to": 15
+    },
+    {
+      "from": 19,
+      "to": 15
+    },
+    {
+      "from": 20,
+      "to": 15
+    },
+    {
+      "from": 21,
+      "to": 16
+    },
+    {
+      "from": 22,
+      "to": 12
+    },
+    {
+      "from": 22,
+      "to": 18
+    },
+    {
+      "from": 23,
+      "to": 15
+    },
+    {
+      "from": 24,
+      "to": 15
+    },
+    {
+      "from": 25,
+      "to": 15
+    },
+    {
+      "from": 26,
+      "to": 25
+    },
+    {
+      "from": 27,
+      "to": 17
+    },
+    {
+      "from": 28,
+      "to": 15
+    },
+    {
+      "from": 28,
+      "to": 24
+    },
+    {
+      "from": 29,
+      "to": 20
+    },
+    {
+      "from": 30,
+      "to": 16
+    },
+    {
+      "from": 31,
+      "to": 15
+    },
+    {
+      "from": 32,
+      "to": 28
+    },
+    {
+      "from": 33,
+      "to": 19
+    },
+    {
+      "from": 34,
+      "to": 33
+    },
+    {
+      "from": 35,
+      "to": 33
+    },
+    {
+      "from": 36,
+      "to": 33
+    },
+    {
+      "from": 37,
+      "to": 33
+    },
+    {
+      "from": 38,
+      "to": 31
+    },
+    {
+      "from": 38,
+      "to": 33
+    },
+    {
+      "from": 39,
+      "to": 33
+    },
+    {
+      "from": 40,
+      "to": 33
+    },
+    {
+      "from": 41,
+      "to": 39
+    },
+    {
+      "from": 42,
+      "to": 34
+    },
+    {
+      "from": 43,
+      "to": 34
+    },
+    {
+      "from": 44,
+      "to": 39
+    },
+    {
+      "from": 45,
+      "to": 37
+    },
+    {
+      "from": 46,
+      "to": 33
+    },
+    {
+      "from": 47,
+      "to": 33
+    },
+    {
+      "from": 48,
+      "to": 19
+    },
+    {
+      "from": 48,
+      "to": 34
+    },
+    {
+      "from": 48,
+      "to": 35
+    },
+    {
+      "from": 49,
+      "to": 17
+    },
+    {
+      "from": 49,
+      "to": 33
+    },
+    {
+      "from": 50,
+      "to": 33
+    },
+    {
+      "from": 51,
+      "to": 40
+    },
+    {
+      "from": 52,
+      "to": 7
+    },
+    {
+      "from": 53,
+      "to": 2
+    },
+    {
+      "from": 53,
+      "to": 40
+    },
+    {
+      "from": 54,
+      "to": 52
+    },
+    {
+      "from": 55,
+      "to": 51
+    },
+    {
+      "from": 56,
+      "to": 55
+    },
+    {
+      "from": 57,
+      "to": 40
+    },
+    {
+      "from": 58,
+      "to": 52
+    },
+    {
+      "from": 59,
+      "to": 25
+    },
+    {
+      "from": 59,
+      "to": 26
+    },
+    {
+      "from": 59,
+      "to": 51
+    },
+    {
+      "from": 60,
+      "to": 53
+    },
+    {
+      "from": 61,
+      "to": 54
+    },
+    {
+      "from": 62,
+      "to": 55
+    },
+    {
+      "from": 63,
+      "to": 53
+    },
+    {
+      "from": 64,
+      "to": 12
+    },
+    {
+      "from": 64,
+      "to": 51
+    },
+    {
+      "from": 65,
+      "to": 2
+    },
+    {
+      "from": 65,
+      "to": 9
+    },
+    {
+      "from": 66,
+      "to": 31
+    },
+    {
+      "from": 66,
+      "to": 38
+    },
+    {
+      "from": 66,
+      "to": 65
+    },
+    {
+      "from": 67,
+      "to": 66
+    },
+    {
+      "from": 67,
+      "to": 68
+    },
+    {
+      "from": 69,
+      "to": 66
+    },
+    {
+      "from": 70,
+      "to": 67
+    },
+    {
+      "from": 71,
+      "to": 66
+    },
+    {
+      "from": 72,
+      "to": 65
+    },
+    {
+      "from": 73,
+      "to": 65
+    },
+    {
+      "from": 74,
+      "to": 65
+    },
+    {
+      "from": 76,
+      "to": 75
+    },
+    {
+      "from": 77,
+      "to": 66
+    },
+    {
+      "from": 78,
+      "to": 77
+    },
+    {
+      "from": 79,
+      "to": 77
+    },
+    {
+      "from": 80,
+      "to": 78
+    },
+    {
+      "from": 81,
+      "to": 78
+    },
+    {
+      "from": 82,
+      "to": 77
+    },
+    {
+      "from": 83,
+      "to": 72
+    },
+    {
+      "from": 84,
+      "to": 15
+    },
+    {
+      "from": 84,
+      "to": 46
+    },
+    {
+      "from": 85,
+      "to": 15
+    },
+    {
+      "from": 86,
+      "to": 85
+    },
+    {
+      "from": 87,
+      "to": 85
+    },
+    {
+      "from": 88,
+      "to": 84
+    },
+    {
+      "from": 89,
+      "to": 88
+    },
+    {
+      "from": 90,
+      "to": 85
+    },
+    {
+      "from": 91,
+      "to": 86
+    },
+    {
+      "from": 91,
+      "to": 88
+    },
+    {
+      "from": 92,
+      "to": 87
+    },
+    {
+      "from": 93,
+      "to": 87
+    },
+    {
+      "from": 94,
+      "to": 93
+    },
+    {
+      "from": 95,
+      "to": 84
+    },
+    {
+      "from": 96,
+      "to": 23
+    },
+    {
+      "from": 96,
+      "to": 84
+    },
+    {
+      "from": 97,
+      "to": 96
+    },
+    {
+      "from": 98,
+      "to": 84
+    },
+    {
+      "from": 99,
+      "to": 17
+    },
+    {
+      "from": 100,
+      "to": 17
+    },
+    {
+      "from": 100,
+      "to": 46
+    },
+    {
+      "from": 101,
+      "to": 100
+    },
+    {
+      "from": 102,
+      "to": 27
+    },
+    {
+      "from": 103,
+      "to": 100
+    },
+    {
+      "from": 104,
+      "to": 100
+    },
+    {
+      "from": 105,
+      "to": 100
+    },
+    {
+      "from": 106,
+      "to": 19
+    },
+    {
+      "from": 107,
+      "to": 27
+    },
+    {
+      "from": 107,
+      "to": 106
+    },
+    {
+      "from": 108,
+      "to": 102
+    },
+    {
+      "from": 108,
+      "to": 106
+    },
+    {
+      "from": 109,
+      "to": 100
+    },
+    {
+      "from": 110,
+      "to": 100
+    },
+    {
+      "from": 111,
+      "to": 100
+    },
+    {
+      "from": 112,
+      "to": 17
+    },
+    {
+      "from": 113,
+      "to": 20
+    },
+    {
+      "from": 113,
+      "to": 29
+    },
+    {
+      "from": 114,
+      "to": 2
+    },
+    {
+      "from": 115,
+      "to": 106
+    },
+    {
+      "from": 115,
+      "to": 114
+    },
+    {
+      "from": 116,
+      "to": 114
+    },
+    {
+      "from": 117,
+      "to": 85
+    },
+    {
+      "from": 117,
+      "to": 116
+    },
+    {
+      "from": 118,
+      "to": 116
+    },
+    {
+      "from": 119,
+      "to": 116
+    },
+    {
+      "from": 120,
+      "to": 114
+    },
+    {
+      "from": 121,
+      "to": 117
+    },
+    {
+      "from": 122,
+      "to": 116
+    },
+    {
+      "from": 123,
+      "to": 116
+    },
+    {
+      "from": 124,
+      "to": 117
+    },
+    {
+      "from": 125,
+      "to": 6
+    },
+    {
+      "from": 126,
+      "to": 124
+    },
+    {
+      "from": 127,
+      "to": 116
+    },
+    {
+      "from": 128,
+      "to": 10
+    },
+    {
+      "from": 129,
+      "to": 128
+    },
+    {
+      "from": 130,
+      "to": 129
+    },
+    {
+      "from": 131,
+      "to": 6
+    },
+    {
+      "from": 132,
+      "to": 128
+    },
+    {
+      "from": 132,
+      "to": 131
+    },
+    {
+      "from": 133,
+      "to": 131
+    },
+    {
+      "from": 134,
+      "to": 128
+    },
+    {
+      "from": 135,
+      "to": 65
+    },
+    {
+      "from": 135,
+      "to": 134
+    },
+    {
+      "from": 136,
+      "to": 20
+    },
+    {
+      "from": 137,
+      "to": 13
+    },
+    {
+      "from": 137,
+      "to": 129
+    },
+    {
+      "from": 138,
+      "to": 125
+    },
+    {
+      "from": 138,
+      "to": 129
+    },
+    {
+      "from": 139,
+      "to": 128
+    },
+    {
+      "from": 140,
+      "to": 14
+    },
+    {
+      "from": 140,
+      "to": 139
+    },
+    {
+      "from": 141,
+      "to": 139
+    },
+    {
+      "from": 142,
+      "to": 128
+    },
+    {
+      "from": 143,
+      "to": 128
+    },
+    {
+      "from": 144,
+      "to": 128
+    },
+    {
+      "from": 145,
+      "to": 144
+    },
+    {
+      "from": 146,
+      "to": 144
+    },
+    {
+      "from": 147,
+      "to": 146
+    },
+    {
+      "from": 148,
+      "to": 144
+    },
+    {
+      "from": 149,
+      "to": 45
+    },
+    {
+      "from": 149,
+      "to": 144
+    },
+    {
+      "from": 150,
+      "to": 114
+    },
+    {
+      "from": 150,
+      "to": 144
+    },
+    {
+      "from": 151,
+      "to": 145
+    },
+    {
+      "from": 152,
+      "to": 144
+    },
+    {
+      "from": 153,
+      "to": 146
+    },
+    {
+      "from": 154,
+      "to": 148
+    },
+    {
+      "from": 155,
+      "to": 152
+    },
+    {
+      "from": 156,
+      "to": 11
+    },
+    {
+      "from": 157,
+      "to": 11
+    },
+    {
+      "from": 157,
+      "to": 41
+    },
+    {
+      "from": 158,
+      "to": 11
+    },
+    {
+      "from": 159,
+      "to": 11
+    },
+    {
+      "from": 160,
+      "to": 150
+    },
+    {
+      "from": 161,
+      "to": 145
+    },
+    {
+      "from": 162,
+      "to": 11
+    },
+    {
+      "from": 162,
+      "to": 47
+    },
+    {
+      "from": 163,
+      "to": 162
+    },
+    {
+      "from": 164,
+      "to": 162
+    },
+    {
+      "from": 165,
+      "to": 162
+    },
+    {
+      "from": 166,
+      "to": 162
+    },
+    {
+      "from": 167,
+      "to": 44
+    },
+    {
+      "from": 167,
+      "to": 162
+    },
+    {
+      "from": 168,
+      "to": 163
+    },
+    {
+      "from": 169,
+      "to": 162
+    },
+    {
+      "from": 170,
+      "to": 165
+    },
+    {
+      "from": 171,
+      "to": 129
+    },
+    {
+      "from": 172,
+      "to": 171
+    },
+    {
+      "from": 173,
+      "to": 172
+    },
+    {
+      "from": 174,
+      "to": 171
+    },
+    {
+      "from": 175,
+      "to": 30
+    },
+    {
+      "from": 175,
+      "to": 171
+    },
+    {
+      "from": 176,
+      "to": 164
+    },
+    {
+      "from": 176,
+      "to": 174
+    },
+    {
+      "from": 177,
+      "to": 162
+    },
+    {
+      "from": 178,
+      "to": 33
+    },
+    {
+      "from": 179,
+      "to": 178
+    },
+    {
+      "from": 180,
+      "to": 33
+    },
+    {
+      "from": 181,
+      "to": 180
+    },
+    {
+      "from": 182,
+      "to": 180
+    },
+    {
+      "from": 183,
+      "to": 65
+    },
+    {
+      "from": 184,
+      "to": 183
+    },
+    {
+      "from": 185,
+      "to": 178
+    },
+    {
+      "from": 186,
+      "to": 75
+    },
+    {
+      "from": 187,
+      "to": 172
+    },
+    {
+      "from": 188,
+      "to": 75
+    },
+    {
+      "from": 189,
+      "to": 175
+    },
+    {
+      "from": 190,
+      "to": 125
+    },
+    {
+      "from": 191,
+      "to": 62
+    },
+    {
+      "from": 191,
+      "to": 188
+    },
+    {
+      "from": 192,
+      "to": 11
+    },
+    {
+      "from": 192,
+      "to": 128
+    },
+    {
+      "from": 193,
+      "to": 192
+    },
+    {
+      "from": 194,
+      "to": 142
+    },
+    {
+      "from": 194,
+      "to": 192
+    },
+    {
+      "from": 195,
+      "to": 193
+    },
+    {
+      "from": 196,
+      "to": 162
+    },
+    {
+      "from": 196,
+      "to": 192
+    },
+    {
+      "from": 197,
+      "to": 180
+    },
+    {
+      "from": 197,
+      "to": 192
+    },
+    {
+      "from": 198,
+      "to": 197
+    },
+    {
+      "from": 199,
+      "to": 198
+    },
+    {
+      "from": 200,
+      "to": 199
+    }
+  ]
+}

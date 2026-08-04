@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能体循环交互模拟 MicroSim (p5.js)</title>
+    <script src="../lib/p5.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif; background: #f8f9fa; }
+        main { position: relative; }
+        main button {
+            background: #3F51B5; color: white; border: none; border-radius: 4px;
+            padding: 4px 12px; font-size: 14px; cursor: pointer;
+        }
+        main button:hover { background: #303F9F; }
+        main select { font-size: 14px; padding: 3px 4px; }
+    </style>
+</head>
+<body>
+    <main></main>
+<script>
+// 智能体循环交互模拟 agent-loop-simulator
+// 画布总高度（供 iframe 高度同步脚本读取）
+const CANVAS_HEIGHT = 500;
+const CONTROL_HEIGHT = 46;
+
+let canvasWidth = 400;
+let drawHeight = CANVAS_HEIGHT - CONTROL_HEIGHT; // 454
+let canvasHeight = CANVAS_HEIGHT;
+let margin = 10;
+let defaultTextSize = 14;
+
+// 主题色（与教材 indigo/orange 主题协调）
+const INDIGO = '#3F51B5';
+const INDIGO_DARK = '#303F9F';
+const ORANGE = '#FF9800';
+const GREEN = '#2E7D32';
+const LIGHT_GREEN = '#C8E6C9';
+const PANEL_BG = '#FFFFFF';
+
+// 四阶段定义
+const STAGES = ['Perceive', 'Plan', 'Act', 'Observe'];
+const STAGE_CN = { Perceive: '感知', Plan: '规划', Act: '行动', Observe: '观察' };
+const STAGE_COLOR = { Perceive: '#4682B4', Plan: INDIGO, Act: ORANGE, Observe: '#2E8B57' };
+
+// 模拟文件系统：3 个目录 × 4 个文件
+const FS_TREE = [
+  { dir: 'docs/', files: ['guide.md', 'intro.md', 'api.md', 'faq.md'] },
+  { dir: 'src/',  files: ['agent.py', 'tools.py', 'memory.py', 'loop.py'] },
+  { dir: 'data/', files: ['users.csv', 'orders.csv', 'metrics.json', 'logs.txt'] }
+];
+let fileList = []; // [{id, path}]
+const TARGET_CONTENT = 'API 密钥';
+
+// 游戏状态
+let phase = -1;              // 当前阶段 0..3，-1 = 尚未开始
+let prevPhase = -1;
+let phaseChangeT = 0;        // 阶段切换时间戳（300ms 颜色过渡）
+let steps = 0;               // 总步数（每步 = 一个阶段）
+let checkedFiles = new Set();// 已检查的文件 id
+let openingFile = -1;        // Act 阶段正在打开的文件 id
+let plannedFile = -1;        // Plan 阶段选中的文件 id
+let found = false;
+let foundSteps = 0;
+let strategy = 'random';     // 'random' | 'memory'
+let history = [];            // [{step, tag, text, used}]
+let historyScroll = 0;       // 从底部向上的滚动像素
+let historyView = null;      // 每帧计算的历史区矩形 {x,y,w,h,totalH}
+let autoPlay = false;
+let lastAutoT = 0;
+let mouseOverCanvas = false;
+
+// 控件
+let stepBtn, autoBtn, resetBtn, strategySelect;
+
+function setup() {
+  updateCanvasSize();
+  const canvas = createCanvas(canvasWidth, canvasHeight);
+  canvas.parent(document.querySelector('main'));
+  canvas.mouseOver(() => mouseOverCanvas = true);
+  canvas.mouseOut(() => mouseOverCanvas = false);
+  textFont('Segoe UI, Microsoft YaHei, sans-serif');
+
+  const cy = drawHeight + 8;
+  stepBtn = createButton('单步执行');
+  stepBtn.position(10, cy);
+  stepBtn.parent(document.querySelector('main'));
+  stepBtn.mousePressed(() => { autoPlay = false; autoBtn.html('自动播放'); advanceStep(); });
+
+  autoBtn = createButton('自动播放');
+  autoBtn.position(96, cy);
+  autoBtn.parent(document.querySelector('main'));
+  autoBtn.mousePressed(toggleAuto);
+
+  resetBtn = createButton('重置');
+  resetBtn.position(182, cy);
+  resetBtn.parent(document.querySelector('main'));
+  resetBtn.mousePressed(resetGame);
+
+  strategySelect = createSelect();
+  strategySelect.position(248, cy + 2);
+  strategySelect.parent(document.querySelector('main'));
+  strategySelect.option('策略：随机搜索', 'random');
+  strategySelect.option('策略：基于历史排除', 'memory');
+  strategySelect.selected('random');
+  strategySelect.changed(() => { strategy = strategySelect.value(); });
+
+  initFiles();
+  resetGame();
+  describe('智能体循环模拟：单步执行 Perceive、Plan、Act、Observe 四个阶段，在模拟文件系统中查找藏有 API 密钥的目标文件。可切换随机搜索与基于历史排除两种策略，观察记忆如何减少重复劳动。', LABEL);
+}
+
+function initFiles() {
+  fileList = [];
+  let id = 0;
+  for (const d of FS_TREE) for (const f of d.files) {
+    fileList.push({ id: id++, path: d.dir + f });
+  }
+}
+
+function resetGame() {
+  phase = -1; prevPhase = -1; steps = 0;
+  checkedFiles = new Set();
+  openingFile = -1; plannedFile = -1;
+  found = false; foundSteps = 0;
+  history = []; historyScroll = 0;
+  autoPlay = false; autoBtn.html('自动播放');
+  // 每局随机目标位置
+  const target = Math.floor(Math.random() * fileList.length);
+  for (const f of fileList) f.isTarget = (f.id === target);
+}
+
+function toggleAuto() {
+  if (found) return;
+  autoPlay = !autoPlay;
+  autoBtn.html(autoPlay ? '暂停' : '自动播放');
+  lastAutoT = millis();
+}
+
+// 推进一个阶段（Perceive → Plan → Act → Observe 循环）
+function advanceStep() {
+  if (found) return;
+  prevPhase = phase;
+  phase = (phase + 1) % 4;
+  phaseChangeT = millis();
+  steps++;
+  const stage = STAGES[phase];
+
+  if (stage === 'Perceive') {
+    addHistory('Perceive', '扫描环境：共 ' + fileList.length + ' 个文件，已查 ' + checkedFiles.size + ' 个，目标位置未知。');
+  } else if (stage === 'Plan') {
+    const unchecked = fileList.filter(f => !checkedFiles.has(f.id));
+    if (strategy === 'memory') {
+      // 基于历史排除：利用历史记录中已查文件的信息
+      let usedCount = 0;
+      for (const h of history) { if (h.tag === 'Observe') { h.used = true; usedCount++; } }
+      const pick = unchecked[Math.floor(Math.random() * unchecked.length)];
+      plannedFile = pick.id;
+      addHistory('Plan', '查阅记忆，排除 ' + checkedFiles.size + ' 个已查文件，选择打开 ' + pick.path + '。');
+    } else {
+      const pick = fileList[Math.floor(Math.random() * fileList.length)];
+      plannedFile = pick.id;
+      const repeat = checkedFiles.has(pick.id) ? '（该文件已查过，重复劳动！）' : '';
+      addHistory('Plan', '随机选择打开 ' + pick.path + '。' + repeat);
+    }
+  } else if (stage === 'Act') {
+    openingFile = plannedFile;
+    addHistory('Act', '打开文件 ' + fileList[plannedFile].path + ' 并读取内容。');
+  } else { // Observe
+    const f = fileList[openingFile];
+    if (f.isTarget) {
+      found = true; foundSteps = steps;
+      autoPlay = false; autoBtn.html('自动播放');
+      addHistory('Observe', '在 ' + f.path + ' 中发现目标信息「' + TARGET_CONTENT + '」！任务完成。');
+    } else {
+      checkedFiles.add(f.id);
+      addHistory('Observe', f.path + ' 中没有目标，结果写入记忆（已查 ' + checkedFiles.size + '/' + fileList.length + '）。');
+    }
+  }
+}
+
+function addHistory(tag, text) {
+  history.push({ step: steps, tag: tag, text: text, used: false });
+  historyScroll = 0; // 新条目自动滚到底部
+}
+
+function draw() {
+  syncCanvasSize();
+
+  // 绘图区背景（aliceblue + silver 边框）
+  fill('aliceblue'); stroke('silver'); strokeWeight(1);
+  rect(0, 0, canvasWidth, drawHeight);
+  // 控制区背景
+  fill('white'); rect(0, drawHeight, canvasWidth, CONTROL_HEIGHT);
+
+  // 标题
+  noStroke(); fill('black');
+  textAlign(CENTER, TOP); textSize(20); textStyle(BOLD);
+  text('智能体循环交互模拟 Agent Loop', canvasWidth / 2, 8);
+  textStyle(NORMAL);
+
+  // 自动播放：每秒一步
+  if (autoPlay && !found && millis() - lastAutoT >= 1000) {
+    advanceStep();
+    lastAutoT = millis();
+  }
+
+  // 两个面板
+  const panelY = 40, panelH = drawHeight - 50;
+  const leftW = canvasWidth * 0.44;
+  drawEnvPanel(margin, panelY, leftW, panelH);
+  drawAgentPanel(margin + leftW + 10, panelY, canvasWidth - leftW - margin * 2 - 10, panelH);
+
+  // 控制区提示文字
+  noStroke(); fill('#666666'); textAlign(RIGHT, CENTER); textSize(13);
+  const hint = found ? '已找到目标，点「重置」再玩一局' : '单步=推进一个阶段；自动播放=每秒一步';
+  text(hint, canvasWidth - 10, drawHeight + CONTROL_HEIGHT / 2);
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+// ---------------- 环境面板 ----------------
+function drawEnvPanel(px, py, pw, ph) {
+  fill(PANEL_BG); stroke('silver'); strokeWeight(1);
+  rect(px, py, pw, ph, 8);
+
+  noStroke(); fill(INDIGO_DARK); textAlign(LEFT, TOP); textSize(15); textStyle(BOLD);
+  text('环境 Environment（模拟文件系统）', px + 10, py + 8);
+  textStyle(NORMAL); textSize(13); fill('#B85C00');
+  text('任务：找到藏有「' + TARGET_CONTENT + '」的目标文件', px + 10, py + 30);
+
+  const cellW = (pw - 30) / 2, cellH = 34;
+  let y = py + 54;
+  for (const d of FS_TREE) {
+    noStroke(); fill('#444444'); textSize(13); textStyle(BOLD);
+    text('▸ ' + d.dir, px + 10, y); // 目录名
+    textStyle(NORMAL);
+    y += 20;
+    for (let i = 0; i < d.files.length; i++) {
+      const path = d.dir + d.files[i];
+      const f = fileList.find(fl => fl.path === path);
+      const cx = px + 10 + (i % 2) * (cellW + 10);
+      const cy = y + Math.floor(i / 2) * (cellH + 6);
+      drawFileCell(f, cx, cy, cellW, cellH);
+    }
+    y += 2 * (cellH + 6) + 8;
+  }
+}
+
+function drawFileCell(f, x, y, w, h) {
+  let bg = 'white', border = '#BBBBBB', label = '#333333', tag = '';
+  if (found && f.isTarget) { bg = LIGHT_GREEN; border = GREEN; label = GREEN; tag = '含目标'; }
+  else if (f.id === openingFile && phase === 2) { bg = '#FFE0B2'; border = ORANGE; tag = '读取中'; }
+  else if (checkedFiles.has(f.id)) { bg = '#ECEFF1'; border = '#B0BEC5'; label = '#78909C'; tag = '✓已查'; }
+
+  fill(bg); stroke(border); strokeWeight(f.id === openingFile && phase === 2 ? 2 : 1);
+  rect(x, y, w, h, 5);
+  noStroke(); fill(label); textAlign(LEFT, CENTER); textSize(12);
+  text(ellipsize(f.path, w - (tag ? 52 : 10)), x + 6, y + h / 2);
+  if (tag) {
+    fill(border); textAlign(RIGHT, CENTER); textSize(11); textStyle(BOLD);
+    text(tag, x + w - 6, y + h / 2);
+    textStyle(NORMAL);
+  }
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+// ---------------- 智能体面板 ----------------
+function drawAgentPanel(px, py, pw, ph) {
+  fill(PANEL_BG); stroke('silver'); strokeWeight(1);
+  rect(px, py, pw, ph, 8);
+  noStroke(); fill(INDIGO_DARK); textAlign(LEFT, TOP); textSize(15); textStyle(BOLD);
+  text('智能体 Agent', px + 10, py + 8);
+  textStyle(NORMAL);
+
+  // 环形阶段指示器
+  const cx = px + pw / 2;
+  const cy = py + 92;
+  const R = Math.min(58, pw * 0.17, ph * 0.16);
+  const nodeR = Math.max(14, R * 0.38);
+  drawStageRing(cx, cy, R, nodeR);
+
+  // 步数 / 状态
+  noStroke(); fill('black'); textAlign(CENTER, TOP); textSize(14);
+  const cycles = steps === 0 ? 0 : Math.floor((steps - 1) / 4) + 1;
+  let status = '步数：' + steps + ' ｜ 轮次：' + cycles;
+  if (found) status = '已找到目标！共用 ' + foundSteps + ' 步（' + Math.floor((foundSteps - 1) / 4 + 1) + ' 轮）';
+  fill(found ? GREEN : 'black'); textStyle(found ? BOLD : NORMAL);
+  text(status, cx, py + 92 + R + nodeR + 14);
+  textStyle(NORMAL);
+
+  // 历史记录滚动区
+  const hy = py + 92 + R + nodeR + 40;
+  const hh = py + ph - 10 - hy;
+  if (hh > 40) drawHistory(px + 10, hy, pw - 20, hh);
+}
+
+function drawStageRing(cx, cy, R, nodeR) {
+  // 环
+  noFill(); stroke('#CCCCCC'); strokeWeight(2);
+  circle(cx, cy, R * 2);
+  // 弧上箭头（指示循环方向）
+  for (let i = 0; i < 4; i++) {
+    const a = -HALF_PI + i * HALF_PI + HALF_PI / 2;
+    const axp = cx + cos(a) * R, ayp = cy + sin(a) * R;
+    const tx = -sin(a), ty = cos(a);
+    fill('#999999'); noStroke();
+    triangle(axp + tx * 6, ayp + ty * 6,
+             axp - tx * 4 - ty * 4, ayp - ty * 4 + tx * 4,
+             axp - tx * 4 + ty * 4, ayp - ty * 4 - tx * 4);
+  }
+  // 节点
+  const t = Math.min(1, (millis() - phaseChangeT) / 300); // 300ms 颜色过渡
+  for (let i = 0; i < 4; i++) {
+    const a = -HALF_PI + i * HALF_PI;
+    const nx = cx + cos(a) * R, ny = cy + sin(a) * R;
+    let base = color('white');
+    let border = color('#BBBBBB');
+    if (found) {
+      base = lerpColor(color('white'), color(GREEN), t);
+      border = color(GREEN);
+    } else if (i === phase) {
+      base = lerpColor(color('white'), color(STAGE_COLOR[STAGES[i]]), t);
+      border = color(STAGE_COLOR[STAGES[i]]);
+    } else if (i < phase || (phase === 3 && i <= phase)) {
+      // 本轮已完成的阶段：浅色
+      if (i !== phase && steps > 0 && i < phase) base = color('#F5F5F5');
+    }
+    fill(base); stroke(border); strokeWeight(i === phase ? 3 : 1.5);
+    circle(nx, ny, nodeR * 2);
+    // 节点标签（放在节点外侧）
+    const isActive = (i === phase) || found;
+    noStroke(); fill(isActive ? border : color('#555555'));
+    textSize(12); textStyle(isActive ? BOLD : NORMAL);
+    textAlign(CENTER, CENTER);
+    const label = STAGES[i];
+    const lx = cx + cos(a) * (R + nodeR + 30);
+    const ly = cy + sin(a) * (R + nodeR + 14);
+    text(label, a === -HALF_PI ? nx : lx, a === HALF_PI ? ny + nodeR + 12 : ly);
+    // 中文名放节点内
+    fill(isActive && t > 0.5 ? 'white' : '#666666'); textSize(11);
+    text(STAGE_CN[STAGES[i]], nx, ny);
+    textStyle(NORMAL);
+  }
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+// ---------------- 历史记录（滚动文本区） ----------------
+function drawHistory(hx, hy, hw, hh) {
+  noStroke(); fill(INDIGO_DARK); textAlign(LEFT, TOP); textSize(13); textStyle(BOLD);
+  text('历史记录 History（悬停区域滚轮翻页）', hx, hy);
+  textStyle(NORMAL);
+  const ay = hy + 20, ah = hh - 20;
+
+  fill('#FAFAFA'); stroke('#DDDDDD'); strokeWeight(1);
+  rect(hx, ay, hw, ah, 4);
+
+  // 展开为带换行的行
+  textSize(12);
+  const lineH = 16, pad = 6;
+  let lines = [];
+  for (const h of history) {
+    const prefix = '[步' + h.step + '·' + h.tag + '] ';
+    const wrapped = wrapLines(prefix + h.text, hw - pad * 2);
+    for (const ln of wrapped) lines.push({ text: ln, entry: h });
+  }
+  const totalH = lines.length * lineH;
+  const maxScroll = Math.max(0, totalH - ah);
+  historyScroll = constrain(historyScroll, 0, maxScroll);
+  const offsetY = totalH - ah - historyScroll; // 内容整体上移量
+
+  let y = ay + pad - offsetY;
+  for (const ln of lines) {
+    if (y > ay - lineH && y < ay + ah) {
+      if (ln.entry.used) { // 被记忆利用的条目高亮
+        noStroke(); fill('#FFE8CC');
+        rect(hx + 2, y - 1, hw - 4, lineH, 2);
+      }
+      noStroke();
+      const isObs = ln.entry.tag === 'Observe';
+      fill(ln.entry.tag === 'Plan' ? INDIGO : ln.entry.tag === 'Act' ? '#B85C00' : isObs ? '#2E8B57' : '#4682B4');
+      textAlign(LEFT, TOP); textSize(12);
+      text(ln.text, hx + pad, y);
+    }
+    y += lineH;
+  }
+  historyView = { x: hx, y: ay, w: hw, h: ah, totalH: totalH };
+  if (history.length === 0) {
+    noStroke(); fill('#999999'); textAlign(CENTER, CENTER); textSize(13);
+    text('点击「单步执行」开始智能体循环', hx + hw / 2, ay + ah / 2);
+  }
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+// 滚轮翻页（仅在历史区上方时）
+function mouseWheel(event) {
+  if (historyView && mouseX > historyView.x && mouseX < historyView.x + historyView.w &&
+      mouseY > historyView.y && mouseY < historyView.y + historyView.h) {
+    historyScroll += event.deltaY * 0.5;
+    return false;
+  }
+}
+
+// ---------------- 工具函数 ----------------
+function wrapLines(s, maxW) {
+  const lines = []; let cur = '';
+  for (const ch of s) {
+    if (textWidth(cur + ch) > maxW && cur.length > 0) { lines.push(cur); cur = ch; }
+    else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function ellipsize(s, maxW) {
+  if (textWidth(s) <= maxW) return s;
+  while (s.length > 1 && textWidth(s + '…') > maxW) s = s.slice(0, -1);
+  return s + '…';
+}
+
+function syncCanvasSize() {
+  const w = Math.floor(document.querySelector('main').getBoundingClientRect().width);
+  if (w > 0 && w !== canvasWidth) {
+    canvasWidth = w;
+    resizeCanvas(canvasWidth, canvasHeight);
+  }
+}
+
+function updateCanvasSize() {
+  const w = Math.floor(document.querySelector('main').getBoundingClientRect().width);
+  if (w > 0) canvasWidth = w;
+}
+
+function windowResized() {
+  updateCanvasSize();
+  resizeCanvas(canvasWidth, canvasHeight);
+}
+</script>
+</body>
+</html>

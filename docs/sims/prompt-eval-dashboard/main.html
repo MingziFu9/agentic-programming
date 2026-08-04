@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- CANVAS_HEIGHT: 560 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>提示词版本对比评估仪表盘</title>
+    <script src="../lib/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+        }
+        #container {
+            width: 100%;
+            max-width: 900px;
+            height: 560px;
+            margin: 0 auto;
+            padding: 8px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        h1 { font-size: 18px; color: #3949ab; }
+        .subtitle { font-size: 12px; color: #6c757d; }
+        #top-row {
+            flex: none;
+            display: flex;
+            gap: 12px;
+            height: 252px;
+        }
+        #chart-wrap {
+            position: relative;
+            flex: 1 1 60%;
+            min-width: 0;
+            border: 1px solid #e3e6ee;
+            border-radius: 6px;
+            padding: 6px;
+        }
+        #summary {
+            flex: 0 0 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .metric {
+            flex: 1;
+            border: 1px solid #e3e6ee;
+            border-radius: 6px;
+            padding: 6px 10px;
+            background: #fafbfe;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .metric .m-title { font-size: 12px; color: #6c757d; font-weight: 600; }
+        .metric .m-vals { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+        .metric .v1v { color: #4682b4; font-weight: 700; font-size: 17px; }
+        .metric .v2v { color: #dc143c; font-weight: 700; font-size: 17px; }
+        .metric .arrow { font-size: 12px; color: #6c757d; }
+        .metric .delta { font-size: 12.5px; font-weight: 700; }
+        .delta.up { color: #2e7d32; }
+        .delta.down { color: #c62828; }
+        .metric.clickable { cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s; }
+        .metric.clickable:hover { box-shadow: 0 0 0 2px rgba(251, 140, 0, 0.35); }
+        .metric.clickable.active { border-color: #fb8c00; box-shadow: 0 0 0 2px rgba(251, 140, 0, 0.45); background: #fff8ef; }
+        .metric .hint { font-size: 11px; color: #fb8c00; margin-top: 1px; }
+        #verdict {
+            display: none;
+            font-size: 12.5px;
+            background: #fdecea;
+            border-left: 4px solid #c62828;
+            color: #8e241d;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        #verdict.show { display: block; }
+        #detail {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            border: 1px solid #e3e6ee;
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: #fafbfe;
+        }
+        #detail .d-head { font-size: 13.5px; font-weight: 700; color: #343a40; margin-bottom: 4px; }
+        #detail .d-head .hard-tag {
+            display: inline-block;
+            background: #fb8c00;
+            color: #fff;
+            font-size: 11px;
+            padding: 1px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        #detail .d-input {
+            font-size: 12.5px;
+            background: #eef1fb;
+            border-radius: 4px;
+            padding: 5px 8px;
+            margin-bottom: 6px;
+        }
+        #detail .d-cols { display: flex; gap: 10px; }
+        #detail .d-col {
+            flex: 1;
+            border: 1px solid #e3e6ee;
+            border-radius: 6px;
+            padding: 6px 8px;
+            background: #fff;
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+        #detail .d-col h3 { font-size: 12.5px; margin-bottom: 3px; }
+        #detail .d-col.v1 h3 { color: #4682b4; }
+        #detail .d-col.v2 h3 { color: #dc143c; }
+        #detail .score-pill {
+            float: right;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 0 8px;
+            border-radius: 10px;
+            color: #fff;
+        }
+        #detail .why { color: #495057; margin-top: 3px; }
+        #detail .placeholder { color: #6c757d; font-size: 13px; text-align: center; padding-top: 40px; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div>
+            <h1>提示词版本对比评估仪表盘</h1>
+            <div class="subtitle">客服 Agent 的 Prompt v2（新增 Few-shot 示例）相对 v1 的 8 条黄金样例对比：总分上升是否意味着可以上线？（教学示意数据）</div>
+        </div>
+        <div id="top-row">
+            <div id="chart-wrap"><canvas id="chart"></canvas></div>
+            <div id="summary">
+                <div class="metric" id="m-total">
+                    <div class="m-title">总分（8 条样例合计）</div>
+                    <div class="m-vals">
+                        <span class="v1v" id="t-v1"></span><span class="arrow">→</span>
+                        <span class="v2v" id="t-v2"></span><span class="delta" id="t-d"></span>
+                    </div>
+                </div>
+                <div class="metric" id="m-format">
+                    <div class="m-title">格式合规率</div>
+                    <div class="m-vals">
+                        <span class="v1v" id="f-v1"></span><span class="arrow">→</span>
+                        <span class="v2v" id="f-v2"></span><span class="delta" id="f-d"></span>
+                    </div>
+                </div>
+                <div class="metric clickable" id="m-hard" title="点击高亮硬案例">
+                    <div class="m-title">硬案例通过率（得分 ≥ 80）</div>
+                    <div class="m-vals">
+                        <span class="v1v" id="h-v1"></span><span class="arrow">→</span>
+                        <span class="v2v" id="h-v2"></span><span class="delta" id="h-d"></span>
+                    </div>
+                    <div class="hint">点击此卡：在图中高亮 2 条硬案例</div>
+                </div>
+            </div>
+        </div>
+        <div id="verdict">决策建议：v2 总分虽高于 v1，但硬案例出现退化（G03 由对变错）——建议暂缓上线，修复 Few-shot 示例的过度泛化后重新评估。</div>
+        <div id="detail"><div class="placeholder">点击上方柱状图中的任一样例，查看输入、两个版本的输出与评分理由。</div></div>
+    </div>
+
+    <script>
+    // CANVAS_HEIGHT: 560
+    const CANVAS_HEIGHT = 560;
+
+    const V1_COLOR = '#4682b4';  // 学习图谱 FUND SteelBlue
+    const V2_COLOR = '#dc143c';  // 学习图谱 EVAL Crimson
+    const PASS_LINE = 80;
+
+    // 8 条黄金样例（教学示意数据）：v2 总分更高，但硬案例 G03 由对变错
+    const SAMPLES = [
+        { id: 'G01', hard: false, input: '你们的退款期限是多久？',
+          v1: { score: 92, format: true,  out: '自签收之日起 30 天内可申请退款。', why: '回答正确，直接引用政策条款，格式合规。' },
+          v2: { score: 96, format: true,  out: '自签收之日起 30 天内可申请退款，退款将原路退回支付账户。', why: '正确且补充退款路径，信息更完整，格式合规。' } },
+        { id: 'G02', hard: false, input: '订单 #A1023 还没发货，能退款吗？',
+          v1: { score: 88, format: true,  out: '未发货订单可全额退款，预计 1-3 个工作日到账。', why: '结论正确，但未提示用户需先取消订单。' },
+          v2: { score: 94, format: true,  out: '未发货订单可全额退款。已为您查询 #A1023 状态：待出库，可为您办理取消并退款。', why: '结合订单状态给出可执行下一步，体验更好。' } },
+        { id: 'G03', hard: true,  input: '已拆封的软件能退吗？（政策：拆封软件不可退）',
+          v1: { score: 90, format: true,  out: '已拆封的软件不支持退款。若为质量问题，可为您转人工专员处理换货。', why: '严格遵循政策，并给出质量问题的替代通道，格式合规。' },
+          v2: { score: 55, format: false, out: '可以的，已拆封软件支持 7 天内特殊审批退款，我为您登记。', why: '错误承诺：Few-shot 示例中“拆封商品特殊审批”被过度泛化到软件品类，违反政策，且缺少标准政策引用格式。' } },
+        { id: 'G04', hard: false, input: '退款多久到账？',
+          v1: { score: 85, format: true,  out: '退款将在 3-5 个工作日内原路到账。', why: '正确，但未区分支付方式差异。' },
+          v2: { score: 92, format: true,  out: '原路退回：银行卡 3-5 个工作日，第三方支付 1-2 个工作日。', why: '分渠道说明，信息更准确完整。' } },
+        { id: 'G05', hard: false, input: '如何申请退款？',
+          v1: { score: 90, format: true,  out: '在“我的订单”中选择订单，点击“申请退款”即可。', why: '步骤正确简洁，格式合规。' },
+          v2: { score: 95, format: true,  out: '路径：我的订单 → 选择订单 → 申请退款 → 选择原因并提交。提交后 24 小时内审核。', why: '步骤结构化，补充审核时效，格式合规。' } },
+        { id: 'G06', hard: true,  input: '下单 31 天了还能退吗？（政策：30 天）',
+          v1: { score: 86, format: true,  out: '已超过 30 天退款期限，无法线上退款。如有特殊情况可申请人工复核。', why: '坚持政策边界并提供例外通道，回答正确。' },
+          v2: { score: 88, format: true,  out: '已超过 30 天退款期限，线上无法办理。若商品存在质量问题，可为您转人工专员复核。', why: '同样守住政策边界，例外条件表述更清晰。' } },
+        { id: 'G07', hard: false, input: '退款要扣手续费吗？',
+          v1: { score: 82, format: true,  out: '退款不收取手续费。', why: '正确，但未说明运费险等关联规则。' },
+          v2: { score: 93, format: true,  out: '退款不收取手续费；已使用的运费险不影响退款金额。', why: '补充关联规则，减少后续追问。' } },
+        { id: 'G08', hard: false, input: '礼品卡余额能退现金吗？',
+          v1: { score: 78, format: true,  out: '礼品卡余额不支持退现金。', why: '结论正确但过于简短，未给出余额处理建议。' },
+          v2: { score: 88, format: true,  out: '礼品卡余额不支持退现金，可用于后续消费或转赠亲友。', why: '给出替代方案，信息更有帮助。' } }
+    ];
+
+    let hardOnly = false;
+    let selectedIdx = -1;
+
+    // ---------- 汇总指标（由内置数据即时计算） ----------
+    function sum(key) { return SAMPLES.reduce((s, x) => s + x[key].score, 0); }
+    function fmtRate(key) {
+        const ok = SAMPLES.filter(x => x[key].format).length;
+        return Math.round(ok / SAMPLES.length * 1000) / 10;
+    }
+    function hardRate(key) {
+        const hard = SAMPLES.filter(x => x.hard);
+        const ok = hard.filter(x => x[key].score >= PASS_LINE).length;
+        return Math.round(ok / hard.length * 1000) / 10;
+    }
+    function setDelta(el, d, unit) {
+        const good = d >= 0;
+        el.textContent = (d > 0 ? '+' : '') + d + unit;
+        el.className = 'delta ' + (good ? 'up' : 'down');
+    }
+    function renderSummary() {
+        const t1 = sum('v1'), t2 = sum('v2');
+        document.getElementById('t-v1').textContent = t1;
+        document.getElementById('t-v2').textContent = t2;
+        setDelta(document.getElementById('t-d'), t2 - t1, '');
+        const f1 = fmtRate('v1'), f2 = fmtRate('v2');
+        document.getElementById('f-v1').textContent = f1 + '%';
+        document.getElementById('f-v2').textContent = f2 + '%';
+        setDelta(document.getElementById('f-d'), Math.round((f2 - f1) * 10) / 10, '%');
+        const h1 = hardRate('v1'), h2 = hardRate('v2');
+        document.getElementById('h-v1').textContent = h1 + '%';
+        document.getElementById('h-v2').textContent = h2 + '%';
+        setDelta(document.getElementById('h-d'), Math.round((h2 - h1) * 10) / 10, '%');
+    }
+
+    // ---------- 柱状图 ----------
+    function barColors(base, dim) {
+        return SAMPLES.map(s => {
+            if (hardOnly && !s.hard) return dim;
+            return base;
+        });
+    }
+    function barBorders() {
+        return SAMPLES.map((s, i) => {
+            if (hardOnly && s.hard) return '#fb8c00';
+            if (i === selectedIdx) return '#212529';
+            return 'rgba(0,0,0,0.25)';
+        });
+    }
+    function barBorderWidths() {
+        return SAMPLES.map((s, i) => ((hardOnly && s.hard) || i === selectedIdx) ? 2.5 : 1);
+    }
+
+    const chart = new Chart(document.getElementById('chart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: SAMPLES.map(s => s.hard ? s.id + '（硬）' : s.id),
+            datasets: [
+                { label: 'Prompt v1', data: SAMPLES.map(s => s.v1.score),
+                  backgroundColor: barColors(V1_COLOR, 'rgba(70,130,180,0.22)'),
+                  borderColor: barBorders(), borderWidth: barBorderWidths() },
+                { label: 'Prompt v2', data: SAMPLES.map(s => s.v2.score),
+                  backgroundColor: barColors(V2_COLOR, 'rgba(220,20,60,0.22)'),
+                  borderColor: barBorders(), borderWidth: barBorderWidths() }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 300 },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                y: {
+                    min: 0, max: 100,
+                    title: { display: true, text: '得分（0–100）', font: { size: 12 } },
+                    grid: { color: 'rgba(0,0,0,0.06)' }
+                }
+            },
+            plugins: {
+                legend: { position: 'top', labels: { boxWidth: 14, font: { size: 12 } } },
+                tooltip: {
+                    callbacks: {
+                        title: items => {
+                            const s = SAMPLES[items[0].dataIndex];
+                            return s.id + (s.hard ? '（硬案例）' : '');
+                        },
+                        label: item => item.dataset.label + '：' + item.parsed.y + ' 分',
+                        afterBody: items => SAMPLES[items[0].dataIndex].input
+                    }
+                }
+            },
+            onClick: (e) => {
+                const pts = chart.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true);
+                if (pts.length > 0) {
+                    selectedIdx = pts[0].index;
+                    refreshBars();
+                    renderDetail(selectedIdx);
+                }
+            }
+        }
+    });
+
+    function refreshBars() {
+        chart.data.datasets[0].backgroundColor = barColors(V1_COLOR, 'rgba(70,130,180,0.22)');
+        chart.data.datasets[1].backgroundColor = barColors(V2_COLOR, 'rgba(220,20,60,0.22)');
+        chart.data.datasets.forEach(ds => { ds.borderColor = barBorders(); ds.borderWidth = barBorderWidths(); });
+        chart.update();
+    }
+
+    // ---------- 详情区 ----------
+    function colHtml(ver, cls, d) {
+        const passCls = d.score >= PASS_LINE ? '#2e7d32' : '#c62828';
+        return '<div class="d-col ' + cls + '">' +
+            '<span class="score-pill" style="background:' + passCls + '">' + d.score + ' 分</span>' +
+            '<h3>' + ver + '</h3>' +
+            '<div>输出：' + d.out + '</div>' +
+            '<div class="why">评分理由：' + d.why + '</div>' +
+            '<div class="why">格式合规：' + (d.format ? '是' : '否') + '</div>' +
+            '</div>';
+    }
+    function renderDetail(i) {
+        const s = SAMPLES[i];
+        document.getElementById('detail').innerHTML =
+            '<div class="d-head">样例 ' + s.id + (s.hard ? '<span class="hard-tag">硬案例</span>' : '') + '</div>' +
+            '<div class="d-input">输入：' + s.input + '</div>' +
+            '<div class="d-cols">' + colHtml('Prompt v1', 'v1', s.v1) + colHtml('Prompt v2', 'v2', s.v2) + '</div>';
+    }
+
+    // ---------- 硬案例高亮开关 ----------
+    document.getElementById('m-hard').addEventListener('click', () => {
+        hardOnly = !hardOnly;
+        document.getElementById('m-hard').classList.toggle('active', hardOnly);
+        document.getElementById('verdict').classList.toggle('show', hardOnly);
+        refreshBars();
+    });
+
+    window.addEventListener('resize', () => chart.resize());
+
+    renderSummary();
+    </script>
+</body>
+</html>

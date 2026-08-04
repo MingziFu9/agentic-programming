@@ -1,0 +1,10 @@
+{
+  "title": "智能体编程 Agentic Programming",
+  "description": "面向职场人士的中英双语交互式智能教材：系统掌握 AI 智能体编程，从提示词工程到多智能体系统实战。",
+  "creator": "《智能体编程》编写组",
+  "date": "2026-07-28",
+  "version": "1.0",
+  "format": "Learning Graph JSON v1.0",
+  "schema": "https://raw.githubusercontent.com/dmccreary/learning-graphs/refs/heads/main/src/schema/learning-graph-schema.json",
+  "license": "CC BY-NC-SA 4.0 DEED"
+}

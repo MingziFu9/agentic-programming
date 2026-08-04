@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CANVAS_HEIGHT: 540 -->
+    <title>智能体状态机交互图</title>
+    <script src="../lib/vis-network.min.js"></script>
+    <link rel="stylesheet" href="../lib/vis-network.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 540px; overflow: hidden; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+            display: flex;
+            flex-direction: column;
+        }
+        #header {
+            height: 46px;
+            flex: 0 0 46px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 12px;
+            background: #ffffff;
+            border-bottom: 1px solid #dee2e6;
+            z-index: 20;
+        }
+        #header h1 { font-size: 17px; color: #3f51b5; margin-right: auto; white-space: nowrap; }
+        .btn {
+            padding: 7px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary { background: #3f51b5; color: #fff; }
+        .btn-primary:hover { background: #303f9f; }
+        .btn-primary:disabled { background: #9fa8da; cursor: not-allowed; }
+        .btn-secondary { background: #757575; color: #fff; }
+        .btn-secondary:hover { background: #616161; }
+        #main { flex: 1; display: flex; min-height: 0; }
+        #network-wrap { position: relative; flex: 1; min-width: 0; }
+        #network { width: 100%; height: 100%; background: #fdfdfd; }
+        #edge-pop {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            width: 300px;
+            background: rgba(255, 255, 255, 0.97);
+            border-left: 4px solid #ff9800;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            padding: 10px 12px;
+            font-size: 12px;
+            line-height: 1.6;
+            display: none;
+            z-index: 15;
+        }
+        #edge-pop .pop-title { font-weight: 700; color: #e65100; margin-bottom: 4px; }
+        #demo-status {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            max-width: 340px;
+            background: rgba(255, 248, 225, 0.97);
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            padding: 8px 12px;
+            font-size: 12px;
+            line-height: 1.6;
+            display: none;
+            z-index: 15;
+        }
+        #panel {
+            width: 262px;
+            flex: 0 0 262px;
+            background: #ffffff;
+            border-left: 1px solid #dee2e6;
+            padding: 12px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        #panel h2 { font-size: 14px; color: #3f51b5; margin-bottom: 6px; }
+        #panel .sec-title {
+            font-weight: 700;
+            color: #495057;
+            margin: 10px 0 3px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 8px;
+        }
+        #panel ul { padding-left: 18px; }
+        #panel .hint { color: #6c757d; }
+        #panel .state-badge {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        @media (max-width: 700px) {
+            #panel { width: 200px; flex-basis: 200px; }
+            #header h1 { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>智能体状态机 Agent State Machine</h1>
+        <button class="btn btn-primary" id="demo-btn">演示模式</button>
+        <button class="btn btn-secondary" id="reset-btn">重置视角</button>
+    </div>
+    <div id="main">
+        <div id="network-wrap">
+            <div id="network"></div>
+            <div id="demo-status"></div>
+            <div id="edge-pop"></div>
+        </div>
+        <div id="panel">
+            <h2>状态详情</h2>
+            <div id="panel-body">
+                <p class="hint">点击任一状态节点，查看它的职责、合法出口与真实场景；点击任意一条边，查看触发该转移的事件与典型来源。</p>
+                <p class="hint" style="margin-top:8px;">点击顶部「演示模式」，观看一段真实轨迹：接收输入 → 规划 → 调工具 → 审批挂起 → 审批通过 → 完成。</p>
+            </div>
+        </div>
+    </div>
+
+<script>
+// CANVAS_HEIGHT: 540 （与 metadata.json 的 canvasHeight 保持一致）
+const CANVAS_HEIGHT = 540;
+
+// ===========================================
+// 状态机定义：六个状态（配色取自学习图谱 13 色）
+// ===========================================
+const STATE_INFO = {
+    RECEIVING: {
+        cn: '接收输入', color: '#4682B4', font: '#ffffff',
+        duty: '接收并解析用户输入，构造本轮 Agent Loop 的初始上下文。',
+        exits: ['PLANNING —— 事件「解析完成」'],
+        scene: '用户在对话框提交「帮我清理过期订单」，Agent 接收消息并解析意图。'
+    },
+    PLANNING: {
+        cn: '规划', color: '#32CD32', font: '#10300f',
+        duty: '调用模型推理，决定下一步动作：直接回答用户，或调用某个工具。',
+        exits: ['ACTING —— 事件「决定调工具」', 'DONE —— 事件「直接回答」'],
+        scene: '模型输出 ReAct 的 Thought：先调用 query_orders 查询过期订单列表。'
+    },
+    ACTING: {
+        cn: '执行工具', color: '#FFD700', font: '#333333',
+        duty: '执行工具调用并等待结果；高风险操作在此转入审批流程。',
+        exits: ['PLANNING —— 事件「工具返回」', 'WAITING_HUMAN —— 事件「请求审批」', 'FAILED —— 事件「失败超限」'],
+        scene: 'delete_orders 属于批量删除高危操作，执行前先挂起请求人工审批。'
+    },
+    WAITING_HUMAN: {
+        cn: '等待人工', color: '#DC143C', font: '#ffffff',
+        duty: '挂起执行，等待人类审批或补充输入；这是人为介入（Human-in-the-Loop）的关键岔路。',
+        exits: ['ACTING —— 事件「审批通过」', 'FAILED —— 事件「审批拒绝」'],
+        scene: '批量删除前挂起，等待审批卡片回调：管理员在 IM 中点击「同意」后流程继续。'
+    },
+    DONE: {
+        cn: '完成', color: '#008080', font: '#ffffff', terminal: true,
+        duty: '终态：最终答案已返回给用户，本轮轨迹写入日志，资源回收。',
+        exits: ['（终态，无合法出口）'],
+        scene: 'Agent 回复「已清理 37 条过期订单」，轨迹持久化，等待下一个任务。'
+    },
+    FAILED: {
+        cn: '失败', color: '#8B0000', font: '#ffffff', terminal: true,
+        duty: '终态：不可恢复的错误；记录错误上下文并通知用户，可经人工重置重新开始。',
+        exits: ['RECEIVING —— 事件「人工重置」'],
+        scene: '工具连续失败 3 次触发熔断，Agent 记录错误堆栈并提示用户稍后重试。'
+    }
+};
+
+// ===========================================
+// 转移表（与正文代码同构的内置 JSON）
+// ===========================================
+const TRANSITIONS = [
+    { id: 'e_rp', from: 'RECEIVING', to: 'PLANNING',      event: '解析完成',   source: '用户输入',  smooth: 'curvedCW' },
+    { id: 'e_pa', from: 'PLANNING',  to: 'ACTING',        event: '决定调工具', source: '模型决策',  smooth: 'curvedCW',  align: 'top' },
+    { id: 'e_pd', from: 'PLANNING',  to: 'DONE',          event: '直接回答',   source: '模型决策',  smooth: 'curvedCCW' },
+    { id: 'e_ap', from: 'ACTING',    to: 'PLANNING',      event: '工具返回',   source: '工具回调',  smooth: 'curvedCCW', align: 'bottom' },
+    { id: 'e_aw', from: 'ACTING',    to: 'WAITING_HUMAN', event: '请求审批',   source: '模型决策',  smooth: 'curvedCW',  align: 'top' },
+    { id: 'e_af', from: 'ACTING',    to: 'FAILED',        event: '失败超限',   source: '工具回调',  smooth: 'curvedCCW' },
+    { id: 'e_wa', from: 'WAITING_HUMAN', to: 'ACTING',    event: '审批通过',   source: '审批系统',  smooth: 'curvedCCW', align: 'bottom' },
+    { id: 'e_wf', from: 'WAITING_HUMAN', to: 'FAILED',    event: '审批拒绝',   source: '审批系统',  smooth: 'curvedCW' },
+    { id: 'e_fr', from: 'FAILED',    to: 'RECEIVING',     event: '人工重置',   source: '用户输入',  smooth: 'curvedCW' }
+];
+
+const NODE_POSITIONS = {
+    RECEIVING:     { x: -270, y: -140 },
+    PLANNING:      { x: -10,  y: -175 },
+    ACTING:        { x: 240,  y: -110 },
+    WAITING_HUMAN: { x: 245,  y: 70 },
+    DONE:          { x: -20,  y: 150 },
+    FAILED:        { x: -275, y: 80 }
+};
+
+// ===========================================
+// 演示轨迹：一段真实的事件序列
+// ===========================================
+const DEMO_STEPS = [
+    { node: 'RECEIVING', edge: null,   text: '用户提交任务「帮我清理过期订单」，Agent 处于 RECEIVING，接收并解析输入。' },
+    { node: 'PLANNING',  edge: 'e_rp', text: '事件「解析完成」（来源：用户输入）：转移到 PLANNING，模型开始推理。' },
+    { node: 'ACTING',    edge: 'e_pa', text: '事件「决定调工具」（来源：模型决策）：调用 query_orders 查询过期订单。' },
+    { node: 'PLANNING',  edge: 'e_ap', text: '事件「工具返回」（来源：工具回调）：拿到 37 条订单，回到 PLANNING 规划下一步。' },
+    { node: 'ACTING',    edge: 'e_pa', text: '模型再次「决定调工具」：准备执行 delete_orders 批量删除。' },
+    { node: 'WAITING_HUMAN', edge: 'e_aw', text: '批量删除是高风险操作！事件「请求审批」让流程挂起在 WAITING_HUMAN —— 注意这条人为介入的岔路。' },
+    { node: 'ACTING',    edge: 'e_wa', text: '审批系统回调「审批通过」，Agent 回到主循环，真正执行删除。' },
+    { node: 'PLANNING',  edge: 'e_ap', text: '「工具返回」：删除成功，回到 PLANNING 汇总结果。' },
+    { node: 'DONE',      edge: 'e_pd', text: '模型判断无需更多工具，「直接回答」用户，进入终态 DONE。轨迹结束。' }
+];
+
+// ===========================================
+// 环境检测（iframe 内禁用滚轮缩放/拖拽平移）
+// ===========================================
+function isInIframe() {
+    try { return window.self !== window.top; } catch (e) { return true; }
+}
+
+let nodes, edges, network;
+let demoTimer = null;
+let demoIndex = -1;
+const uiState = { highlightId: null };  // 供终态自定义渲染器读取
+
+// 终态双边框渲染器（DONE / FAILED）
+// vis-network 约定：ctxRenderer 接收 {ctx, id, x, y, state, style, label}，
+// 返回 { drawNode, nodeDimensions }，drawNode 无参，从闭包取 ctx/x/y。
+function terminalRenderer(stateId) {
+    return function (args) {
+        const ctx = args.ctx, x = args.x, y = args.y;
+        const info = STATE_INFO[stateId];
+        const w = 150, h = 50, r = 10;
+        return {
+            drawNode: function () {
+                const highlighted = (uiState.highlightId === stateId);
+                if (highlighted) {
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(255, 152, 0, 0.9)';
+                    ctx.shadowBlur = 18;
+                }
+                roundRect(ctx, x - w / 2, y - h / 2, w, h, r);
+                ctx.fillStyle = highlighted ? '#FFC107' : info.color;
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = highlighted ? '#E65100' : info.color;
+                ctx.stroke();
+                if (highlighted) { ctx.restore(); }
+                // 内框：构成「双边框」终态样式
+                roundRect(ctx, x - w / 2 + 5, y - h / 2 + 5, w - 10, h - 10, r - 4);
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = highlighted ? '#E65100' : info.color;
+                ctx.stroke();
+                ctx.fillStyle = highlighted ? '#333333' : info.font;
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(stateId, x, y - 8);
+                ctx.font = '12px "Microsoft YaHei", Arial';
+                ctx.fillText(info.cn, x, y + 10);
+            },
+            nodeDimensions: { width: w, height: h }
+        };
+    };
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h);
+    ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r);
+    ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+}
+
+function buildNode(stateId) {
+    const info = STATE_INFO[stateId];
+    const pos = NODE_POSITIONS[stateId];
+    const base = { id: stateId, x: pos.x, y: pos.y };
+    if (info.terminal) {
+        base.shape = 'custom';
+        base.ctxRenderer = terminalRenderer(stateId);
+    } else {
+        base.label = stateId + '\n' + info.cn;
+        base.shape = 'box';
+        base.margin = 10;
+        base.color = { background: info.color, border: info.color };
+        base.font = { color: info.font, size: 14, face: 'Arial', multi: true, bold: { size: 14 } };
+        base.borderWidth = 2;
+    }
+    return base;
+}
+
+function buildEdge(t) {
+    return {
+        id: t.id,
+        from: t.from,
+        to: t.to,
+        label: t.event,
+        color: { color: '#666666', highlight: '#ff9800', hover: '#ff9800' },
+        width: 2,
+        font: { size: 11, color: '#495057', background: 'rgba(255,255,255,0.85)', strokeWidth: 0, align: t.align || 'horizontal' },
+        smooth: { type: t.smooth, roundness: 0.42 }
+    };
+}
+
+function initializeNetwork() {
+    nodes = new vis.DataSet(Object.keys(STATE_INFO).map(buildNode));
+    edges = new vis.DataSet(TRANSITIONS.map(buildEdge));
+    const enableMouse = !isInIframe();
+    const options = {
+        layout: { improvedLayout: false },
+        physics: { enabled: false },
+        interaction: {
+            selectConnectedEdges: false,
+            zoomView: enableMouse,
+            dragView: enableMouse,
+            dragNodes: false,
+            navigationButtons: true,
+            keyboard: { enabled: true, bindToWindow: false, speed: { x: 2, y: 2, zoom: 0.01 } }
+        },
+        nodes: {
+            shadow: { enabled: true, color: 'rgba(0,0,0,0.18)', size: 5, x: 2, y: 2 }
+        },
+        edges: {
+            arrows: { to: { enabled: true, scaleFactor: 0.9 } },
+            hoverWidth: 1.5
+        }
+    };
+    const container = document.getElementById('network');
+    network = new vis.Network(container, { nodes: nodes, edges: edges }, options);
+
+    network.on('click', function (params) {
+        stopDemo();
+        hideEdgePop();
+        if (params.nodes.length > 0) {
+            showStatePanel(params.nodes[0]);
+        } else if (params.edges.length > 0) {
+            showEdgePop(params.edges[0]);
+        }
+    });
+
+    window.addEventListener('resize', function () {
+        network.redraw();
+        network.fit({ animation: false });
+    });
+}
+
+// ===========================================
+// 信息面板与浮层
+// ===========================================
+function showStatePanel(stateId) {
+    const info = STATE_INFO[stateId];
+    const exits = info.exits.map(function (e) { return '<li>' + e + '</li>'; }).join('');
+    document.getElementById('panel-body').innerHTML =
+        '<span class="state-badge" style="background:' + info.color + '">' + stateId + ' · ' + info.cn + '</span>' +
+        '<div class="sec-title">职责</div><p>' + info.duty + '</p>' +
+        '<div class="sec-title">合法出口</div><ul>' + exits + '</ul>' +
+        '<div class="sec-title">真实场景</div><p>' + info.scene + '</p>' +
+        (info.terminal ? '<div class="sec-title">提示</div><p class="hint">双边框表示终态：到达后本轮 Agent Loop 结束。</p>' : '');
+}
+
+function showEdgePop(edgeId) {
+    const t = TRANSITIONS.find(function (x) { return x.id === edgeId; });
+    if (!t) return;
+    const pop = document.getElementById('edge-pop');
+    pop.innerHTML =
+        '<div class="pop-title">转移：' + t.from + ' → ' + t.to + '</div>' +
+        '<div>触发事件：<strong>' + t.event + '</strong></div>' +
+        '<div>典型来源：<strong>' + t.source + '</strong></div>';
+    pop.style.display = 'block';
+}
+
+function hideEdgePop() {
+    document.getElementById('edge-pop').style.display = 'none';
+}
+
+// ===========================================
+// 演示模式
+// ===========================================
+function setNodeVisual(stateId, mode) {
+    const info = STATE_INFO[stateId];
+    if (info.terminal) {
+        uiState.highlightId = (mode === 'active') ? stateId : null;
+        network.redraw();
+        return;
+    }
+    if (mode === 'active') {
+        nodes.update({ id: stateId, color: { background: '#FFC107', border: '#E65100' }, font: { color: '#333333', size: 14, multi: true }, borderWidth: 3 });
+    } else if (mode === 'visited') {
+        nodes.update({ id: stateId, color: { background: '#B2DFDB', border: '#00897B' }, font: { color: '#1a3a38', size: 14, multi: true }, borderWidth: 2 });
+    } else {
+        nodes.update({ id: stateId, color: { background: info.color, border: info.color }, font: { color: info.font, size: 14, multi: true }, borderWidth: 2 });
+    }
+}
+
+function setEdgeVisual(edgeId, active) {
+    if (!edgeId) return;
+    const t = TRANSITIONS.find(function (x) { return x.id === edgeId; });
+    const align = (t && t.align) || 'horizontal';
+    if (active) {
+        edges.update({ id: edgeId, color: { color: '#FF6F00' }, width: 4, font: { size: 12, color: '#E65100', background: 'rgba(255,255,255,0.9)', strokeWidth: 0, align: align } });
+    } else {
+        edges.update({ id: edgeId, color: { color: '#666666' }, width: 2, font: { size: 11, color: '#495057', background: 'rgba(255,255,255,0.85)', strokeWidth: 0, align: align } });
+    }
+}
+
+function resetVisuals() {
+    Object.keys(STATE_INFO).forEach(function (id) { setNodeVisual(id, 'default'); });
+    TRANSITIONS.forEach(function (t) { setEdgeVisual(t.id, false); });
+    uiState.highlightId = null;
+    network.redraw();
+}
+
+function runDemoStep() {
+    if (demoIndex >= DEMO_STEPS.length) { stopDemo(); return; }
+    const step = DEMO_STEPS[demoIndex];
+    // 上一个节点转为「已访问」
+    if (demoIndex > 0) {
+        const prev = DEMO_STEPS[demoIndex - 1];
+        setNodeVisual(prev.node, 'visited');
+        setEdgeVisual(prev.edge, false);
+    }
+    setNodeVisual(step.node, 'active');
+    setEdgeVisual(step.edge, true);
+    const status = document.getElementById('demo-status');
+    status.innerHTML = '<strong>演示 ' + demoIndex + '/' + (DEMO_STEPS.length - 1) + '：</strong>' + step.text;
+    status.style.display = 'block';
+    demoIndex++;
+}
+
+function startDemo() {
+    stopDemo();
+    resetVisuals();
+    hideEdgePop();
+    demoIndex = 0;
+    document.getElementById('demo-btn').disabled = true;
+    runDemoStep();
+    demoTimer = setInterval(runDemoStep, 1400);
+}
+
+function stopDemo() {
+    if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+    if (demoIndex >= 0) {
+        document.getElementById('demo-btn').disabled = false;
+        if (demoIndex >= DEMO_STEPS.length) {
+            const status = document.getElementById('demo-status');
+            status.innerHTML = '<strong>演示结束：</strong>试试点击 WAITING_HUMAN 节点或任意一条边，检查你是否能判断每个转移是否合法。';
+        }
+    }
+    demoIndex = -1;
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    initializeNetwork();
+    document.getElementById('demo-btn').addEventListener('click', startDemo);
+    document.getElementById('reset-btn').addEventListener('click', function () {
+        stopDemo();
+        resetVisuals();
+        hideEdgePop();
+        network.fit({ animation: { duration: 300 } });
+        document.getElementById('panel-body').innerHTML =
+            '<p class="hint">点击任一状态节点，查看它的职责、合法出口与真实场景；点击任意一条边，查看触发该转移的事件与典型来源。</p>';
+    });
+});
+</script>
+</body>
+</html>

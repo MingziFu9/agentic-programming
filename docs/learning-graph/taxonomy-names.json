@@ -1,0 +1,15 @@
+{
+  "FUND": "Agent Foundations",
+  "LLM": "LLM Core",
+  "PROMPT": "Prompt Engineering",
+  "REASON": "Reasoning & Planning",
+  "TOOL": "Tool Use & MCP",
+  "RAG": "RAG & Retrieval",
+  "CTX": "Context Engineering",
+  "MEM": "Memory Systems",
+  "ARCH": "Agent Architecture",
+  "MULTI": "Multi-Agent & Workflows",
+  "EVAL": "Evaluation & Observability",
+  "SAFE": "Safety & Operations",
+  "CAP": "Capstone Project"
+}

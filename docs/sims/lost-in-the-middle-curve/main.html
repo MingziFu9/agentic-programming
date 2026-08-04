@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- CANVAS_HEIGHT: 520 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost-in-the-Middle U 形曲线实验</title>
+    <script src="../lib/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+        }
+        #container {
+            width: 100%;
+            max-width: 880px;
+            height: 520px;
+            margin: 0 auto;
+            padding: 8px 14px 6px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 {
+            font-size: 18px;
+            color: #3949ab;
+            margin-bottom: 2px;
+        }
+        .subtitle {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+        #chart-wrap {
+            position: relative;
+            height: 246px;
+            flex: none;
+        }
+        #bar-section { flex: none; margin-top: 4px; }
+        #bar-title {
+            font-size: 12.5px;
+            color: #495057;
+            margin-bottom: 2px;
+        }
+        #bar-title strong { color: #fb8c00; }
+        #ctxbar {
+            width: 100%;
+            height: 56px;
+            display: block;
+            cursor: crosshair;
+        }
+        #controls {
+            flex: none;
+            display: flex;
+            align-items: flex-start;
+            gap: 28px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+        .ctrl label { font-size: 13px; font-weight: 600; color: #343a40; }
+        .slider-ctrl { flex: 1 1 340px; min-width: 280px; }
+        .slider-ctrl input[type="range"] {
+            width: 100%;
+            accent-color: #3949ab;
+            margin-top: 2px;
+        }
+        .ticks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #6c757d;
+        }
+        .toggle-ctrl { padding-top: 2px; }
+        .switch {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .switch input { accent-color: #fb8c00; width: 16px; height: 16px; cursor: pointer; }
+        #readout {
+            flex: none;
+            margin-top: 6px;
+            font-size: 13px;
+            background: #eef1fb;
+            border-left: 4px solid #3949ab;
+            padding: 6px 10px;
+            border-radius: 4px;
+            color: #212529;
+            line-height: 1.5;
+        }
+        #readout .warn { color: #c62828; font-weight: 600; }
+        #readout .good { color: #2e7d32; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <h1>Lost-in-the-Middle U 形曲线实验</h1>
+        <div class="subtitle">关键信息放在上下文的不同位置，模型的利用率呈 U 形分布——开头与末尾最高，中段明显凹陷（教学示意值，非测量数据）。</div>
+        <div id="chart-wrap"><canvas id="chart"></canvas></div>
+        <div id="bar-section">
+            <div id="bar-title">上下文布局：点击或拖动 <strong>橙色标记</strong>，放置一条“关键约束”</div>
+            <canvas id="ctxbar"></canvas>
+        </div>
+        <div id="controls">
+            <div class="ctrl slider-ctrl">
+                <label>上下文总长度：<span id="lenLabel">32k Token（中）</span></label>
+                <input type="range" id="lenSlider" min="0" max="2" step="1" value="1" aria-label="上下文总长度">
+                <div class="ticks"><span>4k（短）</span><span>32k（中）</span><span>128k（长）</span></div>
+            </div>
+            <div class="ctrl toggle-ctrl">
+                <label class="switch">
+                    <input type="checkbox" id="repeatToggle">
+                    <span>复述约束：在上下文末尾附加一份约束副本</span>
+                </label>
+            </div>
+        </div>
+        <div id="readout"></div>
+    </div>
+
+    <script>
+    // CANVAS_HEIGHT: 520
+    const CANVAS_HEIGHT = 520;
+
+    // 三条预置 U 形曲线参数（教学示意值，非测量数据）
+    const CURVES = {
+        short:  { label: '4k Token（短）',    end: 93, min: 80, color: '#1e90ff' },
+        medium: { label: '32k Token（中）',   end: 91, min: 64, color: '#3949ab' },
+        long:   { label: '128k Token（长）',  end: 89, min: 46, color: '#483d8b' }
+    };
+    const LENGTH_KEYS = ['short', 'medium', 'long'];
+
+    // 上下文条区段（配色取自学习图谱 13 色）
+    const SEGMENTS = [
+        { name: '系统提示词', from: 0.00, to: 0.12, color: '#006400' },
+        { name: '历史',       from: 0.12, to: 0.45, color: '#008080' },
+        { name: '检索结果',   from: 0.45, to: 0.85, color: '#b8860b' },
+        { name: '当前输入',   from: 0.85, to: 1.00, color: '#483d8b' }
+    ];
+    const MARKER_COLOR = '#fb8c00';   // 教材 accent orange
+    const COPY_POS = 0.96;            // 复述副本在末尾的相对位置
+
+    let lenKey = 'medium';
+    let markerPos = 0.5;
+    let repeatOn = false;
+
+    function recall(p) {
+        const c = CURVES[lenKey];
+        // U 形：两端为 end，中点为 min
+        return c.min + (c.end - c.min) * Math.pow(2 * p - 1, 2);
+    }
+
+    function curvePoints() {
+        const pts = [];
+        for (let x = 0; x <= 100; x += 5) pts.push({ x: x, y: recall(x / 100) });
+        return pts;
+    }
+
+    // 自定义插件：在标记位置画竖直虚线（用 afterDatasetsDraw，避免压住 tooltip）
+    const markerGuidePlugin = {
+        id: 'markerGuide',
+        afterDatasetsDraw: function(chart) {
+            const xScale = chart.scales.x;
+            const area = chart.chartArea;
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.strokeStyle = MARKER_COLOR;
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 1.5;
+            const mx = xScale.getPixelForValue(markerPos * 100);
+            ctx.beginPath();
+            ctx.moveTo(mx, area.top);
+            ctx.lineTo(mx, area.bottom);
+            ctx.stroke();
+            if (repeatOn) {
+                const cx = xScale.getPixelForValue(COPY_POS * 100);
+                ctx.beginPath();
+                ctx.moveTo(cx, area.top);
+                ctx.lineTo(cx, area.bottom);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+    };
+
+    const ctx = document.getElementById('chart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            datasets: [
+                {
+                    label: '回忆率示意值',
+                    data: curvePoints(),
+                    borderColor: CURVES[lenKey].color,
+                    backgroundColor: 'rgba(57, 73, 171, 0.08)',
+                    borderWidth: 2.5,
+                    tension: 0.35,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    fill: true
+                },
+                {
+                    label: '关键约束',
+                    data: [{ x: markerPos * 100, y: recall(markerPos) }],
+                    showLine: false,
+                    pointRadius: 7,
+                    pointHoverRadius: 9,
+                    pointBackgroundColor: MARKER_COLOR,
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 150 },
+            interaction: { mode: 'nearest', intersect: false },
+            scales: {
+                x: {
+                    type: 'linear',
+                    min: 0,
+                    max: 100,
+                    title: { display: true, text: '关键信息在上下文中的相对位置（%）', font: { size: 12 } },
+                    ticks: { stepSize: 20, callback: v => v + '%' },
+                    grid: { color: 'rgba(0,0,0,0.06)' }
+                },
+                y: {
+                    min: 0,
+                    max: 100,
+                    title: { display: true, text: '回忆率示意值（%）', font: { size: 12 } },
+                    grid: { color: 'rgba(0,0,0,0.06)' }
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { boxWidth: 14, font: { size: 12 } }
+                },
+                tooltip: {
+                    callbacks: {
+                        title: items => '位置 ' + items[0].parsed.x.toFixed(0) + '%',
+                        label: item => item.dataset.label + '：' + item.parsed.y.toFixed(0) + '%'
+                    }
+                }
+            }
+        },
+        plugins: [markerGuidePlugin]
+    });
+
+    function updateChart() {
+        const c = CURVES[lenKey];
+        chart.data.datasets[0].data = curvePoints();
+        chart.data.datasets[0].borderColor = c.color;
+        const marks = [{ x: markerPos * 100, y: recall(markerPos) }];
+        if (repeatOn) marks.push({ x: COPY_POS * 100, y: recall(COPY_POS) });
+        chart.data.datasets[1].data = marks;
+        chart.update();
+    }
+
+    // ---------- 上下文条 ----------
+    const bar = document.getElementById('ctxbar');
+
+    function drawBar() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = bar.clientWidth;
+        const h = bar.clientHeight;
+        bar.width = w * dpr;
+        bar.height = h * dpr;
+        const g = bar.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, w, h);
+
+        const barY = 16, barH = 24;
+        // 区段
+        SEGMENTS.forEach(s => {
+            const x0 = s.from * w, x1 = s.to * w;
+            g.fillStyle = s.color;
+            g.fillRect(x0, barY, x1 - x0, barH);
+            g.strokeStyle = '#ffffff';
+            g.strokeRect(x0 + 0.5, barY + 0.5, x1 - x0 - 1, barH - 1);
+            // 区段名称
+            g.fillStyle = '#ffffff';
+            g.font = '11px "Segoe UI", "Microsoft YaHei", sans-serif';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            if (x1 - x0 > 46) g.fillText(s.name, (x0 + x1) / 2, barY + barH / 2);
+        });
+
+        // 复述副本（末尾区段内的橙色内嵌块）
+        if (repeatOn) {
+            const cx0 = 0.92 * w, cx1 = 1.0 * w;
+            g.fillStyle = MARKER_COLOR;
+            g.fillRect(cx0, barY + 3, cx1 - cx0 - 2, barH - 6);
+            g.fillStyle = '#ffffff';
+            g.font = 'bold 10px "Segoe UI", "Microsoft YaHei", sans-serif';
+            g.textAlign = 'center';
+            g.fillText('约束副本', (cx0 + cx1) / 2 - 1, barY + barH / 2);
+        }
+
+        // 关键约束标记（倒三角 + 竖线 + 标签）
+        const mx = markerPos * w;
+        g.fillStyle = MARKER_COLOR;
+        g.strokeStyle = MARKER_COLOR;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(mx, barY + barH + 12);
+        g.lineTo(mx - 7, barY + barH + 2);
+        g.lineTo(mx + 7, barY + barH + 2);
+        g.closePath();
+        g.fill();
+        g.beginPath();
+        g.moveTo(mx, barY + barH + 2);
+        g.lineTo(mx, barY);
+        g.stroke();
+        g.font = 'bold 11px "Segoe UI", "Microsoft YaHei", sans-serif';
+        g.textAlign = 'center';
+        g.fillText('关键约束 ' + Math.round(markerPos * 100) + '%', Math.min(Math.max(mx, 46), w - 46), 7);
+    }
+
+    // ---------- 读数区 ----------
+    function updateReadout() {
+        const c = CURVES[lenKey];
+        const r = Math.round(recall(markerPos));
+        let html = '关键约束位置 <strong>' + Math.round(markerPos * 100) + '%</strong> → 回忆率示意 <strong>' + r + '%</strong>';
+        if (r < c.end - 15) {
+            html += ' <span class="warn">（中段凹陷：利用率显著低于两端）</span>';
+        }
+        if (repeatOn) {
+            html += '<br>末尾副本位置 <strong>' + Math.round(COPY_POS * 100) + '%</strong> → 回忆率示意 <strong>' +
+                Math.round(recall(COPY_POS)) + '%</strong> <span class="good">（末尾复述让约束同时落在两个高回忆率区）</span>';
+        }
+        document.getElementById('readout').innerHTML = html;
+    }
+
+    // ---------- 交互 ----------
+    document.getElementById('lenSlider').addEventListener('input', function () {
+        lenKey = LENGTH_KEYS[parseInt(this.value, 10)];
+        document.getElementById('lenLabel').textContent = CURVES[lenKey].label;
+        updateChart();
+        updateReadout();
+    });
+
+    document.getElementById('repeatToggle').addEventListener('change', function () {
+        repeatOn = this.checked;
+        updateChart();
+        drawBar();
+        updateReadout();
+    });
+
+    let dragging = false;
+    function setMarkerFromEvent(e) {
+        const rect = bar.getBoundingClientRect();
+        const clientX = (e.touches && e.touches.length) ? e.touches[0].clientX : e.clientX;
+        markerPos = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        updateChart();
+        drawBar();
+        updateReadout();
+    }
+    bar.addEventListener('mousedown', e => { dragging = true; setMarkerFromEvent(e); });
+    window.addEventListener('mousemove', e => { if (dragging) setMarkerFromEvent(e); });
+    window.addEventListener('mouseup', () => { dragging = false; });
+    bar.addEventListener('touchstart', e => { dragging = true; setMarkerFromEvent(e); e.preventDefault(); }, { passive: false });
+    bar.addEventListener('touchmove', e => { if (dragging) { setMarkerFromEvent(e); e.preventDefault(); } }, { passive: false });
+    bar.addEventListener('touchend', () => { dragging = false; });
+
+    window.addEventListener('resize', () => {
+        chart.resize();
+        drawBar();
+    });
+
+    // 初始绘制
+    updateChart();
+    drawBar();
+    updateReadout();
+    </script>
+</body>
+</html>

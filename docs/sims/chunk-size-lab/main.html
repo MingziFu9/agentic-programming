@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分块大小对检索结果的影响实验</title>
+    <script src="../lib/p5.js"></script>
+    <style>
+        body { margin: 0; padding: 0; font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif; }
+        main { position: relative; }
+    </style>
+</head>
+<body>
+    <main></main>
+    <script>
+'use strict';
+/* =====================================================================
+   分块大小对检索结果的影响实验（第 6 章 检索增强生成 RAG）
+   拖动块大小 / 重叠滑块、切换切分策略，观察固定查询「北京出差住宿标准」
+   的命中情况：块太小 → 住宿标准表被劈开、语境完整度下降；
+   块太大 → 混入无关段落、噪声占比上升；结构感知切分 → 表格整块保留。
+   命中逻辑用关键词命中表模拟，避免真实 Embedding 计算。
+   ===================================================================== */
+
+// ===== 画布尺寸约定（canvasHeight 与 metadata.json 保持一致）=====
+const DRAW_HEIGHT = 415;      // 绘制区高度
+const CONTROL_HEIGHT = 125;   // 控制区高度（两行滑块 + 一行按钮）
+let canvasWidth = 920;        // 初始宽度（运行时取容器宽度，响应式）
+let drawHeight = DRAW_HEIGHT;
+let controlHeight = CONTROL_HEIGHT;
+let canvasHeight = drawHeight + controlHeight;  // 415 + 125 = 540
+const margin = 15;
+const sliderLeftMargin = 170;
+const defaultTextSize = 16;
+
+// 主题色：与教材 indigo/orange 协调；中性色系交替底色显示分块边界
+const COL = {
+  primary: 'indigo', accent: 'darkorange',
+  ok: 'seagreen', danger: 'crimson',
+  ink: 'black', sub: 'darkslategray', hint: 'dimgray',
+  border: 'silver', band1: 'white', band2: 'whitesmoke',
+  hitFill: 'lavender', track: 'gainsboro'
+};
+
+// ===== 内置文档：差旅管理制度（含标题、段落与一张住宿标准表）=====
+const SECTIONS = [
+  { h: '差旅管理制度（2025年修订版）', b: '' },
+  { h: '一、总则', b: '为规范员工差旅活动、控制差旅费用，特制定本制度。本制度适用于全体员工因公出差的交通、住宿与补贴管理。' },
+  { h: '二、交通标准', b: '高铁二等座、飞机经济舱实报实销；总监及以上级别可乘坐飞机商务舱。市内交通费每人每天不超过八十元，凭发票报销。' },
+  { h: '三、住宿标准（表）', b: '住宿实行分城市限额管理，标准按城市级别核定，超标部分一律由个人承担，特殊城市另行报批。北京 600元/晚；上海 600元/晚；深圳 550元/晚；成都 400元/晚；其他城市 350元/晚。', table: true },
+  { h: '四、报销流程', b: '出差结束后五个工作日内提交报销单，附发票与行程单，经部门主管审批后由财务复核付款。逾期需书面说明原因。' },
+  { h: '五、附则', b: '本制度由行政部负责解释，自发布之日起施行，此前版本同时废止。' }
+];
+const QUERY = '北京出差住宿标准';
+const KEYWORDS = ['北京', '住宿', '标准'];
+
+// 文档全文与表格区间（预计算）
+let docText = '', TABLE_START = 0, TABLE_END = 0;
+(function buildDoc() {
+  for (const s of SECTIONS) {
+    const t = s.b ? s.h + '：' + s.b : s.h;
+    const start = docText.length;
+    docText += t + '\n';
+    if (s.table) { TABLE_START = start; TABLE_END = start + t.length; }
+  }
+})();
+
+// ===== 两种切分算法（各约 20 行）=====
+function fixedChunks(text, size, overlapPct) {
+  const stride = Math.max(8, Math.round(size * (1 - overlapPct / 100)));
+  const out = [];
+  let s = 0;
+  while (s < text.length) {
+    const e = Math.min(text.length, s + size);
+    out.push({ start: s, end: e, text: text.slice(s, e) });
+    if (e >= text.length) break;
+    s += stride;
+  }
+  return out;
+}
+function structureChunks(size, overlapPct) {
+  // 结构感知：优先按标题整块保留；超过块大小的节再按定长+重叠二次切分
+  const out = [];
+  let cursor = 0;
+  for (const s of SECTIONS) {
+    const t = (s.b ? s.h + '：' + s.b : s.h);
+    const start = cursor;
+    if (t.length <= size) {
+      out.push({ start, end: start + t.length, text: t });
+    } else {
+      const sub = fixedChunks(t, size, overlapPct);
+      for (const c of sub) out.push({ start: start + c.start, end: start + c.end, text: c.text });
+    }
+    cursor += t.length + 1; // +1 为换行符
+  }
+  return out;
+}
+
+// ===== 检索与指标（关键词命中表模拟 Embedding 召回）=====
+function analyze(chunks) {
+  const hits = [];
+  for (const c of chunks) {
+    const found = KEYWORDS.filter(k => c.text.includes(k));
+    if (found.length >= 2) {
+      const isec = Math.max(0, Math.min(c.end, TABLE_END) - Math.max(c.start, TABLE_START));
+      hits.push({ c, found, isec });
+    }
+  }
+  // Top-1：关键词多者优先，其次覆盖表格多者
+  hits.sort((a, b) => b.found.length - a.found.length || b.isec - a.isec || a.c.start - b.c.start);
+  const top = hits[0] || null;
+  let comp = 0, noise = 0, heading = false, rowOK = false, cov = 0;
+  if (top) {
+    cov = top.isec / (TABLE_END - TABLE_START);
+    heading = top.c.text.includes('住宿标准');
+    rowOK = top.c.text.includes('北京 600元/晚');
+    comp = Math.round(100 * (0.45 * cov + 0.25 * heading + 0.30 * rowOK));
+    noise = Math.round(100 * (1 - top.isec / (top.c.end - top.c.start)));
+  }
+  return { hits, top, comp, noise, heading, rowOK, cov };
+}
+
+// ===== 状态 =====
+let strategy = 'fixed';        // 'fixed' 定长切分 | 'struct' 结构感知切分
+let chunks = [], result = null;
+let selectedChunk = -1;        // 文档面板中选中的块
+let modalChunk = -1;           // 详情弹层显示的块
+let docChunkRects = [];
+let sizeSlider, overlapSlider, strategyBtn;
+let mouseOverCanvas = false;
+
+// ===== 工具函数 =====
+function wrapLines(s, maxW) {
+  const lines = [];
+  let cur = '';
+  for (const ch of s) {
+    if (ch === '\n') { lines.push(cur); cur = ''; continue; }
+    if (cur && textWidth(cur + ch) > maxW) { lines.push(cur); cur = ch; }
+    else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function inRect(px, py, r) { return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h; }
+function T(s, x, y) { noStroke(); text(s, x, y); }
+function hashVec(c, i) { return Math.sin((c.start * 0.371 + c.end * 0.113 + 1) * (i + 1) * 1.618); }
+
+function layout() {
+  const usable = canvasWidth - 3 * margin;
+  const leftW = Math.round(usable * 0.44);
+  const rightX = margin * 2 + leftW;
+  const rightW = usable - leftW;
+  return { leftX: margin, leftW, rightX, rightW };
+}
+
+function recompute() {
+  chunks = strategy === 'fixed'
+    ? fixedChunks(docText, sizeSlider.value(), overlapSlider.value())
+    : structureChunks(sizeSlider.value(), overlapSlider.value());
+  result = analyze(chunks);
+  selectedChunk = -1;
+  modalChunk = -1;
+}
+
+// ===== p5 生命周期 =====
+function setup() {
+  updateCanvasSize();
+  const cnv = createCanvas(canvasWidth, canvasHeight);
+  cnv.parent(document.querySelector('main'));
+  cnv.mouseOver(() => mouseOverCanvas = true);
+  cnv.mouseOut(() => mouseOverCanvas = false);
+
+  sizeSlider = createSlider(64, 1024, 256, 1);
+  sizeSlider.parent(document.querySelector('main'));
+  sizeSlider.input(recompute);
+
+  overlapSlider = createSlider(0, 30, 10, 1);
+  overlapSlider.parent(document.querySelector('main'));
+  overlapSlider.input(recompute);
+
+  strategyBtn = createButton('');
+  strategyBtn.parent(document.querySelector('main'));
+  strategyBtn.style('font-size', '13px');
+  strategyBtn.mousePressed(() => {
+    strategy = strategy === 'fixed' ? 'struct' : 'fixed';
+    updateStrategyLabel();
+    recompute();
+  });
+  updateStrategyLabel();
+
+  recompute();
+  repositionControls();
+  describe('分块大小对检索结果的影响实验：调整块大小与重叠比例、切换定长或结构感知切分，观察固定查询的命中块、语境完整度与噪声占比变化。', LABEL);
+}
+function updateStrategyLabel() {
+  strategyBtn.html('策略：' + (strategy === 'fixed' ? '定长切分' : '结构感知切分') + '（点击切换）');
+}
+
+function updateCanvasSize() {
+  const container = document.querySelector('main');
+  if (container) canvasWidth = container.offsetWidth;
+}
+function repositionControls() {
+  sizeSlider.position(sliderLeftMargin, drawHeight + 5);
+  sizeSlider.size(canvasWidth - sliderLeftMargin - margin);
+  overlapSlider.position(sliderLeftMargin, drawHeight + 40);
+  overlapSlider.size(canvasWidth - sliderLeftMargin - margin);
+  strategyBtn.position(10, drawHeight + 75);
+}
+function windowResized() {
+  updateCanvasSize();
+  resizeCanvas(canvasWidth, canvasHeight);
+  repositionControls();
+}
+
+// ===== 交互 =====
+function mousePressed() {
+  if (mouseX < 0 || mouseX > canvasWidth || mouseY < 0 || mouseY > drawHeight) return;
+  if (modalChunk >= 0) {
+    const L = layout();
+    const mw = Math.min(560, canvasWidth - 40), mh = 320;
+    const mx = (canvasWidth - mw) / 2, my = 88;
+    // 关闭按钮或点击弹层外
+    if (dist(mouseX, mouseY, mx + mw - 22, my + 22) <= 12 ||
+        !inRect(mouseX, mouseY, { x: mx, y: my, w: mw, h: mh })) {
+      modalChunk = -1;
+    }
+    return;
+  }
+  for (let i = 0; i < docChunkRects.length; i++) {
+    if (inRect(mouseX, mouseY, docChunkRects[i])) {
+      selectedChunk = i;
+      modalChunk = i;
+      return;
+    }
+  }
+}
+
+// ===== 绘制 =====
+function draw() {
+  const container = document.querySelector('main');
+  if (container && container.offsetWidth !== canvasWidth) {
+    canvasWidth = container.offsetWidth;
+    resizeCanvas(canvasWidth, canvasHeight);
+    repositionControls();
+  }
+  const L = layout();
+
+  // 绘制区与控制区底色（MicroSim 统一风格）
+  fill('aliceblue'); stroke('silver');
+  rect(0, 0, canvasWidth, drawHeight);
+  fill('white');
+  rect(0, drawHeight, canvasWidth, controlHeight);
+
+  // 标题
+  noStroke(); fill(COL.ink);
+  textSize(canvasWidth < 600 ? 16 : 20);
+  textStyle(BOLD); textAlign(CENTER, TOP);
+  T('分块大小对检索结果的影响实验', canvasWidth / 2, 8);
+  textStyle(NORMAL);
+
+  drawDocPanel(L);
+  drawResultPanel(L);
+  drawMetricsPanel(L);
+  drawControlArea();
+  if (modalChunk >= 0) drawChunkModal(L);
+  updateCursor();
+}
+
+function drawDocPanel(L) {
+  const x = L.leftX, y = 40, w = L.leftW, h = 365;
+  fill('white'); stroke(COL.border);
+  rect(x, y, w, h, 10);
+  noStroke(); fill(COL.primary); textSize(13.5); textStyle(BOLD); textAlign(LEFT, TOP);
+  T('文档面板：差旅管理制度', x + 10, y + 8);
+  textStyle(NORMAL);
+  fill(COL.hint); textSize(10.5);
+  T('交替底色 = 分块边界；indigo 边框 = 命中块；点击块查看详情', x + 10, y + h - 18);
+
+  docChunkRects = [];
+  const n = chunks.length;
+  const innerTop = y + 28, innerH = h - 52;
+  const bandH = Math.max(20, Math.min(92, innerH / n));
+  const hitRank = new Map();
+  if (result) result.hits.forEach((hh, i) => hitRank.set(chunks.indexOf(hh.c), i + 1));
+
+  let cy = innerTop;
+  textAlign(LEFT, TOP);
+  for (let i = 0; i < n; i++) {
+    const c = chunks[i];
+    if (cy + bandH > y + h - 24) break;
+    const r = { x: x + 8, y: cy, w: w - 16, h: bandH - 3 };
+    docChunkRects.push(r);
+    const rank = hitRank.has(i) ? hitRank.get(i) : 0;
+    // 交替底色（中性色系）
+    fill(rank ? COL.hitFill : (i % 2 === 0 ? COL.band1 : COL.band2));
+    stroke(rank ? COL.primary : 'gainsboro');
+    strokeWeight(rank === 1 ? 3 : (rank ? 2 : 1));
+    if (selectedChunk === i) { stroke(COL.accent); strokeWeight(3); }
+    rect(r.x, r.y, r.w, r.h, 5);
+    strokeWeight(1);
+    // 块文本（截断显示，完整内容见详情弹层）
+    noStroke(); fill(COL.ink); textSize(11);
+    const flat = c.text.replace(/\n/g, ' ');
+    const maxLines = Math.max(1, Math.floor((r.h - 6) / 13));
+    const lines = wrapLines('#' + (i + 1) + ' ' + flat, r.w - 12);
+    let ly = r.y + 3;
+    for (let k = 0; k < Math.min(maxLines, lines.length); k++) {
+      let s = lines[k];
+      if (k === maxLines - 1 && lines.length > maxLines) s = s.slice(0, Math.max(1, s.length - 1)) + '…';
+      T(s, r.x + 6, ly); ly += 13;
+    }
+    // 标签：含表格 / Top-1 命中
+    const isTable = c.end > TABLE_START && c.start < TABLE_END;
+    textSize(9.5);
+    let tagX = r.x + r.w - 6;
+    textAlign(RIGHT, TOP);
+    if (isTable) { fill(COL.accent); T('含表格', tagX, r.y + 3); tagX -= 44; }
+    if (rank === 1) { fill(COL.primary); textStyle(BOLD); T('Top-1 命中', tagX, r.y + 3); textStyle(NORMAL); }
+    else if (rank > 1) { fill(COL.primary); T('命中 #' + rank, tagX, r.y + 3); }
+    textAlign(LEFT, TOP);
+    cy += bandH;
+  }
+}
+
+function drawResultPanel(L) {
+  const x = L.rightX, y = 40, w = L.rightW, h = 215;
+  fill('white'); stroke(COL.border);
+  rect(x, y, w, h, 10);
+  noStroke(); fill(COL.primary); textSize(13.5); textStyle(BOLD); textAlign(LEFT, TOP);
+  T('检索结果面板', x + 10, y + 8);
+  textStyle(NORMAL); textSize(12);
+  fill(COL.ink);
+  T('查询：「' + QUERY + '」（固定）', x + 10, y + 30);
+  fill(COL.sub);
+  const stratName = strategy === 'fixed' ? '定长切分' : '结构感知切分';
+  T('切分：' + stratName + ' · 块大小 ' + sizeSlider.value() + ' · 重叠 ' + overlapSlider.value() + '%', x + 10, y + 50);
+  T('共 ' + chunks.length + ' 块，命中 ' + result.hits.length + ' 块（Top-1 送入上下文）', x + 10, y + 70);
+
+  let ly = y + 94;
+  if (!result.top) {
+    fill(COL.danger); textSize(12.5); textStyle(BOLD);
+    T('未命中任何块：表格被切得过碎，关键词分散。', x + 10, ly);
+    textStyle(NORMAL);
+    return;
+  }
+  const topIdx = chunks.indexOf(result.top.c);
+  fill(COL.primary); textSize(12.5); textStyle(BOLD);
+  T('Top-1：块 #' + (topIdx + 1) + '（长度 ' + (result.top.c.end - result.top.c.start) + ' 字符）', x + 10, ly);
+  textStyle(NORMAL); ly += 20;
+  fill(COL.sub); textSize(11.5);
+  const reason = '命中理由：包含关键词 ' + result.top.found.join('、') +
+    '（' + result.top.found.length + '/3）· 覆盖住宿标准表 ' + Math.round(result.cov * 100) + '%';
+  for (const ln of wrapLines(reason, w - 20)) { T(ln, x + 10, ly); ly += 16; }
+  // 诊断信息
+  const diag = [];
+  if (!result.heading) diag.push('缺表格标题，只剩碎片数字');
+  if (!result.rowOK) diag.push('「北京」行被劈开，城市与金额分离');
+  if (result.noise > 40) diag.push('混入 ' + result.noise + '% 无关段落');
+  if (diag.length) {
+    fill(COL.accent);
+    for (const ln of wrapLines('问题：' + diag.join('；') + '。', w - 20)) { T(ln, x + 10, ly); ly += 16; }
+  } else {
+    fill(COL.ok);
+    T('表格整块保留，命中精准。', x + 10, ly);
+  }
+}
+
+function drawMetricsPanel(L) {
+  const x = L.rightX, y = 265, w = L.rightW, h = 140;
+  fill('white'); stroke(COL.border);
+  rect(x, y, w, h, 10);
+  noStroke(); fill(COL.primary); textSize(13.5); textStyle(BOLD); textAlign(LEFT, TOP);
+  T('指标条（Top-1 命中块）', x + 10, y + 8);
+  textStyle(NORMAL);
+
+  const barX = x + 96, barW = w - 96 - 56;
+  drawBar(barX, y + 36, barW, result.comp, COL.ok, '语境完整度', x + 10);
+  drawBar(barX, y + 68, barW, result.noise, COL.accent, '噪声占比', x + 10);
+
+  // 解读
+  fill(COL.sub); textSize(11.5);
+  let note;
+  if (!result.top) note = '无命中：块过小导致召回失败。';
+  else if (result.comp < 55) note = '语境完整度低：住宿标准表被劈开，命中块语境残缺。';
+  else if (result.noise > 45) note = '噪声占比高：命中块混入大量无关段落，浪费上下文窗口。';
+  else note = '两个指标同时改善：表格整块保留、命中精准 —— 这就是结构的价值。';
+  let ly = y + 96;
+  for (const ln of wrapLines(note, w - 20)) { T(ln, x + 10, ly); ly += 15; }
+}
+function drawBar(bx, by, bw, val, colr, label, lx) {
+  noStroke(); fill(COL.ink); textSize(12); textAlign(LEFT, CENTER);
+  T(label, lx, by + 7);
+  fill(COL.track); stroke('gray');
+  rect(bx, by, bw, 14, 7);
+  fill(colr); noStroke();
+  rect(bx, by, Math.max(6, bw * val / 100), 14, 7);
+  fill(COL.ink); textAlign(LEFT, CENTER); textSize(12); textStyle(BOLD);
+  T(val + '%', bx + bw + 8, by + 7);
+  textStyle(NORMAL);
+}
+
+// 块详情弹层：完整内容 + 向量示意
+function drawChunkModal(L) {
+  const c = chunks[modalChunk];
+  const mw = Math.min(560, canvasWidth - 40), mh = 320;
+  const mx = (canvasWidth - mw) / 2, my = 88;
+  fill('rgba(255,255,255,0.78)'); noStroke();
+  rect(0, 0, canvasWidth, drawHeight);
+  fill('white'); stroke(COL.primary); strokeWeight(2);
+  rect(mx, my, mw, mh, 12);
+  strokeWeight(1);
+  // 标题与关闭按钮
+  noStroke(); fill(COL.primary); textSize(14); textStyle(BOLD); textAlign(LEFT, TOP);
+  const stratName = strategy === 'fixed' ? '定长切分' : '结构感知切分';
+  T('块 #' + (modalChunk + 1) + ' 详情 · ' + stratName + ' · ' + (c.end - c.start) + ' 字符', mx + 14, my + 10);
+  stroke(COL.border); fill('whitesmoke');
+  circle(mx + mw - 22, my + 22, 24);
+  noStroke(); fill(COL.ink); textSize(15); textAlign(CENTER, CENTER);
+  T('×', mx + mw - 22, my + 21);
+  // 完整内容
+  textAlign(LEFT, TOP); textStyle(NORMAL); textSize(12); fill(COL.ink);
+  const lines = wrapLines(c.text.trim(), mw - 28);
+  let ly = my + 40;
+  const maxContentY = my + 168;
+  for (let i = 0; i < lines.length && ly < maxContentY; i++) { T(lines[i], mx + 14, ly); ly += 16; }
+  if (ly >= maxContentY && lines.length) { fill(COL.hint); T('……（内容过长，已截断）', mx + 14, ly); }
+  // 向量示意
+  fill(COL.sub); textSize(12); textStyle(BOLD);
+  T('向量示意（Embedding，768 维，取前 8 维）：', mx + 14, my + 190);
+  textStyle(NORMAL); fill(COL.ink); textSize(11.5);
+  const vs = [];
+  for (let i = 0; i < 8; i++) vs.push(hashVec(c, i).toFixed(2));
+  T('[' + vs.join(', ') + ', …]', mx + 14, my + 210);
+  // 24 维柱状示意
+  const sparkX = mx + 14, sparkW = mw - 28, baseY = my + 286;
+  stroke(COL.border); line(sparkX, baseY, sparkX + sparkW, baseY);
+  noStroke(); fill(COL.primary);
+  const bw = sparkW / 24;
+  for (let i = 0; i < 24; i++) {
+    const v = hashVec(c, i);
+    const bh = v * 36;
+    rect(sparkX + i * bw + 1, v >= 0 ? baseY - bh : baseY, bw - 2, Math.abs(bh));
+  }
+  fill(COL.hint); textSize(10.5); textAlign(LEFT, TOP);
+  T('同一文本 → 同一向量（确定性演示，非真实 Embedding）', sparkX, my + 296);
+}
+
+function drawControlArea() {
+  textAlign(LEFT, CENTER);
+  noStroke(); fill(COL.ink); textSize(13);
+  T('块大小：' + sizeSlider.value() + ' 字符', 10, drawHeight + 16);
+  T('重叠：' + overlapSlider.value() + '%', 10, drawHeight + 51);
+  fill(COL.hint); textSize(12);
+  T('点击文档块查看完整内容与向量示意。', 230, drawHeight + 86);
+}
+
+function updateCursor() {
+  let hand = false;
+  for (const r of docChunkRects) if (inRect(mouseX, mouseY, r)) hand = true;
+  cursor(hand ? HAND : ARROW);
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- CANVAS_HEIGHT: 480 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成本燃烧与预算熔断模拟器</title>
+    <script src="../lib/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+        }
+        #container {
+            width: 100%;
+            max-width: 860px;
+            height: 480px;
+            margin: 0 auto;
+            padding: 8px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        h1 { font-size: 18px; color: #3949ab; }
+        .subtitle { font-size: 12px; color: #6c757d; }
+        #chart-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            border: 1px solid #e3e6ee;
+            border-radius: 6px;
+            padding: 4px;
+        }
+        #status {
+            flex: none;
+            font-size: 13px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            background: #eef1fb;
+            border-left: 4px solid #3949ab;
+            line-height: 1.5;
+        }
+        #status.danger { background: #fdecea; border-left-color: #c62828; color: #8e241d; }
+        #status.safe { background: #e8f5e9; border-left-color: #2e7d32; color: #1b5e20; }
+        #controls {
+            flex: none;
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+        .ctrl { flex: 1 1 180px; min-width: 160px; }
+        .ctrl label { font-size: 12.5px; font-weight: 600; color: #343a40; display: block; }
+        .ctrl label span { color: #3949ab; }
+        .ctrl input[type="range"] { width: 100%; accent-color: #3949ab; margin-top: 3px; }
+        .ctrl.side { flex: 0 0 130px; display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+        .switch { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; font-size: 13px; font-weight: 600; color: #343a40; }
+        .switch input { accent-color: #fb8c00; width: 15px; height: 15px; cursor: pointer; }
+        #resetBtn {
+            border: 1px solid #c5cae9;
+            background: #eef1fb;
+            color: #3949ab;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 5px 0;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+        #resetBtn:hover { background: #dfe4f7; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div>
+            <h1>成本燃烧与预算熔断模拟器</h1>
+            <div class="subtitle">第 8 小时起注入“失控循环”事件：部分会话陷入重试，Token 消耗倍增。成本为教学示意单位，非真实价格。</div>
+        </div>
+        <div id="chart-wrap"><canvas id="chart"></canvas></div>
+        <div id="status"></div>
+        <div id="controls">
+            <div class="ctrl">
+                <label>每小时会话数：<span id="sVal">40</span></label>
+                <input type="range" id="sSlider" min="10" max="200" step="5" value="40" aria-label="每小时会话数">
+            </div>
+            <div class="ctrl">
+                <label>平均每会话 Token 数（千）：<span id="tVal">8</span></label>
+                <input type="range" id="tSlider" min="2" max="40" step="1" value="8" aria-label="平均每会话 Token 数">
+            </div>
+            <div class="ctrl">
+                <label>失控循环强度：<span id="rVal">4</span></label>
+                <input type="range" id="rSlider" min="0" max="10" step="1" value="4" aria-label="失控循环强度">
+            </div>
+            <div class="ctrl side">
+                <label class="switch">
+                    <input type="checkbox" id="breakerToggle">
+                    <span>启用熔断</span>
+                </label>
+                <button id="resetBtn">重置</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // CANVAS_HEIGHT: 480
+    const CANVAS_HEIGHT = 480;
+
+    const BASE_COLOR = '#4682b4';   // 学习图谱 FUND SteelBlue
+    const BURN_COLOR = '#dc143c';   // 学习图谱 EVAL Crimson
+    const BUDGET_COLOR = '#fb8c00'; // 教材 accent orange
+
+    // 教学模型参数（示意单位，不绑定真实价格）
+    const BUDGET = 500;        // 全局日预算（示意单位）
+    const RATE = 0.05;         // 每千 Token 成本（示意单位）
+    const RUNAWAY_START = 8;   // 失控循环注入时刻（小时）
+    const AFFECTED = 0.2;      // 失控会话占比
+    const DEFAULTS = { s: 40, t: 8, r: 4, breaker: false };
+
+    let params = { ...DEFAULTS };
+    let tripHour = null;       // 熔断时刻（小时，可为小数）
+    let sessCum = [];          // 累计会话数（供 tooltip）
+
+    function hourlyCost(h) {
+        const base = params.s * params.t * RATE;
+        if (h < RUNAWAY_START) return base;
+        return base * (1 + AFFECTED * params.r);
+    }
+
+    function simulate() {
+        const base = [0], actual = [0], sess = [0];
+        let cb = 0, ca = 0;
+        tripHour = null;
+        for (let h = 1; h <= 24; h++) {
+            cb += params.s * params.t * RATE;
+            ca += hourlyCost(h - 1);
+            base.push(Math.round(cb * 10) / 10);
+            sess.push(params.s * h);
+            if (params.breaker && ca >= BUDGET && tripHour === null) {
+                // 线性插值熔断时刻
+                const prev = actual[actual.length - 1];
+                tripHour = Math.round((h - 1 + (BUDGET - prev) / (ca - prev)) * 10) / 10;
+            }
+            if (params.breaker && tripHour !== null) {
+                actual.push(BUDGET);  // 熔断后锁定在预算线
+            } else {
+                actual.push(Math.round(ca * 10) / 10);
+            }
+        }
+        // 修正熔断点的过冲：熔断时刻所在小时直接锁定为预算值
+        if (params.breaker && tripHour !== null) {
+            for (let h = 0; h <= 24; h++) {
+                if (h >= Math.ceil(tripHour)) actual[h] = BUDGET;
+            }
+        }
+        sessCum = sess;
+        return { base, actual };
+    }
+
+    // 自定义插件：预算阈值虚线 + 熔断标注（afterDatasetsDraw，避免压住 tooltip）
+    const budgetPlugin = {
+        id: 'budgetLine',
+        afterDatasetsDraw: function(chart) {
+            const area = chart.chartArea;
+            const y = chart.scales.y;
+            const x = chart.scales.x;
+            const g = chart.ctx;
+            g.save();
+            // 预算阈值虚线
+            const by = y.getPixelForValue(BUDGET);
+            g.strokeStyle = BUDGET_COLOR;
+            g.setLineDash([7, 5]);
+            g.lineWidth = 2;
+            g.beginPath();
+            g.moveTo(area.left, by);
+            g.lineTo(area.right, by);
+            g.stroke();
+            g.setLineDash([]);
+            g.fillStyle = BUDGET_COLOR;
+            g.font = 'bold 11px "Segoe UI", "Microsoft YaHei", sans-serif';
+            g.textAlign = 'left';
+            g.fillText('全局日预算 ' + BUDGET + ' 单位', area.left + 6, by - 6);
+            // 熔断标注
+            if (params.breaker && tripHour !== null) {
+                const tx = x.getPixelForValue(tripHour);
+                g.strokeStyle = '#c62828';
+                g.setLineDash([4, 4]);
+                g.lineWidth = 1.5;
+                g.beginPath();
+                g.moveTo(tx, area.top);
+                g.lineTo(tx, by);
+                g.stroke();
+                g.setLineDash([]);
+                g.fillStyle = '#c62828';
+                g.textAlign = tx > (area.left + area.right) / 2 ? 'right' : 'left';
+                g.fillText('已熔断：任务转人工（' + tripHour + ' 时）',
+                    tx + (g.textAlign === 'left' ? 6 : -6), area.top + 12);
+            }
+            g.restore();
+        }
+    };
+
+    const chart = new Chart(document.getElementById('chart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: Array.from({ length: 25 }, (_, i) => i),
+            datasets: [
+                { label: '正常流量基线', data: [],
+                  borderColor: BASE_COLOR, backgroundColor: BASE_COLOR,
+                  borderWidth: 2, tension: 0.2, pointRadius: 0, pointHoverRadius: 4 },
+                { label: '失控循环燃烧曲线', data: [],
+                  borderColor: BURN_COLOR, backgroundColor: 'rgba(220,20,60,0.07)',
+                  borderWidth: 2.5, tension: 0.2, pointRadius: 0, pointHoverRadius: 4, fill: true }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 200 },
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                x: {
+                    title: { display: true, text: '时间（小时）', font: { size: 12 } },
+                    ticks: { stepSize: 4 },
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: '累计成本（示意单位）', font: { size: 12 } },
+                    grid: { color: 'rgba(0,0,0,0.06)' }
+                }
+            },
+            plugins: {
+                legend: { position: 'top', labels: { boxWidth: 14, font: { size: 12 } } },
+                tooltip: {
+                    callbacks: {
+                        title: items => '第 ' + items[0].label + ' 小时',
+                        label: item => item.dataset.label + '：' + item.parsed.y + ' 单位',
+                        afterBody: items => '累计会话数：' + sessCum[items[0].dataIndex] + ' 个'
+                    }
+                }
+            }
+        },
+        plugins: [budgetPlugin]
+    });
+
+    function refresh() {
+        const { base, actual } = simulate();
+        chart.data.datasets[0].data = base;
+        chart.data.datasets[1].data = actual;
+        const peak = Math.max(actual[24], BUDGET);
+        chart.options.scales.y.max = Math.ceil(peak * 1.15 / 50) * 50;
+        chart.update();
+        renderStatus(base[24], actual[24]);
+    }
+
+    function renderStatus(baseTotal, actualTotal) {
+        const el = document.getElementById('status');
+        el.className = '';
+        let html = '24 小时累计成本：基线 <strong>' + baseTotal + '</strong> 单位 ｜ 当前参数 <strong>' + actualTotal + '</strong> 单位 ｜ 预算 ' + BUDGET + ' 单位。';
+        if (params.breaker && tripHour !== null) {
+            const noBreakTotal = Math.round(simulateNoBreak() * 10) / 10;
+            const saved = Math.round((noBreakTotal - BUDGET) * 10) / 10;
+            el.className = 'safe';
+            html += ' 熔断于第 ' + tripHour + ' 小时，锁定在预算线；相比无熔断避免超支 <strong>' + saved + '</strong> 单位。';
+        } else if (actualTotal > BUDGET) {
+            el.className = 'danger';
+            html += ' 曲线已穿透预算线，超出 <strong>' + Math.round((actualTotal - BUDGET) * 10) / 10 + '</strong> 单位——未启用熔断，成本持续爬升。';
+        } else {
+            html += ' 当前参数下未触及预算线。试着调大“失控循环强度”。';
+        }
+        el.innerHTML = html;
+    }
+
+    function simulateNoBreak() {
+        let ca = 0;
+        for (let h = 0; h < 24; h++) ca += hourlyCost(h);
+        return ca;
+    }
+
+    // ---------- 控件 ----------
+    function bind(id, valId, key, suffix) {
+        const slider = document.getElementById(id);
+        slider.addEventListener('input', () => {
+            params[key] = parseInt(slider.value, 10);
+            document.getElementById(valId).textContent = slider.value + (suffix || '');
+            refresh();
+        });
+    }
+    bind('sSlider', 'sVal', 's');
+    bind('tSlider', 'tVal', 't');
+    bind('rSlider', 'rVal', 'r');
+
+    document.getElementById('breakerToggle').addEventListener('change', function () {
+        params.breaker = this.checked;
+        refresh();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        params = { ...DEFAULTS };
+        document.getElementById('sSlider').value = DEFAULTS.s;
+        document.getElementById('tSlider').value = DEFAULTS.t;
+        document.getElementById('rSlider').value = DEFAULTS.r;
+        document.getElementById('breakerToggle').checked = DEFAULTS.breaker;
+        document.getElementById('sVal').textContent = DEFAULTS.s;
+        document.getElementById('tVal').textContent = DEFAULTS.t;
+        document.getElementById('rVal').textContent = DEFAULTS.r;
+        refresh();
+    });
+
+    window.addEventListener('resize', () => chart.resize());
+
+    refresh();
+    </script>
+</body>
+</html>
