@@ -1,5 +1,10 @@
 # Learning Graph for 智能体编程 Agentic Programming
 
+[在全屏中打开学习图谱查看器](../sims/graph-viewer/main.html){ .md-button .md-button--primary }
+
+<iframe src="../sims/graph-viewer/main.html" width="100%" height="600px" frameborder="0"></iframe>
+
+
 This section contains the learning graph for this textbook. A learning graph is
 a graph of concepts used in this textbook. Each concept is represented by a
 node in a network graph. Concepts are connected by directed edges that indicate
