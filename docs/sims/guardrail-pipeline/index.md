@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="602"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 12: 安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md).
+以下完整规格摘录自
+[第 12 章：安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md).
 
 ```text
 Type: workflow-diagram
@@ -36,6 +36,6 @@ Type: workflow-diagram
 **实现要点：** Mermaid flowchart LR；攻击路径用红色虚线与 linkStyle 动画；详情面板为侧栏 HTML div，随节点点击更新内容；窗口 resize 时触发 Mermaid 重绘以保持响应式。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 12: 安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md)
+- [第 12 章：安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md)

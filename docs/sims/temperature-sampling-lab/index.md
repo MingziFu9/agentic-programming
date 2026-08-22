@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="522"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 2: 大语言模型核心 LLM Core](../../chapters/02-llm-core/index.md).
+以下完整规格摘录自
+[第 2 章：大语言模型核心 LLM Core](../../chapters/02-llm-core/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** 内置一组固定的原始 logits（教学示意数据），温度按 softmax 重算概率，Top-P 按排序截断并重归一化；采样用加权随机实现；窗口 resize 时调用 chart.resize() 并重排控制面板。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 2: 大语言模型核心 LLM Core](../../chapters/02-llm-core/index.md)
+- [第 2 章：大语言模型核心 LLM Core](../../chapters/02-llm-core/index.md)

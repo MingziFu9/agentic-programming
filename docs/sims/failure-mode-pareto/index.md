@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="522"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 11: 评估与可观测性 Evaluation & Observability](../../chapters/11-evaluation-observability/index.md).
+以下完整规格摘录自
+[第 11 章：评估与可观测性 Evaluation & Observability](../../chapters/11-evaluation-observability/index.md).
 
 ```text
 Type: chart
@@ -36,6 +36,6 @@ Type: chart
 **实现要点：** 三轮数据内置为 JSON（教学示意数据，非真实测量）；累计百分比在前端计算；Chart.js 双轴（柱左轴、折线右轴）；resize 时调用 chart.resize()。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 11: 评估与可观测性 Evaluation & Observability](../../chapters/11-evaluation-observability/index.md)
+- [第 11 章：评估与可观测性 Evaluation & Observability](../../chapters/11-evaluation-observability/index.md)

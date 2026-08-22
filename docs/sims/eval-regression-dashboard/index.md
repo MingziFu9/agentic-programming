@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="502"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 13: 综合实战项目 Capstone Project](../../chapters/13-capstone-project/index.md).
+以下完整规格摘录自
+[第 13 章：综合实战项目 Capstone Project](../../chapters/13-capstone-project/index.md).
 
 ```text
 Type: chart
@@ -36,6 +36,6 @@ Type: chart
 **实现要点：** Chart.js line 类型；九个版本的指标与变更说明内置为 JSON；成本序列用第二 y 轴或归一化处理；详情面板为 HTML div；resize 时调用 chart.resize()。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 13: 综合实战项目 Capstone Project](../../chapters/13-capstone-project/index.md)
+- [第 13 章：综合实战项目 Capstone Project](../../chapters/13-capstone-project/index.md)

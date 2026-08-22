@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="562"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 3: 提示词工程 Prompt Engineering](../../chapters/03-prompt-engineering/index.md).
+以下完整规格摘录自
+[第 3 章：提示词工程 Prompt Engineering](../../chapters/03-prompt-engineering/index.md).
 
 ```text
 Type: chart
@@ -36,6 +36,6 @@ Type: chart
 **实现要点：** 8 条样例的输入、两版本输出与评分理由内置为 JSON；柱状图用 Chart.js Bar 类型，点击事件通过 getElementsAtEventForMode 获取样例索引；汇总指标由内置数据即时计算；resize 时调用 chart.resize()。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 3: 提示词工程 Prompt Engineering](../../chapters/03-prompt-engineering/index.md)
+- [第 3 章：提示词工程 Prompt Engineering](../../chapters/03-prompt-engineering/index.md)

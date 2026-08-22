@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 5: 工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md).
+以下完整规格摘录自
+[第 5 章：工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md).
 
 ```text
 Type: workflow-diagram
@@ -36,6 +36,6 @@ Type: workflow-diagram
 **实现要点：** Mermaid sequenceDiagram 定义泳道与消息；点击事件通过外层容器代理到步骤详情映射（内置 JSON）；风险点高亮用 CSS class 切换；说明面板为 HTML div，随窗口缩放自适应。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 5: 工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md)
+- [第 5 章：工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md)

@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 11: 评估与可观测性 Evaluation & Observability](../../chapters/11-evaluation-observability/index.md).
+以下完整规格摘录自
+[第 11 章：评估与可观测性 Evaluation & Observability](../../chapters/11-evaluation-observability/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** 两条轨迹内置为嵌套 JSON；时间轴按最大时长归一化；面板为 HTML 覆盖层；resize 时重算条形宽度并重绘。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 11: 评估与可观测性 Evaluation & Observability](../../chapters/11-evaluation-observability/index.md)
+- [第 11 章：评估与可观测性 Evaluation & Observability](../../chapters/11-evaluation-observability/index.md)

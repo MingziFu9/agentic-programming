@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="502"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 5: 工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md).
+以下完整规格摘录自
+[第 5 章：工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md).
 
 ```text
 Type: chart
@@ -36,6 +36,6 @@ Type: chart
 **实现要点：** 曲线用单调递减的示意函数生成（成功率随工具数对数衰减，描述质量与相关占比作为参数），页面上明确标注"教学示意，非实测数据"；Chart.js line 类型，开启 tooltip 与图例点击；窗口 resize 时调用 chart.resize()。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 5: 工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md)
+- [第 5 章：工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md)

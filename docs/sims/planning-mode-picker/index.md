@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="562"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 4: 推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md).
+以下完整规格摘录自
+[第 4 章：推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md).
 
 ```text
 Type: workflow-diagram
@@ -36,6 +36,6 @@ Type: workflow-diagram
 **实现要点：** 用 Mermaid flowchart 定义节点与分支，外层容器接管点击事件实现路径高亮；路径与推荐文案内置为 JSON 映射；说明面板为 HTML div，随窗口缩放自适应；悬停浮层用自定义 tooltip 实现。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 4: 推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md)
+- [第 4 章：推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md)

@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="502"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 1: 智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md).
+以下完整规格摘录自
+[第 1 章：智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** p5.js 绘制环形阶段指示器与两个面板；历史记录用滚动文本区实现；resize 事件触发画布重排；所有阶段切换伴有颜色过渡动画（300ms）。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 1: 智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md)
+- [第 1 章：智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md)

@@ -8,13 +8,13 @@ version: 0.09
 
 # 推理与规划 Reasoning & Planning
 
-## Summary
+## 本章概要
 
 本章讲解智能体“如何思考”：从 Chain-of-Thought 到 ReAct 模式，从任务分解到 Plan-and-Execute，再到反思（Reflection）、自我批评与错误恢复。你将理解推理模型（Reasoning Models）的特点，并能为不同任务选择合适的规划模式。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 14 concepts from the learning graph:
+本章覆盖学习图谱中的以下 14 个概念：
 
 1. Agent Reasoning
 2. Task Decomposition
@@ -31,9 +31,9 @@ This chapter covers the following 14 concepts from the learning graph:
 13. Thought-Action-Observation
 14. Reactive Planning
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 1: 智能体基础概念 Agent Foundations](../01-agent-foundations/index.md)
 - [Chapter 2: 大语言模型核心 LLM Core](../02-llm-core/index.md)
@@ -348,4 +348,4 @@ raise EscalateToHuman(draft, verdict)         # 预算耗尽仍未通过: 升级
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

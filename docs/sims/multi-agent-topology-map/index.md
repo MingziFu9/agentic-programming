@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="562"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 10: 多智能体与工作流 Multi-Agent & Workflows](../../chapters/10-multi-agent-workflows/index.md).
+以下完整规格摘录自
+[第 10 章：多智能体与工作流 Multi-Agent & Workflows](../../chapters/10-multi-agent-workflows/index.md).
 
 ```text
 Type: infographic
@@ -36,6 +36,6 @@ Type: infographic
 **实现要点：** 五种拓扑内置为五组节点-边 JSON；vis-network 关闭物理模拟、使用固定坐标；信息面板为 HTML div；窗口 resize 时调用 network.redraw()。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 10: 多智能体与工作流 Multi-Agent & Workflows](../../chapters/10-multi-agent-workflows/index.md)
+- [第 10 章：多智能体与工作流 Multi-Agent & Workflows](../../chapters/10-multi-agent-workflows/index.md)

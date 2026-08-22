@@ -1,99 +1,61 @@
-# Learning Graph for 智能体编程 Agentic Programming
+# 学习图谱 · 智能体编程 Agentic Programming
 
 [在全屏中打开学习图谱查看器](../sims/graph-viewer/main.html){ .md-button .md-button--primary }
 
 <iframe src="../sims/graph-viewer/main.html" width="100%" height="600px" frameborder="0"></iframe>
 
+本栏目收录这本书的学习图谱（Learning Graph）——全书 200 个概念及其先修依赖构成的有向无环图（DAG）。它是这本智能教材的底层数据结构：每个概念是图中的一个节点，每条有向边表示"学习这个概念之前需要先掌握那个概念"。
 
-This section contains the learning graph for this textbook. A learning graph is
-a graph of concepts used in this textbook. Each concept is represented by a
-node in a network graph. Concepts are connected by directed edges that indicate
-what concepts each node depends on before that concept is understood by the student.
+可以把学习图谱理解为一张通往学习目标的路线图。图的最左侧（层级展开控件中的第 0 级）是没有先修要求的基础概念，只有其他概念依赖它们；越往后的层级概念越深入——要掌握它们，必须先理解它们所依赖的全部前驱概念。
 
-A learning graph is the foundational data structure for intelligent textbooks that can recommend learning paths.
-A learning graph is like a roadmap of concepts to help students arrive at their learning goals.
+上面的查看器默认只显示第 0–1 级概念，点击「＋ 展开一级」逐级深入，或通过搜索直接定位任意概念（会自动展开到对应层级）。
 
-At the left of the learning graph are prerequisite or foundational concepts. They
-have no outbound edges. They only have inbound edges for other concepts that depend on
-understanding these foundational prerequisite concepts. At the far right
-we have the most advanced concepts in the course. To master these concepts you
-must understand all the concepts that they point to.
+## 相关文档
 
-Here are other files used by the learning graph.
+### 课程描述
 
-## Course Description
+学习图谱以 [课程描述](../course-description.md) 为源文档生成；课程描述按 2001 修订版布鲁姆分类法组织学习目标。
 
-We use the [Course Description](../course-description.md) as
-the source document for the concepts that are included in this course.
-The course description uses the 2001 Bloom taxonomy to order learning objectives.
+### 概念清单
 
-## List of Concepts
+[概念清单](concept-list.md) 是全书 200 个概念的编号列表，每个概念都是不超过 32 字符的 Title Case 英文标签。
 
-We use generative AI to convert the course description into a [Concept List](./concept-list.md).
-Each concept is in the form of a short Title Case label with most labels under 32 characters long.
+### 概念依赖数据
 
-## Concept Dependency List
+依赖关系以两种格式提供：[CSV 文件](learning-graph.csv) 与 [JSON 文件](learning-graph.json)（vis-network 格式，含 `nodes`、`edges`、`metadata`，边的 `from` 指向依赖方、`to` 指向先修概念），可直接用于可视化或二次开发。
 
-We next use generative AI to create a Directed Acyclic Graph (DAG). DAGs do not have cycles where
-concepts depend on themselves. We provide the DAG in two formats. One is a [CSV file](learning-graph.csv) and the other
-format is a [JSON file](learning-graph.json) that uses the vis-network JavaScript library format. The vis-network format uses `nodes`, `edges` and `metadata`
-elements with edges containing `from` and `to` properties. This makes it easy for you to view and edit the learning
-graph using an editor built with the vis-network tools.
+## 分析与质量文档
 
-## Analysis & Documentation
+### 课程描述质量评估
 
-### Course Description Quality Assessment
+对课程描述是否足以支撑 200 概念学习图谱的评估：要素完整性、内容深度、与同类课程的对比、改进建议。
 
-This report rates the overall quality of the course description for the purpose of generating a learning graph.
+[查看课程描述质量评估](course-description-assessment.md)
 
-- Course description fields and content depth analysis
-- Validates course description has sufficient depth for generating 200 concepts
-- Compares course description against similar courses
-- Identifies content gaps and strengths
-- Suggests areas of improvement
+### 学习图谱质量校验
 
-[View the Course Description Quality Assessment](course-description-assessment.md)
+用图算法对图谱质量的全面体检：
 
-### Learning Graph Quality Validation
+- 结构校验——所有概念连通（单一连通分量）
+- DAG 校验（无环）
+- 基础概念：7 个入口
+- 入度分布分析
+- 最长依赖链
 
-This report gives you an overall assessment of the quality of the learning graph.
-It uses graph algorithms to look for specific quality patterns in the graph.
+[查看学习图谱质量校验报告](quality-metrics.md)
 
-- Graph structure validation - all concepts are connected
-- DAG validation (no cycles detected)
-- Foundational concepts: 7 entry points
-- Indegree distribution analysis
-- Longest dependency chains
-- Connectivity: 100% of nodes connected to the main cluster
+### 概念分类
 
-[View the Learning Graph Quality Validation](quality-metrics.md)
+为便于在图中识别模式，每个概念被归入 13 个类别之一并据此着色：
 
-### Concept Taxonomy
+- 分类按教学顺序组织——基础概念在前，综合实战在最后
+- 各类均衡分布（4.5%–9.5%），均低于 30% 上限
+- 每个类别有 3–5 字母的缩写 ID（供 CSV 使用）
 
-In order to see patterns in the learning graph, it is useful to assign colors
-to each concept based on the concept type. We use generative AI to
-create about a dozen categories for our concepts and then place each concept
-into a single primary classifier.
+[查看概念分类](concept-taxonomy.md)
 
-- A concept classifier taxonomy with 13 categories
-- Category organization - foundational elements first, course capstone project ideas last
-- Balanced categories (4.5% - 9.5% each)
-- All categories under 30% threshold
-- Pedagogical flow recommendations
-- Clear 3-5 letter abbreviations for use in CSV file
+### 分类分布报告
 
-[View the Concept Taxonomy](concept-taxonomy.md)
+统计每个类别包含的概念数与占比，验证分类的均衡性。
 
-### Taxonomy Distribution
-
-This reports shows how many concepts fit into each category of the taxonomy.
-Our goal is a somewhat balanced taxonomy where each category holds an
-equal number of concepts. We also don't want any category to contain
-over 30% of our concepts.
-
-- Statistical breakdown
-- Detailed concept listing by category
-- Visual distribution table
-- Balance verification
-
-[View the Taxonomy Distribution Report](./taxonomy-distribution.md)
+[查看分类分布报告](./taxonomy-distribution.md)

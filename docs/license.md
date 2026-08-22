@@ -1,3 +1,10 @@
+# 许可协议
+
+> **中文摘要**：本书采用 CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享）许可。
+> 你可以自由复制、改编本书用于**非商业**用途，但需注明出处，且衍生作品须以相同许可发布。
+> 商业使用请联系[《智能体编程》编写组](https://github.com/MingziFu9/agentic-programming/issues)。
+> 以下为具有法律效力的英文协议正文。
+
 # Creative Commons License
 
 ![License](./img/license.png)

@@ -285,3 +285,41 @@ body {
         min-width: 40px;
     }
 }
+
+/* v0.05 层级展开控件 */
+.level-container {
+    padding: 10px 15px;
+    border-bottom: 1px solid #ddd;
+}
+.level-container h5 {
+    margin: 5px 0;
+}
+.level-hint {
+    font-size: 12px;
+    color: #666;
+    margin: 4px 0 8px;
+    line-height: 1.5;
+}
+.level-status {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+.level-max {
+    font-weight: 400;
+    color: #888;
+    font-size: 12px;
+}
+.level-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.level-btn-wide {
+    width: 100%;
+}
+.level-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

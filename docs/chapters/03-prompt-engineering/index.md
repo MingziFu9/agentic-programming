@@ -8,13 +8,13 @@ version: 0.09
 
 # 提示词工程 Prompt Engineering
 
-## Summary
+## 本章概要
 
 提示词是控制智能体行为的第一接口。本章覆盖指令设计、零样本/少样本提示、角色与人设（Persona）、输出格式控制、提示词模板与版本管理。你将学会编写结构良好的系统提示词（System Prompt），并知道如何评估提示词质量。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 17 concepts from the learning graph:
+本章覆盖学习图谱中的以下 17 个概念：
 
 1. Prompt Engineering
 2. Instruction Design
@@ -34,9 +34,9 @@ This chapter covers the following 17 concepts from the learning graph:
 16. System Prompt Patterns
 17. Multilingual Prompting
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 2: 大语言模型核心 LLM Core](../02-llm-core/index.md)
 
@@ -387,4 +387,4 @@ for name, tpl in [("V1", V1), ("V2", V2)]:
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

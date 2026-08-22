@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 7: 上下文工程 Context Engineering](../../chapters/07-context-engineering/index.md).
+以下完整规格摘录自
+[第 7 章：上下文工程 Context Engineering](../../chapters/07-context-engineering/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** p5.js 绘制三面板；信息源、防线规则与推理脚本内置为 JSON；推理链为预生成文本按当前上下文条件选择分支；防线开关改变拦截逻辑与提示文案；resize 时重排三栏。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 7: 上下文工程 Context Engineering](../../chapters/07-context-engineering/index.md)
+- [第 7 章：上下文工程 Context Engineering](../../chapters/07-context-engineering/index.md)

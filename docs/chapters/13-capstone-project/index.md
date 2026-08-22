@@ -8,13 +8,13 @@ version: 0.09
 
 # 综合实战项目 Capstone Project
 
-## Summary
+## 本章概要
 
 最后一章把全书串成一个完整项目：从需求分析、智能体设计画布、工具清单设计，到评估方案、安全审查、部署清单、演示文档与项目复盘。你将交付一个多工具、带记忆与检索能力的真实智能体，并完成一次工程化复盘。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 9 concepts from the learning graph:
+本章覆盖学习图谱中的以下 9 个概念：
 
 1. Capstone Project
 2. Requirements Analysis
@@ -26,9 +26,9 @@ This chapter covers the following 9 concepts from the learning graph:
 8. Demo and Documentation
 9. Capstone Retrospective
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 1: 智能体基础概念 Agent Foundations](../01-agent-foundations/index.md)
 - [Chapter 9: 单智能体架构 Agent Architecture](../09-agent-architecture/index.md)
@@ -295,4 +295,4 @@ def run_regression(golden_set, agent, judge):
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

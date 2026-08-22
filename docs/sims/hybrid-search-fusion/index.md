@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="522"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 6: 检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md).
+以下完整规格摘录自
+[第 6 章：检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md).
 
 ```text
 Type: chart
@@ -36,6 +36,6 @@ Type: chart
 **实现要点：** Chart.js horizontal bar；六个文档的两路排名与说明文字内置为 JSON；k 与权重变化时在 requestAnimationFrame 内重算并 chart.update()；resize 时调用 chart.resize()。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 6: 检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md)
+- [第 6 章：检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md)

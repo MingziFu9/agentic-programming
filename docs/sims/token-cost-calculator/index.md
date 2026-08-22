@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 2: 大语言模型核心 LLM Core](../../chapters/02-llm-core/index.md).
+以下完整规格摘录自
+[第 2 章：大语言模型核心 LLM Core](../../chapters/02-llm-core/index.md).
 
 ```text
 Type: chart
@@ -36,6 +36,6 @@ Type: chart
 **实现要点：** 成本公式与前文 Python 示例一致（输入×输入单价 + 输出×输出单价）；示例单价内置为三组 JSON 常量；柱状图与折线图使用 Chart.js 混合图表类型；滑块事件防抖 100ms 后触发重算；resize 时调用 chart.resize()。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 2: 大语言模型核心 LLM Core](../../chapters/02-llm-core/index.md)
+- [第 2 章：大语言模型核心 LLM Core](../../chapters/02-llm-core/index.md)

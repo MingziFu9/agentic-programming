@@ -1,8 +1,8 @@
 # Chapters
 
-This textbook is organized into 13 chapters covering 200 concepts.
+本书共 13 章，覆盖学习图谱中的 200 个概念。
 
-## Chapter Overview
+## 章节总览
 
 1. [智能体基础概念 Agent Foundations](01-agent-foundations/index.md) - 建立全书词汇表与心智模型：智能体定义、感知-规划-行动循环、自主性层级与人在回路。
 2. [大语言模型核心 LLM Core](02-llm-core/index.md) - 智能体的“大脑”：Token、上下文窗口、温度与采样、幻觉，以及模型选型的工程要素。
@@ -18,10 +18,10 @@ This textbook is organized into 13 chapters covering 200 concepts.
 12. [安全与运维 Safety & Operations](12-safety-operations/index.md) - 提示注入防御、护栏、权限最小化，以及审计、限流、成本预算与优雅降级。
 13. [综合实战项目 Capstone Project](13-capstone-project/index.md) - 把全书串成完整项目：需求、设计、工具、评估、安全、部署、演示与复盘。
 
-## How to Use This Textbook
+## 如何使用本书
 
 章节顺序经过拓扑排序，严格遵循学习图谱中的概念依赖关系：每章只依赖前面章节出现过的概念。建议按顺序学习；有经验的读者可以借助每章末尾的 Concepts Covered 清单快速定位补课点。
 
 ---
 
-**Note:** Each chapter includes a list of concepts covered. Make sure to complete prerequisites before moving to advanced chapters.
+**提示：** 每章都列出了覆盖的概念清单。进入后续章节前，请确认已掌握其先修概念。

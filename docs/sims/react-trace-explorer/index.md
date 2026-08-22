@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="522"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 4: 推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md).
+以下完整规格摘录自
+[第 4 章：推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** 轨迹数据内置为 JSON 数组（每拍含阶段、文本、引用的历史条目 id）；环形指示器用 p5.js 弧线与三角形箭头绘制；连线用贝塞尔曲线；阶段切换伴随 250ms 颜色过渡；resize 时重排三面板。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 4: 推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md)
+- [第 4 章：推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md)

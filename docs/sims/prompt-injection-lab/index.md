@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 12: 安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md).
+以下完整规格摘录自
+[第 12 章：安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** p5.js 帧动画移动攻击标记；每个载荷预置对三层防御的穿透矩阵（布尔表），判定逻辑查表驱动；面板文案随判定结果动态更新；resize 时按宽度重排三栏布局。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 12: 安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md)
+- [第 12 章：安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md)

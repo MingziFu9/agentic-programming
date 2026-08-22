@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 1: 智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md).
+以下完整规格摘录自
+[第 1 章：智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md).
 
 ```text
 Type: infographic
@@ -34,6 +34,6 @@ Type: infographic
 **实现要点：** vis-network 物理布局关闭，使用固定坐标保证构图稳定；节点颜色复用本书学习图谱的 13 色分类；信息栏为 HTML div，随窗口缩放自适应。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 1: 智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md)
+- [第 1 章：智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md)

@@ -8,13 +8,13 @@ version: 0.09
 
 # 上下文工程 Context Engineering
 
-## Summary
+## 本章概要
 
 上下文窗口是智能体最稀缺的资源。本章系统讲解上下文工程（Context Engineering）：上下文的组装、压缩、隔离与持久化，以及 Lost-in-the-Middle、上下文投毒等失效模式。你将学会为长任务设计可持续的上下文策略。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 16 concepts from the learning graph:
+本章覆盖学习图谱中的以下 16 个概念：
 
 1. Prompt Compression
 2. Context Stuffing
@@ -33,9 +33,9 @@ This chapter covers the following 16 concepts from the learning graph:
 15. Lost-in-the-Middle Effect
 16. KV Cache
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 2: 大语言模型核心 LLM Core](../02-llm-core/index.md)
 - [Chapter 3: 提示词工程 Prompt Engineering](../03-prompt-engineering/index.md)
@@ -334,4 +334,4 @@ def assemble_context(system: str, tools: str, summary: str,
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

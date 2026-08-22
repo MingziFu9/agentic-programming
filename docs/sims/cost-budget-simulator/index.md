@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="482"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 12: 安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md).
+以下完整规格摘录自
+[第 12 章：安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md).
 
 ```text
 Type: chart
@@ -36,6 +36,6 @@ Type: chart
 **实现要点：** Chart.js line 类型；成本按滑块参数的分段函数实时模拟（教学模型，不绑定真实价格）；阈值线与熔断标注用 annotation 插件或自定义绘制；resize 时调用 chart.resize()。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 12: 安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md)
+- [第 12 章：安全与运维 Safety & Operations](../../chapters/12-safety-operations/index.md)

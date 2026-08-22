@@ -1,6 +1,6 @@
 # Concept Enumeration
 
-200 concepts for the intelligent textbook **智能体编程 Agentic Programming**, numbered by ConceptID.
+本书全部 200 个概念的编号清单（编号即 ConceptID）。概念名按设计为英文 Title Case 标签（≤32 字符），对应中文释义见术语表。这是 **智能体编程 Agentic Programming**, numbered by ConceptID.
 
 1. Intelligent Agent
 2. Agent Loop

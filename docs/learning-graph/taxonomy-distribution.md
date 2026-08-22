@@ -1,15 +1,17 @@
-# Taxonomy Distribution Report
+# 概念分类分布报告
 
-## Overview
+> 本报告由 `taxonomy-distribution.py` 脚本自动生成，统计 200 个概念在 13 个分类中的分布均衡性。概念名为英文（与图谱数据一致）。
 
-- **Total Concepts**: 200
-- **Number of Taxonomies**: 13
-- **Average Concepts per Taxonomy**: 15.4
+## 总览
 
-## Distribution Summary
+- **概念总数**：200
+- **分类数**：13
+- **平均每类概念数**：15.4
 
-| Category | TaxonomyID | Count | Percentage | Status |
-|----------|-----------|-------|------------|--------|
+## 分布总表
+
+| 分类 | TaxonomyID | 数量 | 占比 | 状态 |
+|------|-----------|------|------|------|
 | Tool Use & MCP | TOOL | 19 | 9.5% | ✅ |
 | LLM Core | LLM | 18 | 9.0% | ✅ |
 | Multi-Agent & Workflows | MULTI | 18 | 9.0% | ✅ |
@@ -24,7 +26,7 @@
 | Safety & Operations | SAFE | 14 | 7.0% | ✅ |
 | Capstone Project | CAP | 9 | 4.5% | ✅ |
 
-## Visual Distribution
+## 可视化分布
 
 ```
 Tool Use & MCP            ████  19 (  9.5%)
@@ -42,19 +44,17 @@ Safety & Operations       ███  14 (  7.0%)
 Capstone Project          ██   9 (  4.5%)
 ```
 
-## Balance Analysis
+## 均衡性分析
 
-### ✅ No Over-Represented Categories
+### ✅ 无超配分类
 
-All categories are under the 30% threshold. Good balance!
+所有分类均低于 30% 上限，分布均衡（极差仅 5.0%）。未使用 MISC 兜底分类，说明分类体系对本课程内容覆盖充分。
 
-## Category Details
+## 分类明细
 
-### Tool Use & MCP (TOOL)
+各类包含的概念如下（编号即概念 ID）：
 
-**Count**: 19 concepts (9.5%)
-
-**Concepts**:
+### Tool Use & MCP（TOOL）— 19 个（9.5%）
 
 - 65. Tool Use
 - 66. Function Calling
@@ -71,13 +71,9 @@ All categories are under the 30% threshold. Good balance!
 - 77. Model Context Protocol
 - 78. MCP Server
 - 79. MCP Client
-- *...and 4 more*
+- *……另有 4 个*
 
-### LLM Core (LLM)
-
-**Count**: 18 concepts (9.0%)
-
-**Concepts**:
+### LLM Core（LLM）— 18 个（9.0%）
 
 - 15. Large Language Model
 - 16. Token
@@ -94,13 +90,9 @@ All categories are under the 30% threshold. Good balance!
 - 27. Context Length Limits
 - 28. Model Selection
 - 29. Latency
-- *...and 3 more*
+- *……另有 3 个*
 
-### Multi-Agent & Workflows (MULTI)
-
-**Count**: 18 concepts (9.0%)
-
-**Concepts**:
+### Multi-Agent & Workflows（MULTI）— 18 个（9.0%）
 
 - 144. Multi-Agent System
 - 145. Agent Communication
@@ -117,13 +109,9 @@ All categories are under the 30% threshold. Good balance!
 - 156. Router Pattern
 - 157. Sequential Pipeline
 - 158. Parallelization Pattern
-- *...and 3 more*
+- *……另有 3 个*
 
-### Prompt Engineering (PROMPT)
-
-**Count**: 17 concepts (8.5%)
-
-**Concepts**:
+### Prompt Engineering（PROMPT）— 17 个（8.5%）
 
 - 33. Prompt Engineering
 - 34. Instruction Design
@@ -140,13 +128,9 @@ All categories are under the 30% threshold. Good balance!
 - 45. Persona Design
 - 46. Context Injection
 - 47. Prompt Evaluation
-- *...and 2 more*
+- *……另有 2 个*
 
-### Context Engineering (CTX)
-
-**Count**: 16 concepts (8.0%)
-
-**Concepts**:
+### Context Engineering（CTX）— 16 个（8.0%）
 
 - 49. Prompt Compression
 - 99. Context Stuffing
@@ -163,13 +147,9 @@ All categories are under the 30% threshold. Good balance!
 - 110. Just-in-Time Context
 - 111. Context Poisoning
 - 112. Lost-in-the-Middle Effect
-- *...and 1 more*
+- *……另有 1 个*
 
-### Agent Architecture (ARCH)
-
-**Count**: 16 concepts (8.0%)
-
-**Concepts**:
+### Agent Architecture（ARCH）— 16 个（8.0%）
 
 - 128. Agent Architecture
 - 129. Agent Runtime
@@ -186,13 +166,9 @@ All categories are under the 30% threshold. Good balance!
 - 140. Framework Selection
 - 141. Code-First vs Low-Code
 - 142. Agent Specification
-- *...and 1 more*
+- *……另有 1 个*
 
-### Evaluation & Observability (EVAL)
-
-**Count**: 16 concepts (8.0%)
-
-**Concepts**:
+### Evaluation & Observability（EVAL）— 16 个（8.0%）
 
 - 162. Agent Evaluation
 - 163. Task Success Rate
@@ -209,13 +185,9 @@ All categories are under the 30% threshold. Good balance!
 - 174. Debug Logging
 - 175. Token Cost Analysis
 - 176. Failure Mode Analysis
-- *...and 1 more*
+- *……另有 1 个*
 
-### RAG & Retrieval (RAG)
-
-**Count**: 15 concepts (7.5%)
-
-**Concepts**:
+### RAG & Retrieval（RAG）— 15 个（7.5%）
 
 - 84. Retrieval-Augmented Generation
 - 85. Embedding
@@ -233,11 +205,7 @@ All categories are under the 30% threshold. Good balance!
 - 97. Citation Tracking
 - 98. Knowledge Base
 
-### Agent Foundations (FUND)
-
-**Count**: 14 concepts (7.0%)
-
-**Concepts**:
+### Agent Foundations（FUND）— 14 个（7.0%）
 
 - 1. Intelligent Agent
 - 2. Agent Loop
@@ -254,11 +222,7 @@ All categories are under the 30% threshold. Good balance!
 - 13. Human-in-the-Loop
 - 14. Agent Design Tradeoffs
 
-### Reasoning & Planning (REASON)
-
-**Count**: 14 concepts (7.0%)
-
-**Concepts**:
+### Reasoning & Planning（REASON）— 14 个（7.0%）
 
 - 51. Agent Reasoning
 - 52. Task Decomposition
@@ -275,11 +239,7 @@ All categories are under the 30% threshold. Good balance!
 - 63. Thought-Action-Observation
 - 64. Reactive Planning
 
-### Memory Systems (MEM)
-
-**Count**: 14 concepts (7.0%)
-
-**Concepts**:
+### Memory Systems（MEM）— 14 个（7.0%）
 
 - 114. Agent Memory
 - 115. Short-Term Memory
@@ -296,11 +256,7 @@ All categories are under the 30% threshold. Good balance!
 - 126. Memory Privacy
 - 127. Memory Store
 
-### Safety & Operations (SAFE)
-
-**Count**: 14 concepts (7.0%)
-
-**Concepts**:
+### Safety & Operations（SAFE）— 14 个（7.0%）
 
 - 178. Prompt Injection
 - 179. Jailbreaking
@@ -317,11 +273,7 @@ All categories are under the 30% threshold. Good balance!
 - 190. Session Management
 - 191. Graceful Degradation
 
-### Capstone Project (CAP)
-
-**Count**: 9 concepts (4.5%)
-
-**Concepts**:
+### Capstone Project（CAP）— 9 个（4.5%）
 
 - 192. Capstone Project
 - 193. Requirements Analysis
@@ -333,19 +285,12 @@ All categories are under the 30% threshold. Good balance!
 - 199. Demo and Documentation
 - 200. Capstone Retrospective
 
-## Recommendations
+## 使用建议
 
-- ✅ **Excellent balance**: Categories are evenly distributed (spread: 5.0%)
-- ✅ **MISC category minimal**: Good categorization specificity
-
-### Educational Use Recommendations
-
-- Use taxonomy categories for color-coding in graph visualizations
-- Design curriculum modules based on taxonomy groupings
-- Create filtered views for focused learning paths
-- Use categories for assessment organization
-- Enable navigation by topic area in interactive tools
+- 分类用于图谱可视化的着色（与查看器图例一致）
+- 按分类组织教学单元与评估
+- 在交互工具中按主题区域导航
 
 ---
 
-*Report generated by learning-graph-reports/taxonomy_distribution.py*
+*报告由 learning-graph-reports/taxonomy_distribution.py 生成*

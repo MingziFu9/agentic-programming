@@ -8,13 +8,13 @@ version: 0.09
 
 # 智能体基础概念 Agent Foundations
 
-## Summary
+## 本章概要
 
 本章建立全书的词汇表与心智模型：什么是智能体（Intelligent Agent）、它与聊天机器人的本质区别、感知-规划-行动循环如何驱动目标导向行为。你还将理解自主性层级、非确定性带来的工程挑战，以及人在回路（Human-in-the-Loop）的设计权衡。学完本章，你能够判断一个系统是不是智能体，并描述它的组件构成。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 14 concepts from the learning graph:
+本章覆盖学习图谱中的以下 14 个概念：
 
 1. Intelligent Agent
 2. Agent Loop
@@ -31,9 +31,9 @@ This chapter covers the following 14 concepts from the learning graph:
 13. Human-in-the-Loop
 14. Agent Design Tradeoffs
 
-## Prerequisites
+## 先修要求
 
-This chapter assumes only the prerequisites listed in the [course description](../../course-description.md).
+本章仅需[课程描述](../../course-description.md)中列出的先修知识。
 
 ---
 
@@ -382,4 +382,4 @@ agent_loop("计算 (128 + 56) * 3，并判断是否大于 500", {"calculator": c
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

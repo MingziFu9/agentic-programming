@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="562"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 8: 记忆系统 Memory Systems](../../chapters/08-memory-systems/index.md).
+以下完整规格摘录自
+[第 8 章：记忆系统 Memory Systems](../../chapters/08-memory-systems/index.md).
 
 ```text
 Type: workflow-diagram
@@ -36,6 +36,6 @@ Type: workflow-diagram
 **实现要点：** Mermaid flowchart TD 布局；节点点击通过 mermaid 的 click 回调或外层事件委托实现；信息面板为 HTML div，随窗口缩放自适应；高亮动画用 CSS class 切换实现。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 8: 记忆系统 Memory Systems](../../chapters/08-memory-systems/index.md)
+- [第 8 章：记忆系统 Memory Systems](../../chapters/08-memory-systems/index.md)

@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 9: 单智能体架构 Agent Architecture](../../chapters/09-agent-architecture/index.md).
+以下完整规格摘录自
+[第 9 章：单智能体架构 Agent Architecture](../../chapters/09-agent-architecture/index.md).
 
 ```text
 Type: infographic
@@ -36,6 +36,6 @@ Type: infographic
 **实现要点：** vis-network 关闭物理布局、使用固定坐标保证构图稳定；转移表内置为 JSON（与正文代码同构）；信息面板为 HTML div 随窗口缩放自适应；演示轨迹为预定义事件序列。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 9: 单智能体架构 Agent Architecture](../../chapters/09-agent-architecture/index.md)
+- [第 9 章：单智能体架构 Agent Architecture](../../chapters/09-agent-architecture/index.md)

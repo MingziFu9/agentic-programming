@@ -8,13 +8,13 @@ version: 0.09
 
 # 单智能体架构 Agent Architecture
 
-## Summary
+## 本章概要
 
 本章把前面的能力组装成完整的智能体：运行时（Agent Runtime）与事件循环、状态机、子代理（Sub-Agent）与 Agent-as-Tool 模式、流式响应、中断处理与检查点（Checkpointing），以及主流框架的选型方法。你将理解一个生产级智能体进程的内部结构。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 16 concepts from the learning graph:
+本章覆盖学习图谱中的以下 16 个概念：
 
 1. Agent Architecture
 2. Agent Runtime
@@ -33,9 +33,9 @@ This chapter covers the following 16 concepts from the learning graph:
 15. Agent Specification
 16. Single-Agent Limits
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 1: 智能体基础概念 Agent Foundations](../01-agent-foundations/index.md)
 - [Chapter 2: 大语言模型核心 LLM Core](../02-llm-core/index.md)
@@ -451,4 +451,4 @@ agent_spec:
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 4: 推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md).
+以下完整规格摘录自
+[第 4 章：推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md).
 
 ```text
 Type: infographic
@@ -36,6 +36,6 @@ Type: infographic
 **实现要点：** 题目与算式空间内置为小型 JSON 状态机（合法运算预枚举），评估函数用启发式（当前结果与 24 的距离分档）；vis-network 关闭物理布局、按层级固定坐标；剪枝动画为节点淡出 300ms；Token 计数器为教学示意，页面上标注"非真实计费"。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 4: 推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md)
+- [第 4 章：推理与规划 Reasoning & Planning](../../chapters/04-reasoning-planning/index.md)

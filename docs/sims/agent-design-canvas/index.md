@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="602"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 13: 综合实战项目 Capstone Project](../../chapters/13-capstone-project/index.md).
+以下完整规格摘录自
+[第 13 章：综合实战项目 Capstone Project](../../chapters/13-capstone-project/index.md).
 
 ```text
 Type: infographic
@@ -36,6 +36,6 @@ Type: infographic
 **实现要点：** p5.js 绘制九宫格与 hover 高亮；详情面板为 HTML div 随点击更新；九个栏目的文案内置为 JSON；resize 时按宽度在"左右布局"与"上下布局"间切换。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 13: 综合实战项目 Capstone Project](../../chapters/13-capstone-project/index.md)
+- [第 13 章：综合实战项目 Capstone Project](../../chapters/13-capstone-project/index.md)

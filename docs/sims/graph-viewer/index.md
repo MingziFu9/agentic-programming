@@ -1,41 +1,33 @@
 ---
 title: Learning Graph Viewer 学习图谱查看器
-description: 交互式探索 200 个概念的依赖关系图，支持搜索、分类过滤与统计
+description: 交互式探索 200 个概念的依赖关系图，支持逐级展开、搜索、分类过滤与统计
 status: built
 ---
 
-# Learning Graph Viewer
+# 学习图谱查看器
 
-This interactive viewer allows you to explore the learning graph for this course.
+这个交互式查看器让你以图的方式探索全书的概念依赖关系。
 
-## Features
+<iframe src="main.html" width="100%" height="620" frameborder="0"></iframe>
 
-- **Search**: Type in the search box to find specific concepts
-- **Category Filtering**: Use checkboxes to show/hide concept categories
-- **Interactive Navigation**: Click and drag to explore, scroll to zoom
-- **Statistics**: View real-time counts of visible nodes and edges
+[在全屏中打开查看器](main.html){ .md-button .md-button--primary }
 
-## Using the Viewer
+## 功能
 
-1. **Search for Concepts**: Start typing in the search box to find concepts. Click on a result to focus on that node.
+- **层级展开**：默认只显示第 0–1 级概念（无先修要求的基础概念及其直接后继），点击「＋ 展开一级」逐级深入，共 7 级
+- **搜索**：输入关键词查找概念，点击结果自动展开到对应层级并聚焦定位
+- **分类过滤**：用复选框显示/隐藏 13 个概念分类，可全选或全不选
+- **自由漫游**：拖拽平移、滚轮缩放、点击节点高亮其连接
+- **统计**：侧栏实时显示可见节点数、可见边数与基础概念数
 
-2. **Filter by Category**: Use the category checkboxes in the sidebar to show or hide groups of related concepts. Use "Check All" or "Uncheck All" for bulk operations.
+## 使用建议
 
-3. **Navigate the Graph**:
-   - Drag to pan around the graph
-   - Scroll to zoom in and out
-   - Click on a node to select it and highlight its connections
+1. **先看全局结构**：从默认视图（第 0–1 级）认识基础概念，再逐级展开，体会概念如何层层依赖
+2. **查找具体概念**：直接搜索概念名（如 RAG、ReAct），查看器会自动展开并定位
+3. **按主题浏览**：只勾选一个分类（如 Tool Use & MCP），配合层级展开观察该主题内部的概念脉络
 
-4. **View Statistics**: The sidebar shows counts of visible nodes, edges, and foundational concepts.
+## 图的结构
 
-## Graph Structure
-
-- **Foundational Concepts** (left side): Prerequisites with no dependencies
-- **Advanced Concepts** (right side): Topics that build on multiple prerequisites
-- **Edges**: Arrows point from a concept to its prerequisites
-
-## Launch the Viewer
-
-[Open Learning Graph Viewer](./main.html){ .md-button .md-button--primary }
-
-<iframe src="./main.html" width="100%" height="600px" frameborder="0"></iframe>
+- 边从**依赖方**指向**先修概念**（"要学 A 需先会 B"的边为 A → B）
+- 节点颜色对应概念分类，与全书的 13 色分类体系一致
+- 层级按最长依赖链计算：第 0 级无先修要求，第 N 级需要掌握前 N−1 级的相关概念

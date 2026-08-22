@@ -8,13 +8,13 @@ version: 0.09
 
 # 安全与运维 Safety & Operations
 
-## Summary
+## 本章概要
 
 本章覆盖智能体面临的主要威胁——提示注入（Prompt Injection）、越狱、数据外泄——与防御手段（护栏、输入校验、输出过滤、权限最小化），以及生产运维要点：审计追踪、限流、成本预算、会话管理与优雅降级。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 14 concepts from the learning graph:
+本章覆盖学习图谱中的以下 14 个概念：
 
 1. Prompt Injection
 2. Jailbreaking
@@ -31,9 +31,9 @@ This chapter covers the following 14 concepts from the learning graph:
 13. Session Management
 14. Graceful Degradation
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 3: 提示词工程 Prompt Engineering](../03-prompt-engineering/index.md)
 - [Chapter 4: 推理与规划 Reasoning & Planning](../04-reasoning-planning/index.md)
@@ -421,4 +421,4 @@ for i in range(12):
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

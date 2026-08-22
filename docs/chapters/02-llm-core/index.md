@@ -8,13 +8,13 @@ version: 0.09
 
 # 大语言模型核心 LLM Core
 
-## Summary
+## 本章概要
 
 智能体的“大脑”是大语言模型。本章讲解 Token 与上下文窗口（Context Window）、温度与采样、幻觉（Hallucination）、训练与指令微调的基本概念，以及延迟、定价、能力层级等工程选型要素。学完后你能为不同任务选择合适的模型，并预估延迟与成本。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 18 concepts from the learning graph:
+本章覆盖学习图谱中的以下 18 个概念：
 
 1. Large Language Model
 2. Token
@@ -35,9 +35,9 @@ This chapter covers the following 18 concepts from the learning graph:
 17. Structured Output
 18. Model Capability Tiers
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 1: 智能体基础概念 Agent Foundations](../01-agent-foundations/index.md)
 
@@ -318,4 +318,4 @@ estimate_agent_cost(turns=20, base_in=2000, growth=1500,
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

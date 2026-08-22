@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 10: 多智能体与工作流 Multi-Agent & Workflows](../../chapters/10-multi-agent-workflows/index.md).
+以下完整规格摘录自
+[第 10 章：多智能体与工作流 Multi-Agent & Workflows](../../chapters/10-multi-agent-workflows/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** 拓扑用邻接表存储，延迟与质量用预设的每构件参数累加模拟（教学示意数值，非真实测量）；动画用帧计数器驱动；resize 时按比例重排三个面板。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 10: 多智能体与工作流 Multi-Agent & Workflows](../../chapters/10-multi-agent-workflows/index.md)
+- [第 10 章：多智能体与工作流 Multi-Agent & Workflows](../../chapters/10-multi-agent-workflows/index.md)

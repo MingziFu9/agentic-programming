@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="522"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 9: 单智能体架构 Agent Architecture](../../chapters/09-agent-architecture/index.md).
+以下完整规格摘录自
+[第 9 章：单智能体架构 Agent Architecture](../../chapters/09-agent-architecture/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** p5.js 绘制容量条与文本块堆叠动画；搜索过程为预置脚本（20 步，每步中间输出长度固定）；子代理窗口的出现与销毁用 300ms 透明度过渡；resize 时重排两个面板。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 9: 单智能体架构 Agent Architecture](../../chapters/09-agent-architecture/index.md)
+- [第 9 章：单智能体架构 Agent Architecture](../../chapters/09-agent-architecture/index.md)

@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="562"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 7: 上下文工程 Context Engineering](../../chapters/07-context-engineering/index.md).
+以下完整规格摘录自
+[第 7 章：上下文工程 Context Engineering](../../chapters/07-context-engineering/index.md).
 
 ```text
 Type: infographic
@@ -36,6 +36,6 @@ Type: infographic
 **实现要点：** vis-network 固定坐标布局、分层展开；节点文案与诊断题库内置为 JSON；信息栏为 HTML div 自适应宽度；resize 时重绘。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 7: 上下文工程 Context Engineering](../../chapters/07-context-engineering/index.md)
+- [第 7 章：上下文工程 Context Engineering](../../chapters/07-context-engineering/index.md)

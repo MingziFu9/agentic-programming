@@ -8,13 +8,13 @@ version: 0.09
 
 # 多智能体与工作流 Multi-Agent & Workflows
 
-## Summary
+## 本章概要
 
 单个智能体不够用时的解法。本章覆盖多智能体编排（编排-工作者、层级团队、对等网络、黑板架构）、智能体间通信与共识机制，以及路由、顺序流水线、并行化、评估-优化器四大智能体工作流（Agentic Workflow）模式。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 18 concepts from the learning graph:
+本章覆盖学习图谱中的以下 18 个概念：
 
 1. Multi-Agent System
 2. Agent Communication
@@ -35,9 +35,9 @@ This chapter covers the following 18 concepts from the learning graph:
 17. Blackboard Architecture
 18. Agent-to-Agent Protocol
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 1: 智能体基础概念 Agent Foundations](../01-agent-foundations/index.md)
 - [Chapter 3: 提示词工程 Prompt Engineering](../03-prompt-engineering/index.md)
@@ -341,4 +341,4 @@ print(bus.receive("supervisor"))
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

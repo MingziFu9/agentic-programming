@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 5: 工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md).
+以下完整规格摘录自
+[第 5 章：工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md).
 
 ```text
 Type: infographic
@@ -36,6 +36,6 @@ Type: infographic
 **实现要点：** vis-network 关闭物理布局、固定坐标保证构图稳定；节点颜色复用学习图谱 13 色分类；消息流动画用边的依次高亮实现（每步 600ms）；详情面板为 HTML div，随窗口缩放自适应。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 5: 工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md)
+- [第 5 章：工具使用与 MCP Tool Use & MCP](../../chapters/05-tool-use-mcp/index.md)

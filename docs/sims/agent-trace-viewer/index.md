@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="522"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 1: 智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md).
+以下完整规格摘录自
+[第 1 章：智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** 两条轨迹内置为 JSON 数组（每轮含阶段、动作、参数、结果、理由五个字段）；Trace 区用滚动文本列表实现，超长行自动换行；阶段切换伴随 250ms 颜色过渡；resize 时重排两个面板。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 1: 智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md)
+- [第 1 章：智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md)

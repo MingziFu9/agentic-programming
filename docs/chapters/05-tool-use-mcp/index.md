@@ -8,13 +8,13 @@ version: 0.09
 
 # 工具使用与 MCP Tool Use & MCP
 
-## Summary
+## 本章概要
 
 智能体通过工具改变世界。本章覆盖函数调用（Function Calling）的完整链路——模式定义、工具选择、并行调用、错误处理，介绍代码执行、搜索、文件系统等常见内置工具与 API 集成原则，并系统讲解 Model Context Protocol 的 Server/Client/资源/传输体系。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 19 concepts from the learning graph:
+本章覆盖学习图谱中的以下 19 个概念：
 
 1. Tool Use
 2. Function Calling
@@ -36,9 +36,9 @@ This chapter covers the following 19 concepts from the learning graph:
 18. MCP Transport
 19. Tool Sandboxing
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 1: 智能体基础概念 Agent Foundations](../01-agent-foundations/index.md)
 - [Chapter 2: 大语言模型核心 LLM Core](../02-llm-core/index.md)
@@ -349,4 +349,4 @@ Server 暴露的能力分为几种原语，其中两个是本概念清单的核�
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

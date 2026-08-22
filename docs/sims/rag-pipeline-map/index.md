@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 6: 检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md).
+以下完整规格摘录自
+[第 6 章：检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md).
 
 ```text
 Type: workflow-diagram
@@ -36,6 +36,6 @@ Type: workflow-diagram
 **实现要点：** vis-network 关闭物理布局、使用固定坐标保证两排对齐；节点说明与演练题库内置为 JSON；信息栏为 HTML div，随窗口缩放自适应宽度。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 6: 检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md)
+- [第 6 章：检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md)

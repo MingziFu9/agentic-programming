@@ -8,13 +8,13 @@ version: 0.09
 
 # 记忆系统 Memory Systems
 
-## Summary
+## 本章概要
 
 本章区分短期记忆与长期记忆，深入语义、情景、程序三种长期记忆形态，讨论记忆的写入、检索、巩固与遗忘策略，以及用户画像（User Profiling）与记忆隐私问题。你将能为智能体设计与其任务匹配的记忆体系。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 14 concepts from the learning graph:
+本章覆盖学习图谱中的以下 14 个概念：
 
 1. Agent Memory
 2. Short-Term Memory
@@ -31,9 +31,9 @@ This chapter covers the following 14 concepts from the learning graph:
 13. Memory Privacy
 14. Memory Store
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 1: 智能体基础概念 Agent Foundations](../01-agent-foundations/index.md)
 - [Chapter 6: 检索增强生成 Retrieval-Augmented Generation](../06-rag/index.md)
@@ -359,4 +359,4 @@ def consolidate(session_history, store):
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

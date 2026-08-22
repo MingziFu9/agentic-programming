@@ -8,13 +8,13 @@ version: 0.09
 
 # 评估与可观测性 Evaluation & Observability
 
-## Summary
+## 本章概要
 
 如何知道智能体干得好？本章讲解任务成功率、轨迹评估（Trajectory Evaluation）、LLM-as-Judge 与评分细则（Rubric）设计、黄金数据集与回归测试，以及追踪（Tracing）、调试日志与 Token 成本分析。你将能为智能体建立完整的质量保障体系。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 16 concepts from the learning graph:
+本章覆盖学习图谱中的以下 16 个概念：
 
 1. Agent Evaluation
 2. Task Success Rate
@@ -33,9 +33,9 @@ This chapter covers the following 16 concepts from the learning graph:
 15. Failure Mode Analysis
 16. Benchmark Suites
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 1: 智能体基础概念 Agent Foundations](../01-agent-foundations/index.md)
 - [Chapter 2: 大语言模型核心 LLM Core](../02-llm-core/index.md)
@@ -352,4 +352,4 @@ print(json.dumps(tracer.roots, ensure_ascii=False, indent=1))
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

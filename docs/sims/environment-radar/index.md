@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="522"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 1: 智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md).
+以下完整规格摘录自
+[第 1 章：智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md).
 
 ```text
 Type: chart
@@ -36,6 +36,6 @@ Type: chart
 **实现要点：** Chart.js Radar 类型；评分数据内置为三个 JSON 对象，每个维度附带 rationale 字段供面板与 tooltip 使用；保留图例点击的默认行为，用于临时隐藏序列；窗口 resize 时调用 chart.resize()。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 1: 智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md)
+- [第 1 章：智能体基础概念 Agent Foundations](../../chapters/01-agent-foundations/index.md)

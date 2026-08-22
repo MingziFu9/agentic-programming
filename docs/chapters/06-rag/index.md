@@ -8,13 +8,13 @@ version: 0.09
 
 # 检索增强生成 Retrieval-Augmented Generation
 
-## Summary
+## 本章概要
 
 本章教你为智能体接入外部知识：嵌入（Embedding）与语义搜索、向量数据库、分块（Chunking）策略、混合检索与重排序，以及接地（Grounding）与引用追踪。你将能搭建一个基于私有知识库的问答智能体。
 
-## Concepts Covered
+## 本章概念清单
 
-This chapter covers the following 15 concepts from the learning graph:
+本章覆盖学习图谱中的以下 15 个概念：
 
 1. Retrieval-Augmented Generation
 2. Embedding
@@ -32,9 +32,9 @@ This chapter covers the following 15 concepts from the learning graph:
 14. Citation Tracking
 15. Knowledge Base
 
-## Prerequisites
+## 先修要求
 
-This chapter builds on concepts from:
+本章建立在以下章节的概念之上：
 
 - [Chapter 2: 大语言模型核心 LLM Core](../02-llm-core/index.md)
 - [Chapter 3: 提示词工程 Prompt Engineering](../03-prompt-engineering/index.md)
@@ -398,4 +398,4 @@ RAG 不是只能做问答机器人。放进第 1 章的智能体组件模型里�
 
 ---
 
-**延伸阅读：** [See Annotated References](./references.md)
+**延伸阅读：** [精选参考文献](./references.md)

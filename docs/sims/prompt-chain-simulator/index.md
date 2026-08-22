@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 3: 提示词工程 Prompt Engineering](../../chapters/03-prompt-engineering/index.md).
+以下完整规格摘录自
+[第 3 章：提示词工程 Prompt Engineering](../../chapters/03-prompt-engineering/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** 各步骤输出内置为 JSON 脚本（含正常与故障两组数据）；节点用 p5.js 圆角矩形与连线绘制，状态以颜色编码（灰=待执行、蓝=执行中、绿=通过、红=拦截）；动画过渡 250ms；resize 时重排节点布局。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 3: 提示词工程 Prompt Engineering](../../chapters/03-prompt-engineering/index.md)
+- [第 3 章：提示词工程 Prompt Engineering](../../chapters/03-prompt-engineering/index.md)

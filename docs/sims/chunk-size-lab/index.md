@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="542"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 6: 检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md).
+以下完整规格摘录自
+[第 6 章：检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** p5.js 绘制两个面板与滑块；文档与两种切分算法内置（定长切分与按标题切分各约 20 行 JS）；命中逻辑用预计算的关键词命中表模拟，避免真实嵌入计算；窗口 resize 时重排面板与滑块位置。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 6: 检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md)
+- [第 6 章：检索增强生成 Retrieval-Augmented Generation](../../chapters/06-rag/index.md)

@@ -12,12 +12,12 @@ bloom_level: TBD
 
 <iframe src="main.html" width="100%" height="522"></iframe>
 
-[Run MicroSim in Fullscreen](main.html){ .md-button .md-button--primary }
+[全屏运行本模拟](main.html){ .md-button .md-button--primary }
 
-## Specification
+## 教学规格
 
-The full specification below is extracted from
-[Chapter 8: 记忆系统 Memory Systems](../../chapters/08-memory-systems/index.md).
+以下完整规格摘录自
+[第 8 章：记忆系统 Memory Systems](../../chapters/08-memory-systems/index.md).
 
 ```text
 Type: microsim
@@ -36,6 +36,6 @@ Type: microsim
 **实现要点：** p5.js 实现卡片拖拽与碰撞检测；题库内置为 JSON 数组（字段：text、answer、rationale、distractor_note）；resize 事件触发画布与卡片重排；得分与进度条绘制在画布顶部。
 ```
 
-## Related Resources
+## 相关资源
 
-- [Chapter 8: 记忆系统 Memory Systems](../../chapters/08-memory-systems/index.md)
+- [第 8 章：记忆系统 Memory Systems](../../chapters/08-memory-systems/index.md)
