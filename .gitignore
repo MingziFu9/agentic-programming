@@ -22,3 +22,9 @@ Thumbs.db
 .vscode/
 .idea/
 ~$*
+
+# Local temp artifacts
+.tmp-*
+webbridge-req-*.json
+textbook-site.zip
+push-*.sh
