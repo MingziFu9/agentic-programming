@@ -24,7 +24,7 @@ description: 全书内容与配套材料的量化指标
 |------|------|
 | 术语表条目（Glossary Terms） | 200 |
 | FAQ 问题（FAQ Questions） | 47 |
-| 章节测验题（Quiz Questions） | 130（每章 10 题） |
+| 章节测验题（Quiz Questions） | 195（每章 15 题） |
 | 章节参考文献（Annotated References） | 130（每章 10 条） |
 
 ## 等效页数

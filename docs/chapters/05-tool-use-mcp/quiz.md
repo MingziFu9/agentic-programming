@@ -5,7 +5,7 @@ description: 检验你对函数调用全链路、工具 Schema、工具选择与
 
 # 测验：工具使用与 MCP Tool Use & MCP
 
-完成本章学习后，用这 10 道题检验你对工具使用与 MCP 的掌握程度。每题只有一个正确答案，点击"查看答案"可以看到解析、考查概念与布鲁姆层级。
+完成本章学习后，用这 15 道题检验你对工具使用与 MCP 的掌握程度。每题只有一个正确答案，点击"查看答案"可以看到解析、考查概念与布鲁姆层级。
 
 ---
 
@@ -202,6 +202,106 @@ description: 检验你对函数调用全链路、工具 Schema、工具选择与
     The correct answer is **A**。错误首先是一种信息：可行动的错误消息要告诉模型哪里错、正确格式是什么，模型才能自我修正；裸堆栈让模型瞎猜，静默失败让模型误判"没有数据"。同时编排层要守后门：同一工具连续失败 2–3 次即熔断、同一工具加同一参数重复出现即拦截。缺失这两层，"顽强恢复"与"死循环"在外观上就无法区分。
 
     **Concept Tested:** Tool Error Handling
+
+    **Bloom's Level:** 分析 Analyze
+
+    **See:** [本章正文](./index.md)
+
+---
+
+#### 11. 关于 MCP 的两种传输方式（MCP Transport），下列对应关系正确的是？
+
+<div class="upper-alpha" markdown>
+1. stdio 用于团队级远程服务，Streamable HTTP 用于本地子进程
+2. stdio 基于 JSON 文件交换消息，Streamable HTTP 基于数据库轮询
+3. 两种传输方式只是名字不同，能力发现流程也完全不同
+4. stdio 把 Server 作为本地子进程经标准输入输出通信；Streamable HTTP 以远程服务运行，支持鉴权与多客户端共享
+</div>
+
+??? question "查看答案"
+    The correct answer is **D**。截至 2026 年，规范定义的两种传输方式是：stdio——Client 把 Server 作为本地子进程启动，通过标准输入输出交换消息，零网络配置、进程级隔离天然成立，是本地工具（Git、文件系统）的标准形态；Streamable HTTP——Server 以 HTTP 服务形式远程运行，支持鉴权与多客户端共享，是团队级、组织级服务的形态。无论走哪种传输，initialize 握手与 tools/list 的能力发现流程是相同的，协议消息均基于 JSON-RPC 2.0。A 恰好说反，B、C 均为编造。
+
+    **Concept Tested:** MCP Transport
+
+    **Bloom's Level:** 记忆 Remember
+
+    **See:** [本章正文](./index.md)
+
+---
+
+#### 12. MCP Tools 与 MCP Resources 两种原语的本质区别是？
+
+<div class="upper-alpha" markdown>
+1. Tools 走 stdio 传输，Resources 走 Streamable HTTP 传输
+2. Tools 是模型可控的可执行函数，Resources 是应用/客户端可控的只读数据，由客户端决定何时读取并注入上下文
+3. Tools 用于本地系统，Resources 用于远程系统
+4. Tools 带名称与 Schema，Resources 就是另一种提示词模板
+</div>
+
+??? question "查看答案"
+    The correct answer is **B**。两者是 MCP Server 暴露的不同原语，本质区别在控制权：MCP Tools 是模型可控的函数——与函数调用的工具同构，有名称、description 与 JSON Schema 参数，由模型决定何时调用；MCP Resources 是应用可控的只读数据——文件内容、数据库记录、文档等，由客户端（而非模型）决定何时读取并注入上下文，适合承载参考性数据。A、C 把传输方式与部署位置误当作原语差异，D 把 Resources 与用户可控的 Prompts 原语混为一谈。
+
+    **Concept Tested:** MCP Resources / MCP Tools
+
+    **Bloom's Level:** 理解 Understand
+
+    **See:** [本章正文](./index.md)
+
+---
+
+#### 13. 某客服智能体挂了 80 个工具，评估显示"选错工具"在失败案例中的占比持续上升。按本章的工程对策，最该优先采取的措施是？
+
+<div class="upper-alpha" markdown>
+1. 升级到更强的旗舰模型，提升模型的工具分辨能力
+2. 把 80 个工具合并成一个万能工具，用一个 type 参数区分功能
+3. 按任务域动态加载工具子集（客服场景只挂订单与工单工具），并拉开工具间的描述区分度
+4. 在系统提示词里追加一份 80 个工具的详细使用说明书
+</div>
+
+??? question "查看答案"
+    The correct answer is **C**。工具选择质量首先不是模型能力问题，而是工具集设计问题：候选越多混淆越多——单个智能体同时挂十几个边界清晰的工具通常是安全量级；描述相似的工具（get_user 与 fetch_user_info）模型只能靠猜。对策是按任务域动态加载工具子集（路由逻辑放编排层）、合并粒度遵循"语义清晰优先"、并定期用评估集检查选错占比。A 用模型升级掩盖设计问题；B 走向参数爆炸的另一个极端；D 的说明书只会进一步稀释注意力。
+
+    **Concept Tested:** Tool Selection
+
+    **Bloom's Level:** 应用 Apply
+
+    **See:** [本章正文](./index.md)
+
+---
+
+#### 14. 你要为编码智能体配置文件系统工具（File System Tool）。按本章的工程要点，下列哪组防护措施是必备的？
+
+<div class="upper-alpha" markdown>
+1. 开放整个磁盘的访问权限以便模型自由探索，配合提示词叮嘱它不要乱动
+2. 只给读文件权限即可，写文件操作靠模型自觉跳过
+3. 给模型完整的增删改权限，出了问题靠审计日志追责
+4. 限定可访问的根目录并拒绝路径越界（../ 逃逸），写操作可回滚，删除类操作默认排除在工具集之外
+</div>
+
+??? question "查看答案"
+    The correct answer is **D**。文件系统工具是编码智能体的标配（Read/Edit/Write 工具组），但工程要点明确：必须限定可访问的根目录并拒绝路径越界（`../` 逃逸）；写操作要可回滚（先备份或走版本控制）；删除类操作应默认排除在工具集之外。A 的"全磁盘加提示词叮嘱"把安全边界写在了约定层——提示词不是防线；B 的"靠模型自觉"同样不是机制；C 把防护降级成了事后追责。
+
+    **Concept Tested:** File System Tool
+
+    **Bloom's Level:** 应用 Apply
+
+    **See:** [本章正文](./index.md)
+
+---
+
+#### 15. 一个调研智能体多次根据网页搜索工具（Web Search Tool）返回的内容直接下结论，被查出多处事实偏差。从内置工具的机制分析，最准确的病因是？
+
+<div class="upper-alpha" markdown>
+1. 搜索引擎的索引更新太慢，返回的全是过期网页
+2. 搜索工具返回的通常是摘要片段而非网页全文，来源可靠性参差，团队却把摘要当完整事实使用、也未要求引用来源
+3. 模型生成的搜索关键词质量太差，找不到任何相关结果
+4. 搜索工具与函数调用协议不兼容，结果在回传时被截断
+</div>
+
+??? question "查看答案"
+    The correct answer is **B**。网页搜索工具有两个工程要点：其一，返回的通常是摘要片段而非网页全文，需要全文时应再让模型抓取具体页面；其二，搜索结果是时效性外部信息，来源可靠性参差，关键事实应要求模型引用来源。把摘要片段当完整事实、又不要求引用来源，偏差就会直接漏进结论——这是机制认知不足，不是搜索质量问题。A、C 把责任推给外部，D 是编造的兼容性问题。
+
+    **Concept Tested:** Web Search Tool
 
     **Bloom's Level:** 分析 Analyze
 

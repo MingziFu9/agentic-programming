@@ -74,7 +74,7 @@ d.text(((W - text_w(F_EN, "Agentic Programming")) / 2, 345), "Agentic Programmin
 d.text(((W - text_w(F_SUB, "从提示词工程到多智能体系统实战")) / 2, 455), "从提示词工程到多智能体系统实战",
        font=F_SUB, fill=(220, 226, 245))
 
-badge = "13 章 · 200 概念 · 34 交互模拟 · 130 测验"
+badge = "13 章 · 200 概念 · 34 交互模拟 · 195 测验"
 bw = text_w(F_BADGE, badge)
 d.rounded_rectangle([(W - bw) / 2 - 26, 530, (W + bw) / 2 + 26, 586], radius=28,
                     outline=(255, 255, 255, 140), width=2)
