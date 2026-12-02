@@ -1,0 +1,2420 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="检验你对函数调用全链路、工具 Schema、工具选择与并行调用、错误处理与幂等性、内置工具与沙箱化、API 集成与 MCP 体系等本章核心概念的掌握程度">
+      
+      
+        <meta name="author" content="《智能体编程》编写组">
+      
+      
+        <link rel="canonical" href="https://mingzifu9.github.io/agentic-programming/chapters/05-tool-use-mcp/quiz.html">
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="references.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>测验：工具使用与 MCP Tool Use & MCP - 智能体编程 Agentic Programming</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#mcp-tool-use-mcp" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-header__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体编程 Agentic Programming
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              测验：工具使用与 MCP Tool Use & MCP
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-nav__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体编程 Agentic Programming
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course-description.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course Description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chapters
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Chapters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../01-agent-foundations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 智能体基础概念 Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../02-llm-core/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 大语言模型核心 LLM Core
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../03-prompt-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 提示词工程 Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../04-reasoning-planning/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 推理与规划 Reasoning & Planning
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 工具使用与 MCP Tool Use & MCP
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5. 工具使用与 MCP Tool Use & MCP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="quiz.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-function-calling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 一次完整的函数调用（Function Calling）往返，按顺序包含哪四步？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-model-context-protocolmcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Model Context Protocol（MCP）架构中的三个角色是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-idempotency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 幂等性（Idempotency）的含义是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 为什么说"模型只动口，代码才动手"是全部工具安全设计的前提？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 模型调用工具时填错了参数，本章建议的排查顺序是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-mcp-function-calling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. MCP 与函数调用（Function Calling）的关系是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 客服智能体需要"把张三的待处理订单、最近工单与账户余额都查一下"。三个查询互不依赖。正确的调用设计是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-50-rest-api-api-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 你要把公司的订单系统接入智能体，该系统有约 50 个 REST 端点。按本章的 API 集成（API Integration）原则，正确的做法是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-code-execution-tool-csv-pandas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 团队准备给智能体配一个代码执行工具（Code Execution Tool），用于"上传 CSV、让模型写 pandas 代码算指标"。上线前必备的防护措施是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-tool-error-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 一个智能体在调用工具失败后陷入了"换个错误参数再试、再失败、再换"的循环。从工具错误处理（Tool Error Handling）的角度分析，最可能的系统性缺失是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-mcp-mcp-transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 关于 MCP 的两种传输方式（MCP Transport），下列对应关系正确的是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-mcp-tools-mcp-resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. MCP Tools 与 MCP Resources 两种原语的本质区别是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-80" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 某客服智能体挂了 80 个工具，评估显示"选错工具"在失败案例中的占比持续上升。按本章的工程对策，最该优先采取的措施是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-file-system-tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 你要为编码智能体配置文件系统工具（File System Tool）。按本章的工程要点，下列哪组防护措施是必备的？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-web-search-tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 一个调研智能体多次根据网页搜索工具（Web Search Tool）返回的内容直接下结论，被查出多处事实偏差。从内置工具的机制分析，最准确的病因是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Annotated References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../06-rag/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. 检索增强生成 Retrieval-Augmented Generation
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../07-context-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. 上下文工程 Context Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../08-memory-systems/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 记忆系统 Memory Systems
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../09-agent-architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 单智能体架构 Agent Architecture
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../10-multi-agent-workflows/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 多智能体与工作流 Multi-Agent & Workflows
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../11-evaluation-observability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 评估与可观测性 Evaluation & Observability
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../12-safety-operations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 安全与运维 Safety & Operations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../13-capstone-project/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. 综合实战项目 Capstone Project
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../learning-graph/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learning Graph
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../sims/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MicroSims
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contact.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-function-calling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 一次完整的函数调用（Function Calling）往返，按顺序包含哪四步？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-model-context-protocolmcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Model Context Protocol（MCP）架构中的三个角色是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-idempotency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 幂等性（Idempotency）的含义是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 为什么说"模型只动口，代码才动手"是全部工具安全设计的前提？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 模型调用工具时填错了参数，本章建议的排查顺序是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-mcp-function-calling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. MCP 与函数调用（Function Calling）的关系是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 客服智能体需要"把张三的待处理订单、最近工单与账户余额都查一下"。三个查询互不依赖。正确的调用设计是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-50-rest-api-api-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 你要把公司的订单系统接入智能体，该系统有约 50 个 REST 端点。按本章的 API 集成（API Integration）原则，正确的做法是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-code-execution-tool-csv-pandas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 团队准备给智能体配一个代码执行工具（Code Execution Tool），用于"上传 CSV、让模型写 pandas 代码算指标"。上线前必备的防护措施是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-tool-error-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 一个智能体在调用工具失败后陷入了"换个错误参数再试、再失败、再换"的循环。从工具错误处理（Tool Error Handling）的角度分析，最可能的系统性缺失是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-mcp-mcp-transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 关于 MCP 的两种传输方式（MCP Transport），下列对应关系正确的是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-mcp-tools-mcp-resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. MCP Tools 与 MCP Resources 两种原语的本质区别是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-80" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 某客服智能体挂了 80 个工具，评估显示"选错工具"在失败案例中的占比持续上升。按本章的工程对策，最该优先采取的措施是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-file-system-tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 你要为编码智能体配置文件系统工具（File System Tool）。按本章的工程要点，下列哪组防护措施是必备的？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-web-search-tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 一个调研智能体多次根据网页搜索工具（Web Search Tool）返回的内容直接下结论，被查出多处事实偏差。从内置工具的机制分析，最准确的病因是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../index.html" class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Chapters
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    5. 工具使用与 MCP Tool Use & MCP
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/mingzifu9/agentic-programming/blob/main/docs/chapters/05-tool-use-mcp/quiz.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="mcp-tool-use-mcp">测验：工具使用与 MCP Tool Use &amp; MCP<a class="headerlink" href="#mcp-tool-use-mcp" title="Permanent link">&para;</a></h1>
+<p>完成本章学习后，用这 15 道题检验你对工具使用与 MCP 的掌握程度。每题只有一个正确答案，点击"查看答案"可以看到解析、考查概念与布鲁姆层级。</p>
+<hr />
+<h4 id="1-function-calling">1. 一次完整的函数调用（Function Calling）往返，按顺序包含哪四步？<a class="headerlink" href="#1-function-calling" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>训练模型 → 生成答案 → 人工审核 → 发布上线</li>
+<li>用户提问 → 模型直接执行函数 → 返回结果 → 记录日志</li>
+<li>声明工具 Schema → 模型返回调用请求 → 编排层校验并执行 → 结果回传给模型</li>
+<li>模型猜测参数 → 直接写入数据库 → 通知用户 → 回滚错误操作</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>C</strong>。四步往返是：声明（请求中附上工具 Schema 列表）、请求（模型返回结构化的工具调用对象而非最终答案）、执行（你的代码校验并执行函数）、回传（结果作为工具角色消息追加进对话，再次调用模型）。第 3 步是整个链路的咽喉——校验、审批、沙箱都插在这里。</p>
+<p><strong>Concept Tested:</strong> Function Calling</p>
+<p><strong>Bloom's Level:</strong> 记忆 Remember</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="2-model-context-protocolmcp">2. Model Context Protocol（MCP）架构中的三个角色是？<a class="headerlink" href="#2-model-context-protocolmcp" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>Host（宿主）、MCP Client（客户端）、MCP Server（服务器）</li>
+<li>模型、提示词、数据集</li>
+<li>生产者、消费者、消息队列</li>
+<li>规划器、执行器、评估器</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>A</strong>。MCP 的三角色：Host 是智能体应用本体（IDE、CLI 智能体、聊天应用），发起连接并最终使用能力；MCP Client 是 Host 内部的协议组件，与每个 Server 维持一对一连接，负责握手、能力发现与消息转发；MCP Server 是能力提供方，把某个系统包装成标准接口对外暴露。</p>
+<p><strong>Concept Tested:</strong> Model Context Protocol / MCP Client / MCP Server</p>
+<p><strong>Bloom's Level:</strong> 记忆 Remember</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="3-idempotency">3. 幂等性（Idempotency）的含义是？<a class="headerlink" href="#3-idempotency" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>操作的执行速度不随调用次数增加而下降</li>
+<li>操作一经执行就无法撤销，必须人工回滚</li>
+<li>操作的参数列表在调用前后保持不变</li>
+<li>同一操作执行一次与执行多次的效果相同</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>D</strong>。幂等性指同一操作执行一次与执行多次效果相同。查询天然幂等，写入则不然——"创建订单"执行两次就是两笔订单。智能体场景里重试与重放是常态，所以写操作工具必须人为保证幂等，标准做法是幂等键（Idempotency Key）：相同键的重复请求返回首次执行的结果，而不是重复执行。</p>
+<p><strong>Concept Tested:</strong> Idempotency</p>
+<p><strong>Bloom's Level:</strong> 记忆 Remember</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="4">4. 为什么说"模型只动口，代码才动手"是全部工具安全设计的前提？<a class="headerlink" href="#4" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>模型的输出速度比代码执行慢，所以必须分工</li>
+<li>模型只生成调用请求，执行权在编排层，因此可以在执行环节插入校验、审批与沙箱</li>
+<li>模型不理解代码语法，无法阅读工具的源码</li>
+<li>代码比模型便宜，让代码执行可以节省成本</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>B</strong>。模型本身从不执行任何工具，它只做一件事：生成结构化的调用请求文本。真正连接数据库、扣款、发邮件的是编排层代码。正因为执行权从头到尾在你手里，你才能在执行环节插入参数校验、风险分级、人工审批与沙箱——第 1 章的审批关卡就插在函数调用四步往返的第 3 步。</p>
+<p><strong>Concept Tested:</strong> Tool Use</p>
+<p><strong>Bloom's Level:</strong> 理解 Understand</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="5">5. 模型调用工具时填错了参数，本章建议的排查顺序是？<a class="headerlink" href="#5" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>先升级模型档位，再检查工具代码</li>
+<li>先重启服务清空缓存，再观察是否复现</li>
+<li>先怀疑 Schema 的描述质量，再怀疑模型——大多数"模型不会用工具"本质是"你没把工具说明白"</li>
+<li>先增加少样本示例，再考虑修改 Schema</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>C</strong>。Schema 是模型选择和使用工具的唯一依据——模型没见过你的代码，它对工具的全部认知都来自这段描述。本章的调试案例中，模型把 days 填成"三个月"，根因是 description 对参数格式只字未提；改好描述与错误消息后，这类填参错误基本消失。模型填错参数时，先怀疑 Schema，再怀疑模型。</p>
+<p><strong>Concept Tested:</strong> Tool Schema / JSON Schema</p>
+<p><strong>Bloom's Level:</strong> 理解 Understand</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="6-mcp-function-calling">6. MCP 与函数调用（Function Calling）的关系是？<a class="headerlink" href="#6-mcp-function-calling" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>二者互补：MCP 标准化工具从哪来、怎么被发现，函数调用标准化模型怎么表达要调用</li>
+<li>MCP 是函数调用的替代品，采用 MCP 后不再使用函数调用</li>
+<li>函数调用是 MCP 的内部实现细节，对开发者不可见</li>
+<li>二者是竞争协议，同一个智能体只能选择其一</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>A</strong>。MCP 消灭的是 M 个应用 × N 个能力方的重复适配：Server 按标准实现一次，任何支持 MCP 的 Host 即插即用，能力发现走 initialize 握手与 tools/list 等标准消息。但一个 MCP 工具最终仍以函数调用的形态呈现在模型面前——MCP 标准化的是工具的发现，函数调用标准化的是模型的调用表达，两者不是替代关系。</p>
+<p><strong>Concept Tested:</strong> Model Context Protocol / Function Calling</p>
+<p><strong>Bloom's Level:</strong> 理解 Understand</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="7">7. 客服智能体需要"把张三的待处理订单、最近工单与账户余额都查一下"。三个查询互不依赖。正确的调用设计是？<a class="headerlink" href="#7" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>串成三轮往返，每轮查一个系统，确保结果按顺序返回</li>
+<li>合并成一个万能工具，用一个 query 参数区分查什么</li>
+<li>先查账户余额，再根据余额决定是否查订单与工单</li>
+<li>模型在同一轮返回三个调用请求，编排层并行执行并做独立错误隔离后一次性回传</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>D</strong>。无依赖的多个调用应使用并行工具调用：模型一轮发出全部请求，编排层并行执行、把 N 轮往返压缩成 1 轮，延迟与 Token 开销同步下降。配套纪律是给每个调用独立的错误隔离——一个工具失败不应拖垮同批其他调用。只有存在依赖（B 的参数依赖 A 的结果）时才必须串行。</p>
+<p><strong>Concept Tested:</strong> Parallel Tool Calls</p>
+<p><strong>Bloom's Level:</strong> 应用 Apply</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="8-50-rest-api-api-integration">8. 你要把公司的订单系统接入智能体，该系统有约 50 个 REST 端点。按本章的 API 集成（API Integration）原则，正确的做法是？<a class="headerlink" href="#8-50-rest-api-api-integration" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>把 50 个端点透传成 50 个工具，让模型自由组合调用</li>
+<li>按任务形状封装工具，如把"查订单物流"做成一个工具，内部编排多个端点调用</li>
+<li>只暴露数据库的 SQL 接口，让模型直接写查询语句</li>
+<li>等 MCP 普及后再接入，现阶段不做任何集成</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>B</strong>。API 集成的第一原则是：不要按 API 端点的形状设计工具，要按任务的形状设计工具。直接透传 50 个端点会把工具选择问题炸给模型；正确做法是把"查订单物流"封装成一个语义完整的工具，复杂流程在工具内部编排。配套原则还有窄接口、凭证不出编排层、读写分离、限流内置与返回裁剪。</p>
+<p><strong>Concept Tested:</strong> API Integration</p>
+<p><strong>Bloom's Level:</strong> 应用 Apply</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="9-code-execution-tool-csv-pandas">9. 团队准备给智能体配一个代码执行工具（Code Execution Tool），用于"上传 CSV、让模型写 pandas 代码算指标"。上线前必备的防护措施是？<a class="headerlink" href="#9-code-execution-tool-csv-pandas" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>无需额外防护，主流模型生成的代码都是安全的</li>
+<li>在系统提示词中写明"禁止生成恶意代码"即可</li>
+<li>沙箱化执行：隔离环境、网络出口白名单、资源限额，边界按最坏情况划定</li>
+<li>只允许模型生成 10 行以内的代码，从源头限制破坏力</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>C</strong>。被执行的代码是模型即兴生成的——可能写错、可能有副作用，在提示注入场景下甚至可能是恶意的。本章的经验法则是：凡执行模型生成内容的工具，永远沙箱化；手段按成本从低到高为进程内权限收敛、容器隔离、独立执行服务，配套网络白名单与资源限额。沙箱边界按"最坏情况下这段生成物会做什么"来画，提示词禁令不构成防线。</p>
+<p><strong>Concept Tested:</strong> Tool Sandboxing / Code Execution Tool</p>
+<p><strong>Bloom's Level:</strong> 应用 Apply</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="10-tool-error-handling">10. 一个智能体在调用工具失败后陷入了"换个错误参数再试、再失败、再换"的循环。从工具错误处理（Tool Error Handling）的角度分析，最可能的系统性缺失是？<a class="headerlink" href="#10-tool-error-handling" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>工具返回的是裸堆栈或静默空结果，且编排层没有重试上限与重复检测</li>
+<li>模型的温度设置过低，导致它不敢放弃当前策略</li>
+<li>工具的 description 写得太详细，模型陷入了过度分析</li>
+<li>上下文窗口太小，模型看不到最早的任务目标</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>A</strong>。错误首先是一种信息：可行动的错误消息要告诉模型哪里错、正确格式是什么，模型才能自我修正；裸堆栈让模型瞎猜，静默失败让模型误判"没有数据"。同时编排层要守后门：同一工具连续失败 2–3 次即熔断、同一工具加同一参数重复出现即拦截。缺失这两层，"顽强恢复"与"死循环"在外观上就无法区分。</p>
+<p><strong>Concept Tested:</strong> Tool Error Handling</p>
+<p><strong>Bloom's Level:</strong> 分析 Analyze</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="11-mcp-mcp-transport">11. 关于 MCP 的两种传输方式（MCP Transport），下列对应关系正确的是？<a class="headerlink" href="#11-mcp-mcp-transport" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>stdio 用于团队级远程服务，Streamable HTTP 用于本地子进程</li>
+<li>stdio 基于 JSON 文件交换消息，Streamable HTTP 基于数据库轮询</li>
+<li>两种传输方式只是名字不同，能力发现流程也完全不同</li>
+<li>stdio 把 Server 作为本地子进程经标准输入输出通信；Streamable HTTP 以远程服务运行，支持鉴权与多客户端共享</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>D</strong>。截至 2026 年，规范定义的两种传输方式是：stdio——Client 把 Server 作为本地子进程启动，通过标准输入输出交换消息，零网络配置、进程级隔离天然成立，是本地工具（Git、文件系统）的标准形态；Streamable HTTP——Server 以 HTTP 服务形式远程运行，支持鉴权与多客户端共享，是团队级、组织级服务的形态。无论走哪种传输，initialize 握手与 tools/list 的能力发现流程是相同的，协议消息均基于 JSON-RPC 2.0。A 恰好说反，B、C 均为编造。</p>
+<p><strong>Concept Tested:</strong> MCP Transport</p>
+<p><strong>Bloom's Level:</strong> 记忆 Remember</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="12-mcp-tools-mcp-resources">12. MCP Tools 与 MCP Resources 两种原语的本质区别是？<a class="headerlink" href="#12-mcp-tools-mcp-resources" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>Tools 走 stdio 传输，Resources 走 Streamable HTTP 传输</li>
+<li>Tools 是模型可控的可执行函数，Resources 是应用/客户端可控的只读数据，由客户端决定何时读取并注入上下文</li>
+<li>Tools 用于本地系统，Resources 用于远程系统</li>
+<li>Tools 带名称与 Schema，Resources 就是另一种提示词模板</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>B</strong>。两者是 MCP Server 暴露的不同原语，本质区别在控制权：MCP Tools 是模型可控的函数——与函数调用的工具同构，有名称、description 与 JSON Schema 参数，由模型决定何时调用；MCP Resources 是应用可控的只读数据——文件内容、数据库记录、文档等，由客户端（而非模型）决定何时读取并注入上下文，适合承载参考性数据。A、C 把传输方式与部署位置误当作原语差异，D 把 Resources 与用户可控的 Prompts 原语混为一谈。</p>
+<p><strong>Concept Tested:</strong> MCP Resources / MCP Tools</p>
+<p><strong>Bloom's Level:</strong> 理解 Understand</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="13-80">13. 某客服智能体挂了 80 个工具，评估显示"选错工具"在失败案例中的占比持续上升。按本章的工程对策，最该优先采取的措施是？<a class="headerlink" href="#13-80" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>升级到更强的旗舰模型，提升模型的工具分辨能力</li>
+<li>把 80 个工具合并成一个万能工具，用一个 type 参数区分功能</li>
+<li>按任务域动态加载工具子集（客服场景只挂订单与工单工具），并拉开工具间的描述区分度</li>
+<li>在系统提示词里追加一份 80 个工具的详细使用说明书</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>C</strong>。工具选择质量首先不是模型能力问题，而是工具集设计问题：候选越多混淆越多——单个智能体同时挂十几个边界清晰的工具通常是安全量级；描述相似的工具（get_user 与 fetch_user_info）模型只能靠猜。对策是按任务域动态加载工具子集（路由逻辑放编排层）、合并粒度遵循"语义清晰优先"、并定期用评估集检查选错占比。A 用模型升级掩盖设计问题；B 走向参数爆炸的另一个极端；D 的说明书只会进一步稀释注意力。</p>
+<p><strong>Concept Tested:</strong> Tool Selection</p>
+<p><strong>Bloom's Level:</strong> 应用 Apply</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="14-file-system-tool">14. 你要为编码智能体配置文件系统工具（File System Tool）。按本章的工程要点，下列哪组防护措施是必备的？<a class="headerlink" href="#14-file-system-tool" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>开放整个磁盘的访问权限以便模型自由探索，配合提示词叮嘱它不要乱动</li>
+<li>只给读文件权限即可，写文件操作靠模型自觉跳过</li>
+<li>给模型完整的增删改权限，出了问题靠审计日志追责</li>
+<li>限定可访问的根目录并拒绝路径越界（../ 逃逸），写操作可回滚，删除类操作默认排除在工具集之外</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>D</strong>。文件系统工具是编码智能体的标配（Read/Edit/Write 工具组），但工程要点明确：必须限定可访问的根目录并拒绝路径越界（<code>../</code> 逃逸）；写操作要可回滚（先备份或走版本控制）；删除类操作应默认排除在工具集之外。A 的"全磁盘加提示词叮嘱"把安全边界写在了约定层——提示词不是防线；B 的"靠模型自觉"同样不是机制；C 把防护降级成了事后追责。</p>
+<p><strong>Concept Tested:</strong> File System Tool</p>
+<p><strong>Bloom's Level:</strong> 应用 Apply</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="15-web-search-tool">15. 一个调研智能体多次根据网页搜索工具（Web Search Tool）返回的内容直接下结论，被查出多处事实偏差。从内置工具的机制分析，最准确的病因是？<a class="headerlink" href="#15-web-search-tool" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>搜索引擎的索引更新太慢，返回的全是过期网页</li>
+<li>搜索工具返回的通常是摘要片段而非网页全文，来源可靠性参差，团队却把摘要当完整事实使用、也未要求引用来源</li>
+<li>模型生成的搜索关键词质量太差，找不到任何相关结果</li>
+<li>搜索工具与函数调用协议不兼容，结果在回传时被截断</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>B</strong>。网页搜索工具有两个工程要点：其一，返回的通常是摘要片段而非网页全文，需要全文时应再让模型抓取具体页面；其二，搜索结果是时效性外部信息，来源可靠性参差，关键事实应要求模型引用来源。把摘要片段当完整事实、又不要求引用来源，偏差就会直接漏进结论——这是机制认知不足，不是搜索质量问题。A、C 把责任推给外部，D 是编造的兼容性问题。</p>
+<p><strong>Concept Tested:</strong> Web Search Tool</p>
+<p><strong>Bloom's Level:</strong> 分析 Analyze</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="index.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Content">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Content
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="references.html" class="md-footer__link md-footer__link--next" aria-label="Next: Annotated References">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Annotated References
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 《智能体编程》编写组. Licensed under <a href="license/">CC BY-NC-SA 4.0</a> for non-commercial use.
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.action.edit", "navigation.expand", "navigation.path", "navigation.prune", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

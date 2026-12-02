@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- CANVAS_HEIGHT: 520 -->
+<title>温度与 Top-P 采样模拟器</title>
+<script src="../lib/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+    background: #ffffff;
+    color: #212529;
+  }
+  #container {
+    width: 100%;
+    max-width: 880px;
+    height: 520px;
+    margin: 0 auto;
+    padding: 8px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #3f51b5;
+    flex: 0 0 auto;
+  }
+  header h1 { font-size: 17px; color: #303f9f; }
+  header .note { font-size: 12px; color: #8a8a8a; }
+  #main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 12px;
+    padding-top: 8px;
+  }
+  #chart-wrap {
+    flex: 1 1 58%;
+    min-width: 0;
+    position: relative;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  #side {
+    flex: 1 1 42%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .panel {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .panel h2 {
+    font-size: 13px;
+    color: #303f9f;
+    margin-bottom: 6px;
+  }
+  .slider-row { margin-bottom: 8px; }
+  .slider-row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 2px;
+  }
+  .slider-row label .val { color: #f57c00; font-weight: 700; }
+  .slider-row input[type=range] { width: 100%; accent-color: #3f51b5; }
+  .btn-row { display: flex; gap: 8px; margin-top: 4px; }
+  button {
+    flex: 1;
+    padding: 7px 4px;
+    font-size: 12.5px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #3f51b5;
+    color: #fff;
+    transition: background .15s;
+  }
+  button:hover { background: #303f9f; }
+  button:disabled { background: #9fa8da; cursor: wait; }
+  button.secondary { background: #f57c00; }
+  button.secondary:hover { background: #ef6c00; }
+  #stats {
+    font-size: 12px;
+    color: #555;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+  #result-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #result-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  #result-head h2 { margin-bottom: 0; }
+  #clear-btn {
+    flex: 0 0 auto;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    background: #eceff1;
+    color: #546e7a;
+  }
+  #clear-btn:hover { background: #cfd8dc; }
+  #result-bar {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    background: #fafafa;
+    border: 1px dashed #cfd8dc;
+    border-radius: 6px;
+    padding: 6px;
+    line-height: 2.0;
+  }
+  .tok {
+    display: inline-block;
+    padding: 0 6px;
+    margin: 2px 1px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #fff;
+  }
+  #result-empty { font-size: 12px; color: #9e9e9e; }
+</style>
+</head>
+<body>
+<div id="container">
+  <header>
+    <h1>温度与 Top-P 采样模拟器</h1>
+    <span class="note">教学示意数据 · 同一上下文下的 10 个候选 Token</span>
+  </header>
+  <div id="main">
+    <div id="chart-wrap"><canvas id="chart"></canvas></div>
+    <div id="side">
+      <div class="panel">
+        <h2>采样参数</h2>
+        <div class="slider-row">
+          <label><span>温度 Temperature</span><span class="val" id="temp-val">1.0</span></label>
+          <input type="range" id="temp" min="0.1" max="2.0" step="0.1" value="1.0">
+        </div>
+        <div class="slider-row">
+          <label><span>Top-P（核采样累计概率阈值）</span><span class="val" id="topp-val">1.00</span></label>
+          <input type="range" id="topp" min="0.05" max="1.0" step="0.05" value="1.0">
+        </div>
+        <div class="btn-row">
+          <button id="sample-one">采样一次</button>
+          <button id="sample-many" class="secondary">连续采样 20 次</button>
+        </div>
+        <div id="stats"></div>
+      </div>
+      <div class="panel" id="result-panel">
+        <div id="result-head">
+          <h2>采样结果</h2>
+          <button id="clear-btn">清空</button>
+        </div>
+        <div id="result-bar"><span id="result-empty">尚未采样。点击「采样一次」，被采中的 Token 会逐个拼接在这里。</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// CANVAS_HEIGHT: 520
+const CANVAS_HEIGHT = 520;
+
+// 学习图谱 13 色（docs/learning-graph/color-config.json）
+const LG_COLORS = [
+  '#4682B4', '#483D8B', '#006400', '#32CD32', '#B8860B',
+  '#FFD700', '#008080', '#1E90FF', '#87CEFA', '#DC143C',
+  '#8B0000', '#9370DB', '#F0E68C'
+];
+const EXCLUDED_COLOR = '#c7cbd1';
+
+// 固定的原始 logits（教学示意数据），已按降序排列
+const TOKENS = [
+  { text: '因为', logit: 4.5 },
+  { text: '所以', logit: 3.8 },
+  { text: '但是', logit: 3.2 },
+  { text: '也许', logit: 2.6 },
+  { text: '突然', logit: 2.1 },
+  { text: '然后', logit: 1.6 },
+  { text: '于是', logit: 1.2 },
+  { text: '不过', logit: 0.8 },
+  { text: '居然', logit: 0.3 },
+  { text: '总之', logit: -0.2 }
+];
+
+let temperature = 1.0;
+let topP = 1.0;
+let lastPicked = -1;
+let sampling = false;
+
+function softmax(logits, T) {
+  const scaled = logits.map(x => x / T);
+  const m = Math.max.apply(null, scaled);
+  const exps = scaled.map(x => Math.exp(x - m));
+  const s = exps.reduce((a, b) => a + b, 0);
+  return exps.map(e => e / s);
+}
+
+// 温度按 softmax 重算概率，Top-P 按排序截断
+function computeState() {
+  const probs = softmax(TOKENS.map(t => t.logit), temperature);
+  const order = probs.map((p, i) => i).sort((a, b) => probs[b] - probs[a]);
+  const kept = new Set();
+  let cum = 0;
+  for (const i of order) {
+    kept.add(i);
+    cum += probs[i];
+    if (cum >= topP) break;
+  }
+  let keptSum = 0;
+  kept.forEach(i => { keptSum += probs[i]; });
+  return { probs, order, kept, keptSum };
+}
+
+// 在柱末端标注概率百分比；被截断的候选标注「已排除」
+const barLabels = {
+  id: 'barLabels',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    const meta = chart.getDatasetMeta(0);
+    const state = chart.$state;
+    if (!state) return;
+    ctx.save();
+    ctx.font = '11px "Segoe UI", "Microsoft YaHei", sans-serif';
+    ctx.textBaseline = 'middle';
+    meta.data.forEach((bar, i) => {
+      const idx = state.order[i];
+      const p = state.probs[idx];
+      const x = bar.x + 6;
+      const y = bar.y;
+      if (!state.kept.has(idx)) {
+        ctx.fillStyle = '#9aa0a6';
+        ctx.fillText((p * 100).toFixed(1) + '% · 已排除', x, y);
+      } else {
+        ctx.fillStyle = '#424242';
+        ctx.fillText((p * 100).toFixed(1) + '%', x, y);
+      }
+    });
+    ctx.restore();
+  }
+};
+
+const state0 = computeState();
+const chart = new Chart(document.getElementById('chart'), {
+  type: 'bar',
+  data: {
+    labels: state0.order.map(i => TOKENS[i].text),
+    datasets: [{
+      label: '当前概率',
+      data: state0.order.map(i => state0.probs[i]),
+      backgroundColor: state0.order.map(i => LG_COLORS[i]),
+      borderColor: state0.order.map(i => LG_COLORS[i]),
+      borderWidth: 1
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 200 },
+    scales: {
+      x: {
+        min: 0,
+        max: 1,
+        title: { display: true, text: '概率（softmax 重算后）', font: { size: 11 } },
+        ticks: { callback: v => (v * 100).toFixed(0) + '%', font: { size: 10 } },
+        grid: { color: '#eeeeee' }
+      },
+      y: { ticks: { font: { size: 13 } }, grid: { display: false } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label(ctx) {
+            const idx = chart.$state.order[ctx.dataIndex];
+            const p = chart.$state.probs[idx];
+            if (!chart.$state.kept.has(idx)) return '概率 ' + (p * 100).toFixed(2) + '%（Top-P 已排除）';
+            const renorm = p / chart.$state.keptSum;
+            return [
+              '原始概率 ' + (p * 100).toFixed(2) + '%',
+              '保留池内归一化 ' + (renorm * 100).toFixed(2) + '%'
+            ];
+          }
+        }
+      }
+    }
+  },
+  plugins: [barLabels]
+});
+
+function refreshChart() {
+  const state = computeState();
+  chart.$state = state;
+  chart.data.labels = state.order.map(i => TOKENS[i].text);
+  chart.data.datasets[0].data = state.order.map(i => state.probs[i]);
+  chart.data.datasets[0].backgroundColor = state.order.map(i =>
+    state.kept.has(i) ? LG_COLORS[i] : EXCLUDED_COLOR);
+  chart.data.datasets[0].borderColor = state.order.map(i =>
+    i === lastPicked ? '#f57c00' : (state.kept.has(i) ? LG_COLORS[i] : EXCLUDED_COLOR));
+  chart.data.datasets[0].borderWidth = state.order.map(i => i === lastPicked ? 3 : 1);
+  chart.update();
+
+  const keptList = state.order.filter(i => state.kept.has(i));
+  document.getElementById('stats').innerHTML =
+    '保留候选 <b>' + keptList.length + ' / ' + TOKENS.length + '</b>' +
+    ' · 累计覆盖率 <b>' + (state.keptSum * 100).toFixed(1) + '%</b><br>' +
+    '被截断候选在保留池中不参与采样，概率在保留池内重归一化。';
+}
+
+// 加权随机采样：仅在未排除候选中抽取
+function sampleOnce() {
+  const state = chart.$state;
+  const keptIdx = state.order.filter(i => state.kept.has(i));
+  let r = Math.random() * state.keptSum;
+  let picked = keptIdx[keptIdx.length - 1];
+  for (const i of keptIdx) {
+    r -= state.probs[i];
+    if (r <= 0) { picked = i; break; }
+  }
+  lastPicked = picked;
+  const bar = document.getElementById('result-bar');
+  const empty = document.getElementById('result-empty');
+  if (empty) empty.remove();
+  const span = document.createElement('span');
+  span.className = 'tok';
+  span.textContent = TOKENS[picked].text;
+  span.style.background = LG_COLORS[picked];
+  bar.appendChild(span);
+  bar.scrollTop = bar.scrollHeight;
+  refreshChart();
+}
+
+function sampleMany() {
+  if (sampling) return;
+  sampling = true;
+  document.getElementById('sample-one').disabled = true;
+  document.getElementById('sample-many').disabled = true;
+  let count = 0;
+  const timer = setInterval(() => {
+    sampleOnce();
+    count++;
+    if (count >= 20) {
+      clearInterval(timer);
+      sampling = false;
+      document.getElementById('sample-one').disabled = false;
+      document.getElementById('sample-many').disabled = false;
+    }
+  }, 150);
+}
+
+document.getElementById('temp').addEventListener('input', e => {
+  temperature = parseFloat(e.target.value);
+  document.getElementById('temp-val').textContent = temperature.toFixed(1);
+  lastPicked = -1;
+  refreshChart();
+});
+document.getElementById('topp').addEventListener('input', e => {
+  topP = parseFloat(e.target.value);
+  document.getElementById('topp-val').textContent = topP.toFixed(2);
+  lastPicked = -1;
+  refreshChart();
+});
+document.getElementById('sample-one').addEventListener('click', sampleOnce);
+document.getElementById('sample-many').addEventListener('click', sampleMany);
+document.getElementById('clear-btn').addEventListener('click', () => {
+  document.getElementById('result-bar').innerHTML =
+    '<span id="result-empty">尚未采样。点击「采样一次」，被采中的 Token 会逐个拼接在这里。</span>';
+  lastPicked = -1;
+  refreshChart();
+});
+
+window.addEventListener('resize', () => { chart.resize(); });
+refreshChart();
+</script>
+</body>
+</html>

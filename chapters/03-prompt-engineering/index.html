@@ -1,0 +1,2381 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="指令设计、零样本/少样本提示、角色与人设、输出格式控制、提示词模板与版本管理，以及提示词质量的评估方法">
+      
+      
+        <meta name="author" content="《智能体编程》编写组">
+      
+      
+        <link rel="canonical" href="https://mingzifu9.github.io/agentic-programming/chapters/03-prompt-engineering/index.html">
+      
+      
+        <link rel="prev" href="../02-llm-core/references.html">
+      
+      
+        <link rel="next" href="quiz.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>提示词工程 Prompt Engineering - 智能体编程 Agentic Programming</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#prompt-engineering" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-header__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体编程 Agentic Programming
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              提示词工程 Prompt Engineering
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-nav__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体编程 Agentic Programming
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course-description.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course Description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chapters
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Chapters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../01-agent-foundations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 智能体基础概念 Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../02-llm-core/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 大语言模型核心 LLM Core
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 提示词工程 Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. 提示词工程 Prompt Engineering
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quiz.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Annotated References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../04-reasoning-planning/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 推理与规划 Reasoning & Planning
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../05-tool-use-mcp/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 工具使用与 MCP Tool Use & MCP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../06-rag/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. 检索增强生成 Retrieval-Augmented Generation
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../07-context-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. 上下文工程 Context Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../08-memory-systems/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 记忆系统 Memory Systems
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../09-agent-architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 单智能体架构 Agent Architecture
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../10-multi-agent-workflows/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 多智能体与工作流 Multi-Agent & Workflows
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../11-evaluation-observability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 评估与可观测性 Evaluation & Observability
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../12-safety-operations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 安全与运维 Safety & Operations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../13-capstone-project/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. 综合实战项目 Capstone Project
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../learning-graph/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learning Graph
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../sims/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MicroSims
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contact.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章概要
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章概念清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        先修要求
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从一场"提示词打地鼠"的事故说起
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        提示词的解剖：一份提示词的五个组成部分
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        指令设计：像写验收标准一样写指令
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        零样本与少样本提示
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        分隔符、上下文注入与提示词模板
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        角色提示与人设设计
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        输出格式控制
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思维链：让模型把草稿打在明处
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        提示词链：一份提示词搞不定，就拆成三份
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="提示词链：一份提示词搞不定，就拆成三份">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram: 提示词链与巨型提示词对比模拟
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        负向指令：为什么"不要做 X"常常没用
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        系统提示词模式：把散装技巧组装成产品级提示词
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        多语言提示
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        提示词版本管理
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        提示词评估：用数据代替感觉
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="提示词评估：用数据代替感觉">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagram_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram: 提示词版本对比评估仪表盘
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章小结
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../index.html" class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Chapters
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    3. 提示词工程 Prompt Engineering
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/mingzifu9/agentic-programming/blob/main/docs/chapters/03-prompt-engineering/index.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="prompt-engineering">提示词工程 Prompt Engineering<a class="headerlink" href="#prompt-engineering" title="Permanent link">&para;</a></h1>
+<h2 id="_1">本章概要<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>提示词是控制智能体行为的第一接口。本章覆盖指令设计、零样本/少样本提示、角色与人设（Persona）、输出格式控制、提示词模板与版本管理。你将学会编写结构良好的系统提示词（System Prompt），并知道如何评估提示词质量。</p>
+<h2 id="_2">本章概念清单<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>本章覆盖学习图谱中的以下 17 个概念：</p>
+<ol>
+<li>Prompt Engineering</li>
+<li>Instruction Design</li>
+<li>Few-Shot Prompting</li>
+<li>Zero-Shot Prompting</li>
+<li>Role Prompting</li>
+<li>Output Formatting</li>
+<li>Prompt Templates</li>
+<li>Chain-of-Thought</li>
+<li>Prompt Chaining</li>
+<li>Negative Instructions</li>
+<li>Delimiters</li>
+<li>Prompt Versioning</li>
+<li>Persona Design</li>
+<li>Context Injection</li>
+<li>Prompt Evaluation</li>
+<li>System Prompt Patterns</li>
+<li>Multilingual Prompting</li>
+</ol>
+<h2 id="_3">先修要求<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>本章建立在以下章节的概念之上：</p>
+<ul>
+<li><a href="../02-llm-core/index.html">Chapter 2: 大语言模型核心 LLM Core</a></li>
+</ul>
+<hr />
+<h2 id="_4">从一场"提示词打地鼠"的事故说起<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>第 2 章那个运维报告智能体修好了成本与解析问题后，团队陷入了另一类泥潭：行为问题。值班同事反馈报告语气忽冷忽热，有时连篇专业术语，有时又口语得像聊天记录；有人提了个改进——"让报告多关注网络类告警"，改完上线，根因分析部分的引用格式却莫名其妙坏掉了；最混乱的一次，三个人同时在改提示词，一份存在文档里、一份贴在群聊里、一份才是真正在线的版本，事故复盘时没人说得清线上跑的到底是哪份。</p>
+<p>复盘结论只有一句话：团队一直在用"聊天的方式"对待一份"程序"。他们改提示词全靠直觉，改完靠感觉验收，版本靠聊天记录传承。这种方式在演示阶段尚能蒙混过关，一旦进入生产，每一次修改都是在盲人摸象——这就是"提示词打地鼠"：按下一个问题，冒出三个新的。</p>
+<p>本章的任务，是把提示词从"聊天技巧"升级为"工程学科"。<strong>提示词工程（Prompt Engineering）</strong>就是系统化地设计、组织、测试与迭代控制模型行为的文本输入的方法论。学完本章，你写出的提示词应该像一份合格的代码：结构清晰、行为可预期、变更有记录、质量有度量。</p>
+<h2 id="_5">提示词的解剖：一份提示词的五个组成部分<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p>在进入具体技术之前，先建立一个全局视图。一份发给模型的完整输入，在工程上可以解剖为五个组成部分，本章后续每一节都对应其中一块的打磨方法：</p>
+<ul>
+<li><strong>角色与身份</strong>：模型以什么身份、什么立场工作——对应后文"角色提示与人设设计"</li>
+<li><strong>任务指令</strong>：要它做什么——对应"指令设计"，是提示词的核心</li>
+<li><strong>上下文数据</strong>：完成这次任务所需的动态信息——对应"上下文注入"</li>
+<li><strong>示例</strong>：期望行为的示范——对应"少样本提示"</li>
+<li><strong>输出规格</strong>：结果必须长什么样——对应"输出格式控制"</li>
+</ul>
+<p>这五个部分不是每次都要全用，但你要能说出自己写的每一段文字属于哪一部分、为什么在那里。没有这个解剖视角，提示词就会长成一锅粥——出问题时分不清是哪块坏了，这正是打地鼠事故的第一根因。</p>
+<p>还要明确提示词工程在全书中的位置：第 2 章说过，系统提示词是智能体的第一控制接口——改行为先改提示词，改不动才动架构。本章讲的是"怎么改得专业"；而当任务复杂到单份提示词无力承担时，答案不是无限加长它，而是拆解它（后文"提示词链"）或者升级推理范式（第 4 章）。</p>
+<h2 id="_6">指令设计：像写验收标准一样写指令<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p><strong>指令设计（Instruction Design）</strong>是提示词工程中最基础也最容易被低估的一环。它的核心认知是：模型没有你的上下文。你说"写得专业一点"，你脑子里有一整套"专业"的标准，模型脑子里没有——它只能猜。指令设计的全部工作，就是把模糊期望翻译成模型可以执行、结果可以校验的具体要求。</p>
+<p>四条经过实战检验的原则，按重要性排序：</p>
+<ul>
+<li><strong>动词开头，对象明确，标准可校验</strong>："把告警写成报告"不可校验；"用不超过 300 字概括告警的影响面，必须包含受影响系统、用户量级、持续时间三个字段"可校验。写完一条指令，问自己：拿到输出后，我能不能客观判定它做没做到？</li>
+<li><strong>一条指令只要求一件事</strong>：多重要求就拆开编号。混杂在长句里的三个要求，模型往往只完成最显眼的那个</li>
+<li><strong>约束必须带判据</strong>："简洁""详细""专业"都不是约束，是愿望。"不超过 200 字""至少给出两个候选方案""面向没有技术背景的值班经理"才是约束</li>
+<li><strong>给出兜底路径</strong>：明确告诉模型"信息不足时输出什么"。没有兜底的指令，等于邀请模型在信息不足时自由发挥——回忆第 2 章的幻觉机制，那是它最危险的时刻</li>
+</ul>
+<p>另外两条关于"位置"的经验值得记住：关键要求放在指令的开头或结尾，比埋在一长段文字的中间更稳妥——第 2 章提过，长上下文中段的内容更容易被忽略；同时，指令语言尽量平实短句，你的读者是一个逐字处理文本的模型，不是一个会"领会精神"的同事。</p>
+<p>下表把四条原则落到三个真实的模糊指令上，逐条给出工程化改写。表中每个改写要点都在上文出现过，它只是对照归纳。</p>
+<table>
+<thead>
+<tr>
+<th>模糊指令</th>
+<th>问题诊断</th>
+<th>工程化改写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"把告警写得专业一点"</td>
+<td>"专业"无判据，无结构，无兜底</td>
+<td>"用不超过 300 字概括影响面，含受影响系统、用户量级、持续时间三项；无数据的项填'待确认'"</td>
+</tr>
+<tr>
+<td>"分析一下这个日志，看看有没有问题"</td>
+<td>动词笼统，"问题"无定义</td>
+<td>"逐条检查日志，列出所有 ERROR 与 WARN 条目，按时间排序，每条附一行可能原因；未发现则输出'日志无异常'"</td>
+</tr>
+<tr>
+<td>"回复客户，态度好点"</td>
+<td>"态度好"无判据，任务边界不清</td>
+<td>"用中文回复，先致歉一句，再说明处理进展与预计解决时间；不承诺未确认的时间；不知道进展时回复'正在核查，将在今天内回复您'"</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_7">零样本与少样本提示<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>不给任何示例、直接下达任务，称为<strong>零样本提示（Zero-Shot Prompting）</strong>。在提示词里附上几个"输入—期望输出"的示范，让模型照猫画虎，称为<strong>少样本提示（Few-Shot Prompting）</strong>。截至 2026 年，主流模型的零样本能力已经很强，大多数格式明确的任务不需要示例；但零样本永远应该是你的<strong>基线</strong>——先写零样本，跑出明确的失败模式，再决定要不要加示例，以及加什么样的示例。</p>
+<p>什么时候少样本提示值得它的成本？三种典型场景：格式有微妙的约定俗成（比如你们公司报告特有的栏目顺序），用语言描述不如直接给一个范例；任务依赖"品味"而非规则（什么样的根因分析算"写到点子上了"）；边界案例容易误判（某些告警看着严重实则常规）。反过来，如果你的失败模式是"模型根本不知道这个事实"，示例救不了你——那是上下文供给问题，不是行为示范问题。</p>
+<p>决定用少样本后，示例的选择与组织有四条纪律：</p>
+<ul>
+<li><strong>分布对齐</strong>：示例要覆盖真实流量的主要类别，比例大致相当；只给"漂亮案例"会让模型在脏数据上现原形</li>
+<li><strong>包含硬案例</strong>：挑两三个历史上真正判错过的边界案例，示例的纠偏价值远大于示范价值</li>
+<li><strong>示例即契约</strong>：示例的输出格式必须与你期望的格式严格一致——模型对示例格式的模仿忠诚度，远高于对文字说明的服从度</li>
+<li><strong>数量克制</strong>：常见的起点是 2 到 5 个。示例每个 Token 都在每次请求里重复计费（第 2 章的成本结构），且收益边际递减；加到第 8 个示例还没解决的问题，大概率不是示例数量的问题</li>
+</ul>
+<p>在展示示例之前说明它的结构：下面是一个"告警严重度分类"的少样本提示词文本。它包含任务指令、三个精心选择的示例（含一个易混淆的边界例），以及待分类的新输入——注意三个示例的输出格式严格一致，这就是"示例即契约"。</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>将告警分类为 P0（立即处理）/ P1（当班处理）/ P2（排期处理），只输出级别。
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>告警：数据库主库 CPU 连续 5 分钟 100%，写入超时
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>级别：P0
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>告警：测试环境磁盘使用率 85%
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>级别：P2
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>告警：支付接口错误率 0.3%，略高于日常基线，未触发阈值
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>级别：P1
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>告警：{new_alert}
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>级别：
+</span></code></pre></div>
+<p>注意第三个示例的设计意图：它示范的恰恰是"看着唬人但不严重"的情形——没有这个示例，模型很容易把一切带"错误率"字样的告警都打成 P0。示例的真正价值在这种纠偏，而不在教模型做它本来就会的事。</p>
+<p>下表把零样本与少样本的取舍固化成决策参考，内容均在上文展开过。</p>
+<table>
+<thead>
+<tr>
+<th>判断维度</th>
+<th>零样本提示</th>
+<th>少样本提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>适用任务</td>
+<td>格式明确、主流模型已擅长的任务</td>
+<td>格式有私有约定、依赖品味、边界易混</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>最低</td>
+<td>每例每次请求重复计费</td>
+</tr>
+<tr>
+<td>首要风险</td>
+<td>行为不符合私有预期</td>
+<td>示例质量差反而带偏模型</td>
+</tr>
+<tr>
+<td>迭代姿势</td>
+<td>永远先跑零样本作基线</td>
+<td>针对明确的失败模式补示例</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">分隔符、上下文注入与提示词模板<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<p>到目前为止讨论的提示词都是静态文本，但智能体的提示词是<strong>运行时拼装</strong>出来的：任务指令是固定的，而用户的问题、检索到的文档、工具的返回，每一轮都不同。把动态数据填进静态框架，需要三个配套机制。</p>
+<p>第一个是<strong>分隔符（Delimiters）</strong>：用来把"指令"与"数据"、以及不同来源的数据彼此分开的标记。常见的分隔符有三重反引号、三引号、XML 风格标签（如 <code>&lt;document&gt;...&lt;/document&gt;</code>）、Markdown 标题。分隔符解决两个实际问题：模型不需要猜"哪段是让我处理的内容、哪段是要求"；你的代码拼接与解析也有了明确的锚点。它还有一层安全意义——把用户输入明确圈进数据区，是提示注入纵深防御的第一环（完整讨论在第 12 章），但要清醒：分隔符降低误伤，不构成防线。</p>
+<p>第二个是<strong>上下文注入（Context Injection）</strong>：把运行时数据填入提示词指定位置的动作。三条工程纪律：数据一律放在分隔符围起来的数据区，绝不用字符串拼接的方式混进指令区；注入前对数据做清洗与长度裁剪——第 2 章的窗口预算在这里落地，第 7 章会系统展开；稳定内容（指令）放前、变动内容（数据）放后，这个顺序能吃到平台对相同前缀的缓存折扣，第 2 章定价一节提过这个机制。</p>
+<p>第三个是<strong>提示词模板（Prompt Templates）</strong>：把静态框架参数化后的产物。模板不是"字符串里挖几个洞"那么简单，它是需要版本化管理的工程制品（后文版本管理一节展开）。模板变量要起自解释的名字，模板的每个变量都要注释说明来源与格式预期。</p>
+<p>下面这段代码把三个机制合在一起演示：用 Python 标准库的 <code>string.Template</code> 定义一个带分隔符的模板，运行时注入两段动态数据。关键参数说明：<code>$variable</code> 是模板的占位符；<code>safe_substitute</code> 在变量缺失时保留原样而不是抛异常，便于调试时定位漏填的变量。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">string</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">ALERT_PROMPT</span> <span class="o">=</span> <span class="n">Template</span><span class="p">(</span><span class="s2">"""将告警分类为 P0 / P1 / P2，只输出级别。</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="s2">告警：</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="s2">&lt;alert&gt;</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="s2">$alert_text</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="s2">&lt;/alert&gt;</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="s2">可参考的历史处置记录（可能为空）：</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="s2">&lt;history&gt;</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="s2">$history</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="s2">&lt;/history&gt;</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="s2">"""</span><span class="p">)</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="n">prompt</span> <span class="o">=</span> <span class="n">ALERT_PROMPT</span><span class="o">.</span><span class="n">safe_substitute</span><span class="p">(</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="n">alert_text</span><span class="o">=</span><span class="s2">"支付网关响应时间从 200ms 升至 4s，持续 10 分钟"</span><span class="p">,</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">history</span><span class="o">=</span><span class="s2">"2026-06-11 类似症状，原因为缓存节点失效，级别 P1"</span><span class="p">,</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="p">)</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="nb">print</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+</span></code></pre></div>
+<p>这段代码里，指令在数据之前、数据全在分隔符内、模板与调用分离——三个习惯单独看都不起眼，合在一起就是"可维护"与"不可维护"的分水岭。</p>
+<h2 id="_9">角色提示与人设设计<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<p><strong>角色提示（Role Prompting）</strong>是给模型指派一个身份的提示技术，典型写法是"你是一名资深网站可靠性工程师"。它的真实作用机制值得说清楚：角色并不赋予模型新知识，它做的是<strong>调用已有的表达模式</strong>——"资深 SRE"这个角色把模型的词汇、关注点与文体，校准到训练语料里这类专家的典型样子。写对了，它让输出更聚焦、更内行；指望它让模型"变成"它不懂领域的专家，那是幻觉的另一个入口。</p>
+<p><strong>人设设计（Persona Design）</strong>是把角色从一句话扩展成一份完整规格的设计工作。一份合格的人设规格包含四个要素：</p>
+<ul>
+<li><strong>专业背景</strong>：领域与资历定位，一句话即可，决定词汇与视角</li>
+<li><strong>语言风格</strong>：正式还是口语、用不用术语、句长偏好</li>
+<li><strong>能力边界</strong>：明确"不做什么"——不承诺未确认的信息、不越权执行操作</li>
+<li><strong>受众设定</strong>：输出给谁看，决定解释的深浅</li>
+</ul>
+<p>反模式也要点名两个。一是<strong>角色堆砌</strong>："你是诺贝尔奖得主、畅销书作家、资深架构师"——多个身份互相稀释，模型并不会因此叠加能力，只浪费 Token。二是<strong>与任务无关的人设细节</strong>：给报告生成器设定"性格内向、喜欢猫"，对输出质量毫无贡献。人设的每一行都要能回答"这一行如何影响输出"，答不上来就删掉。一个务实的判断：角色提示对"怎么写"（风格、详略、视角）影响显著，对"写什么"（事实、逻辑）影响有限——别用它解决知识问题。</p>
+<h2 id="_10">输出格式控制<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
+<p>第 2 章从机制侧讲过结构化输出，本节讲的是提示词侧的配合：<strong>输出格式控制（Output Formatting）</strong>，即在提示词里明确规定输出结构的方法。它有三个强度等级，按需选用：</p>
+<ul>
+<li><strong>文字描述</strong>："用三个要点回答，每个要点不超过两句话"——最弱，适合给人看的散文</li>
+<li><strong>模板或示例</strong>：给出输出的骨架或一个完整范例——强度适中，前文说过，示例是模型最服从的格式说明</li>
+<li><strong>Schema 约束</strong>：声明字段名、类型、枚举取值，配合平台的结构化输出能力在采样层面强制执行——最强，智能体场景的首选</li>
+</ul>
+<p>写格式规格的三个要点，全都来自真实的踩坑现场。第一，<strong>字段语义要写清</strong>：只给 <code>{"severity": ...}</code>，模型会自由发挥取值；写成 <code>"severity": "P0" | "P1" | "P2"</code> 才算规格。第二，<strong>约定空值与异常</strong>：检索无结果时输出什么？字段不适用时是省略还是填空字符串？不约定，模型每次发明一种新约定，下游解析代码就会在某天凌晨炸掉。第三，<strong>格式说明放对位置</strong>：放在提示词靠后、临近生成点的位置，比在开头提过一次的服从率更稳。如果你用了少样本示例，示例本身往往就是最好的格式规格——这是"示例即契约"的又一层含义。</p>
+<h2 id="_11">思维链：让模型把草稿打在明处<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
+<p><strong>思维链（Chain-of-Thought, CoT）</strong>是这样一种提示技术：要求模型在给出最终答案之前，先显式地生成中间推理步骤。它的有效性有直观的机制解释：模型逐 Token 生成，先写出来的推理文字会成为后续生成的上下文——相当于允许它"把草稿打在明处"，而不是被迫一步到位憋出结论。对多步推理、算术、逻辑链条较长的分析类任务，这个区别经常就是"答对"与"答错"的区别。</p>
+<p>落地形态有两种。零样本思维链最简单：在指令末尾加一句"让我们一步步思考"或"先分析再作答"，成本几乎为零。少样本思维链更强但更贵：在示例里把推理过程也示范出来，模型会模仿着先推理后作答。</p>
+<p>使用思维链必须同时记住三个代价与警告：</p>
+<ul>
+<li><strong>成本与延迟</strong>：推理文字全是输出 Token，第 2 章讲过输出又贵又慢——简单任务开思维链是花冤枉钱</li>
+<li><strong>忠实性警告</strong>：模型展示的"思考过程"可能是为答案事后合理化的表演，不能当作审计依据。要审计，靠的是第 1 章的执行轨迹与工具日志，不是模型的自述</li>
+<li><strong>并非万能</strong>：事实记忆类任务（"这个错误码是什么意思"）上思维链基本无效，甚至诱发更自信的编造</li>
+</ul>
+<p>截至 2026 年，部分模型已提供内建的推理模式，把"先想后答"做成了模型能力而非提示技巧——这是第 4 章推理与规划要展开的内容，届时你还会看到思维链如何与工具调用编织成 ReAct 等智能体推理范式。对标准模型而言，本节的手动思维链仍是工具箱里的常备件。</p>
+<h2 id="_12">提示词链：一份提示词搞不定，就拆成三份<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h2>
+<p>当任务复杂到一份提示词需要兼顾分类、抽取、写作多种职责时，正确的工程动作不是继续往里加要求，而是拆。<strong>提示词链（Prompt Chaining）</strong>是把复杂任务分解为多个顺序执行的提示词调用、每步输出经确定性代码校验后再交给下一步的模式。</p>
+<p>相比"一份巨型提示词"，链式结构的收益是全方位的：每一步职责单一，出问题时能定位到具体环节——打地鼠的终结者；每一步可以独立评估、独立迭代，改抽取环节的提示词不会动到写作环节的行为；每一步可以按难度配不同的模型档位与温度——分类用轻量档低温，最终起草用中高档模型，这正是第 2 章"按步骤分级调用"的落地；步骤之间还能插入确定性代码做校验与转换，不必把一切都押在模型的自觉上。代价也要说清楚：延迟是各步之和，工程复杂度上升——两步能完成的任务不要拆成五步。</p>
+<p>用一个具体场景展示。把运维报告智能体拆成三步链：第一步"分类"，判定告警的严重度与系统域（轻量档、温度 0）；第二步"抽取"，从告警原文提取结构化字段（温度 0、结构化输出）；第三步"起草"，基于前两步结果撰写报告段落（中档以上模型、中等温度）。下面这段代码实现了这条链的骨架：<code>call_llm</code> 是模型调用的占位（真实系统替换为 API 调用），注意每个环节的输出都经过代码校验才进入下一环节——链的价值一半在拆解，另一半在这些校验关卡。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">call_llm</span><span class="p">(</span><span class="n">step</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="sd">"""占位：真实系统中替换为模型 API 调用，返回结构化结果。"""</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">canned</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="s2">"classify"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"severity"</span><span class="p">:</span> <span class="s2">"P1"</span><span class="p">,</span> <span class="s2">"domain"</span><span class="p">:</span> <span class="s2">"payment"</span><span class="p">},</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="s2">"extract"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"metric"</span><span class="p">:</span> <span class="s2">"latency_ms"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="mi">4000</span><span class="p">,</span> <span class="s2">"baseline"</span><span class="p">:</span> <span class="mi">200</span><span class="p">},</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="p">}</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="k">return</span> <span class="n">canned</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="p">{})</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_pipeline</span><span class="p">(</span><span class="n">alert</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="c1"># 第一步：分类</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="bp">cls</span> <span class="o">=</span> <span class="n">call_llm</span><span class="p">(</span><span class="s2">"classify"</span><span class="p">,</span> <span class="n">alert</span><span class="p">)</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"severity"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"P0"</span><span class="p">,</span> <span class="s2">"P1"</span><span class="p">,</span> <span class="s2">"P2"</span><span class="p">}:</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"分类结果非法: </span><span class="si">{</span><span class="bp">cls</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># 校验关卡 1</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="c1"># 第二步：抽取（只对告警原文负责，输入可控）</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">fields</span> <span class="o">=</span> <span class="n">call_llm</span><span class="p">(</span><span class="s2">"extract"</span><span class="p">,</span> <span class="n">alert</span><span class="p">)</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="k">if</span> <span class="s2">"metric"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">:</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"抽取缺字段: </span><span class="si">{</span><span class="n">fields</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># 校验关卡 2</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="c1"># 第三步：起草（前两步结果作为上下文注入）</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">brief</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="bp">cls</span><span class="p">[</span><span class="s1">'severity'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">cls</span><span class="p">[</span><span class="s1">'domain'</span><span class="p">]</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">fields</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="k">return</span> <span class="n">call_llm</span><span class="p">(</span><span class="s2">"draft"</span><span class="p">,</span> <span class="n">brief</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"text"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="nb">print</span><span class="p">(</span><span class="n">run_pipeline</span><span class="p">(</span><span class="s2">"支付网关响应时间从 200ms 升至 4s"</span><span class="p">))</span>
+</span></code></pre></div>
+<p>下面这个交互模拟让你亲手对比"巨型提示词"与"提示词链"在同一个任务上的表现差异，重点观察故障发生在哪、以及你能不能看见它。</p>
+<h4 id="diagram">Diagram: 提示词链与巨型提示词对比模拟<a class="headerlink" href="#diagram" title="Permanent link">&para;</a></h4>
+<iframe src="../../sims/prompt-chain-simulator/main.html" width="100%" height="542px" scrolling="no"></iframe>
+
+<p><a class="md-button" href="../../sims/prompt-chain-simulator/main.html">全屏运行：提示词链与巨型提示词对比模拟</a></p>
+<p><a class="md-button md-button--primary" href="../../sims/prompt-chain-simulator/index.html">查看本模拟的教学规格</a></p>
+<h2 id="x">负向指令：为什么"不要做 X"常常没用<a class="headerlink" href="#x" title="Permanent link">&para;</a></h2>
+<p>写约束时，直觉写法是禁止令：<strong>负向指令（Negative Instructions）</strong>，即"不要 X""禁止 Y"式的指令。它们不是完全无效，但效果普遍弱于正向指令，原因有三：模型要避免 X，得先在内部表征 X，禁令反而强化了 X 的显著性；禁令只说了"不"，没说"那该做什么"，留下的真空由模型自行填补；禁令堆得多了，每条都在稀释其他条的权重。</p>
+<p>改写方法是一条经验法则：<strong>负转正</strong>——把每一条禁令翻译成对应的正向要求。"不要超时要简洁"改成"不超过 200 字"；"不要遗漏重要告警"改成"每条 ERROR 级告警必须出现在报告中"；"回复不要太技术化"改成"面向没有技术背景的值班经理，术语首次出现时用一句话解释"。</p>
+<p>有三类场景禁令仍不可避免，此时遵守三条纪律：给出替代行为（"不要承诺解决时间，改为说明当前进展"）、保持简短（一条禁令一行，不写成段落）、数量克制（超过五条禁令的提示词，通常意味着任务设计本身有问题）。最后一条安全底线必须说死：涉及权限、资金、对外发言的禁令，<strong>绝不能只写在提示词里</strong>——第 2 章讲过提示词是约定不是安全边界，第 12 章会讲真正的系统级护栏。</p>
+<p>下表把"负转正"的改写固化成对照，例子均来自上文已出现的场景。</p>
+<table>
+<thead>
+<tr>
+<th>负向指令</th>
+<th>失效机制</th>
+<th>正向改写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"不要写得啰嗦"</td>
+<td>无判据，"啰嗦"无法执行</td>
+<td>"报告正文不超过 300 字"</td>
+</tr>
+<tr>
+<td>"不要漏掉重要告警"</td>
+<td>只说不，不说做什么</td>
+<td>"每条 ERROR 级告警必须出现，无则写'本时段无 ERROR'"</td>
+</tr>
+<tr>
+<td>"不要承诺未确认的时间"</td>
+<td>必要禁令，但缺替代行为</td>
+<td>"被问时间时，说明当前进展与下一次更新时间"</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_13">系统提示词模式：把散装技巧组装成产品级提示词<a class="headerlink" href="#_13" title="Permanent link">&para;</a></h2>
+<p>到这里，指令、示例、人设、格式、约束各个零件都讲完了。生产级的系统提示词不是这些零件的随意堆砌，而是有公认的组织结构——<strong>系统提示词模式（System Prompt Patterns）</strong>就是这类经过验证的骨架结构。一个被业界广泛采用的骨架按以下顺序组织，每一节都用 Markdown 标题分隔：</p>
+<ol>
+<li><strong>角色与使命</strong>：一句话人设加一句话任务目标</li>
+<li><strong>背景与受众</strong>：业务语境与报告的读者是谁</li>
+<li><strong>任务流程</strong>：编号步骤，每步一件事</li>
+<li><strong>约束与边界</strong>：正向约束为主，必要禁令精简列出</li>
+<li><strong>输出格式</strong>：结构、字段、空值约定</li>
+<li><strong>兜底策略</strong>：信息不足、拿不准时怎么办</li>
+<li><strong>示例</strong>（可选）：一两个少样本示范</li>
+</ol>
+<p>这个顺序不是玄学：稳定的角色与流程放在最前，吃满前缀缓存；格式与兜底放在临近生成点的后部，服从率更稳；分节与编号让模型逐块解析，也让人类维护者能快速定位要改的段落——还记得打地鼠事故里"找不到要改哪"的窘境吗。长度纪律沿用第 2 章的结论：系统提示词每个字都在每轮请求里重复计费、稀释注意力，<strong>够用即最短</strong>。</p>
+<p>在给出完整示例之前说明阅读方式：下面是重写后的运维报告智能体系统提示词全文，它综合运用了本章至此的所有零件——人设、编号流程、正向约束、格式规格、兜底策略、分隔符约定。对照上面七节骨架逐段辨认，是最好的复习。</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a># 角色
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>你是运维团队的报告撰写助手，受众是没有技术背景的值班经理。
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a># 任务流程
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>1. 从 &lt;alert&gt; 标签内读取告警内容
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>2. 参照 &lt;history&gt; 标签内的历史处置记录（可能为空）
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>3. 按"输出格式"生成报告段落
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a># 约束
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>- 正文不超过 300 字
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>- 术语首次出现时用一句话解释
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>- 每条 ERROR 级告警必须出现在报告中
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>- 被引用的历史记录必须来自 &lt;history&gt;，禁止编造编号
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a># 输出格式
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>{"summary": 一句话概述, "impact": 影响面（系统/用户量/时长）,
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a> "root_cause": 可能根因，无把握时填"待确认", "refs": 引用的历史记录编号列表}
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a># 兜底
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>- &lt;alert&gt; 内容不足以判断根因时，root_cause 填"待确认"并在 summary 注明
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>- &lt;history&gt; 为空时，refs 输出空列表
+</span></code></pre></div>
+<p>这份提示词连注释都不到 30 行，但它背后站着本章前九节的全部方法论。好提示词的观感就是这样：短、结构清晰、每一段都能说出存在的理由。</p>
+<h2 id="_14">多语言提示<a class="headerlink" href="#_14" title="Permanent link">&para;</a></h2>
+<p>中文团队做智能体，绕不开<strong>多语言提示（Multilingual Prompting）</strong>——在跨语言场景下设计与维护提示词的方法。四个实务要点，按踩坑频率排序。</p>
+<p>第一，<strong>指令语言与输出语言必须解耦</strong>。模型的默认行为是跟随输入语言：中文告警进、中文报告出。如果你的系统提示词用英文写而业务输出要中文，就必须在格式规格里写明"输出使用简体中文"——不写明的团队，迟早收到一份英文报告。第二，<strong>指令本身的语言可以按团队习惯选择</strong>：截至 2026 年，主流模型对中英双语指令的理解差距已经不大，复杂指令用团队母语书写带来的可维护性收益，通常超过语言本身的微弱差异——但选定一种就要统一，同一条指令中英混写是最差的选择。第三，<strong>术语一致性要靠注入而不是运气</strong>：业务术语的中英对应关系（比如你们公司把 P0 叫"一级事故"），应以术语表的形式注入上下文，否则模型会在不同轮次里发明不同译法。第四，<strong>翻译副本纳入版本管理</strong>：如果维护着中英两份提示词，它们是同一份制品的两个版本，必须在版本控制系统里同步演进，下一节的纪律对它们同样适用。</p>
+<h2 id="_15">提示词版本管理<a class="headerlink" href="#_15" title="Permanent link">&para;</a></h2>
+<p>打地鼠事故的第三根因——没人知道线上跑的是哪份提示词——对应的解法是<strong>提示词版本管理（Prompt Versioning）</strong>：把提示词当作代码制品进行版本化管理。具体实践是一份可以直接照做的清单：</p>
+<ul>
+<li><strong>提示词存文件，不存聊天记录</strong>：模板文件进 Git 仓库，与业务代码同仓或独立仓库均可，但必须有一处唯一的权威来源</li>
+<li><strong>版本号与变更日志</strong>：用语义化版本或日期戳命名；每次变更在提交信息里写清"为什么改、预期影响什么行为"，而不是"update prompt"</li>
+<li><strong>变更走评审</strong>：提示词的 diff 评审和代码评审同样严肃——改动一行约束可能改变一千次调用的行为</li>
+<li><strong>可回滚</strong>：生产环境的提示词加载要支持快速切回上一版本，线上行为异常时先回滚再排查</li>
+<li><strong>配套制品同仓管理</strong>：模板变量说明、推荐的模型参数（温度、档位）、评估集，和模板放在同一个地方——它们是同一份制品的不同侧面</li>
+</ul>
+<p>版本管理解决"知道改了什么"，但解决不了"改得对不对"——那是最后一节的事。</p>
+<h2 id="_16">提示词评估：用数据代替感觉<a class="headerlink" href="#_16" title="Permanent link">&para;</a></h2>
+<p><strong>提示词评估（Prompt Evaluation）</strong>是用系统化方法度量提示词质量、替代"我觉得变好了"的工程实践。它是打地鼠的终极解药：没有评估，每次改提示词都是掷骰子；有了评估，每次变更都有一个可比较的数字。</p>
+<p>最小可用的评估闭环只有四步。第一步，建<strong>黄金样例集</strong>：收集 20 到 50 条真实历史任务，必须包含已知最难的几条——第 2 章模型选型用的是同一个思路，事实上两者可以共用一套样例。第二步，<strong>两个版本同场跑</strong>：新旧提示词在完全相同的输入上各跑一遍，温度等参数固定。第三步，<strong>多维度打分</strong>：格式合规与否可以用代码自动判（Schema 校验）；内容质量用人工打分，或让一个模型按评分量规给另一个模型的输出打分——后一种做法有个专门的名字，是第 11 章评估体系的主角之一，这里先把它当作一个可选项。第四步，<strong>按维度对比决策</strong>：不只看总分，要看改好在哪些样例、改坏在哪些样例——"平均分涨了但最难样例挂了"的变更，在生产上往往是倒退。</p>
+<p>评估有两条纪律。一是<strong>防止过拟合样例集</strong>：反复针对同一批样例调提示词，最终会调出一份只对这 50 条好用的提示词——样例集要定期补充新案例，最好留一小批不参与日常迭代的"held-out"样例做终检。二是<strong>评估粒度匹配变更粒度</strong>：改了抽取环节的提示词，就重点跑抽取环节的指标，全链路指标可以粗看——这正是提示词链带来的评估红利。</p>
+<p>下面这段代码实现了评估闭环的骨架，可以直接运行：一个内置四条样例（含一条硬案例）的迷你评估集、两个版本的提示词模板、一个模拟的模型调用。<code>call_llm</code> 是教学占位——真实系统中换成 API 调用与你的业务校验规则，但"样例集驱动、两版同跑、逐条对比"的骨架结构原样可用。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">GOLD_SET</span> <span class="o">=</span> <span class="p">[</span>  <span class="c1"># 黄金样例集：输入 + 期望级别</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="p">(</span><span class="s2">"主库 CPU 100%，写入超时"</span><span class="p">,</span> <span class="s2">"P0"</span><span class="p">),</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="p">(</span><span class="s2">"测试环境磁盘使用率 85%"</span><span class="p">,</span> <span class="s2">"P2"</span><span class="p">),</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="p">(</span><span class="s2">"支付错误率 0.3%，略高于基线"</span><span class="p">,</span> <span class="s2">"P1"</span><span class="p">),</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="p">(</span><span class="s2">"缓存节点偶发超时无规律"</span><span class="p">,</span> <span class="s2">"P1"</span><span class="p">),</span>  <span class="c1"># 硬案例：看着唬人</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">]</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">V1</span> <span class="o">=</span> <span class="s2">"将告警分类为 P0/P1/P2，只输出级别。告警：</span><span class="si">{}</span><span class="s2">"</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">V2</span> <span class="o">=</span> <span class="s2">"将告警分类为 P0/P1/P2。注意：略超基线但未触发阈值判 P1。告警：</span><span class="si">{}</span><span class="s2">"</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">call_llm</span><span class="p">(</span><span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span><span class="sd">"""模拟模型输出（真实系统替换为 API 调用）：按关键词作答。"""</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="k">if</span> <span class="s2">"100%"</span> <span class="ow">in</span> <span class="n">prompt</span><span class="p">:</span>    <span class="k">return</span> <span class="s2">"P0"</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="k">if</span> <span class="s2">"测试环境"</span> <span class="ow">in</span> <span class="n">prompt</span><span class="p">:</span> <span class="k">return</span> <span class="s2">"P2"</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="k">if</span> <span class="s2">"0.3%"</span> <span class="ow">in</span> <span class="n">prompt</span><span class="p">:</span>    <span class="k">return</span> <span class="s2">"P1"</span> <span class="k">if</span> <span class="s2">"未触发阈值"</span> <span class="ow">in</span> <span class="n">prompt</span> <span class="k">else</span> <span class="s2">"P0"</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="k">return</span> <span class="s2">"P2"</span>  <span class="c1"># 两个版本都在硬案例上犯错</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">template</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">    </span><span class="sd">"""对一份提示词模板跑完整样例集，返回逐条对错。"""</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">call_llm</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">x</span><span class="p">))</span> <span class="o">==</span> <span class="n">exp</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">exp</span> <span class="ow">in</span> <span class="n">GOLD_SET</span><span class="p">]</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">tpl</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"V1"</span><span class="p">,</span> <span class="n">V1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"V2"</span><span class="p">,</span> <span class="n">V2</span><span class="p">)]:</span>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>    <span class="n">r</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">tpl</span><span class="p">)</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="si">}</span><span class="s2">  逐条结果: </span><span class="si">{</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">r</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>评估数据值得被看见。下面这个交互仪表盘把两个提示词版本的对比结果可视化，你可以逐条样例下钻，体验"按维度对比决策"而不是看总分拍脑袋。</p>
+<h4 id="diagram_1">Diagram: 提示词版本对比评估仪表盘<a class="headerlink" href="#diagram_1" title="Permanent link">&para;</a></h4>
+<iframe src="../../sims/prompt-eval-dashboard/main.html" width="100%" height="562px" scrolling="no"></iframe>
+
+<p><a class="md-button" href="../../sims/prompt-eval-dashboard/main.html">全屏运行：提示词版本对比评估仪表盘</a></p>
+<p><a class="md-button md-button--primary" href="../../sims/prompt-eval-dashboard/index.html">查看本模拟的教学规格</a></p>
+<h2 id="_17">本章小结<a class="headerlink" href="#_17" title="Permanent link">&para;</a></h2>
+<p>本章把提示词从聊天技巧升级为工程学科，关键要点如下：</p>
+<ul>
+<li><strong>提示词工程</strong>是系统化设计、测试与迭代模型输入的方法论；先建立五部分解剖视角（角色、指令、上下文、示例、输出规格），出问题才知道改哪块</li>
+<li><strong>指令设计</strong>的四原则：可校验、一条一事、约束带判据、给出兜底；关键要求放开头或结尾</li>
+<li><strong>零样本提示</strong>永远是基线；<strong>少样本提示</strong>针对明确的失败模式，示例即契约、数量克制、必须包含硬案例</li>
+<li><strong>分隔符</strong>划清指令与数据的边界；<strong>上下文注入</strong>遵守数据入数据区、稳定内容前置的纪律；<strong>提示词模板</strong>是需要版本化管理的工程制品</li>
+<li><strong>角色提示</strong>校准表达模式但不赋予新知识；<strong>人设设计</strong>规格化背景、风格、边界、受众，警惕角色堆砌</li>
+<li><strong>输出格式控制</strong>三级强度：文字描述、示例模板、Schema 约束；字段语义、空值约定、放置位置决定服从率</li>
+<li><strong>思维链</strong>用输出 Token 换推理质量，注意忠实性警告——它展示的思考不能当审计依据</li>
+<li><strong>提示词链</strong>把多职责任务拆成单职责步骤，中间以确定性代码设校验关卡，每步独立评估、独立配模型档位</li>
+<li><strong>负向指令</strong>弱于正向指令，尽量"负转正"；必要的安全禁令绝不能只写在提示词里</li>
+<li><strong>系统提示词模式</strong>提供七节骨架（角色、背景、流程、约束、格式、兜底、示例），稳定内容前置，够用即最短</li>
+<li><strong>多语言提示</strong>要解耦指令语言与输出语言、用注入的术语表保证一致性</li>
+<li><strong>提示词版本管理</strong>让变更可追溯、可回滚；<strong>提示词评估</strong>用黄金样例集与多维打分代替感觉，按维度决策、警惕对样例集过拟合</li>
+</ul>
+<p>下一章，我们将进入智能体的"思考"本身：推理与规划。你将看到思维链如何与工具调用编织成 ReAct 范式、Plan-and-Execute 如何把规划与执行分离、反思机制如何让智能体从失败中自我修正——第 3 章教会你"怎么对模型说话"，第 4 章教会你"怎么让模型思考"。</p>
+<hr />
+<p><strong>延伸阅读：</strong> <a href="references.html">精选参考文献</a></p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../02-llm-core/references.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Annotated References">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Annotated References
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="quiz.html" class="md-footer__link md-footer__link--next" aria-label="Next: Quiz">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Quiz
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 《智能体编程》编写组. Licensed under <a href="license/">CC BY-NC-SA 4.0</a> for non-commercial use.
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.action.edit", "navigation.expand", "navigation.path", "navigation.prune", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

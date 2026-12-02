@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作流模式拼装沙盒</title>
+    <script src="../lib/p5.min.js"></script>
+    <style>
+        body {
+            margin: 0px;
+            padding: 0px;
+            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+        }
+        main { width: 100%; position: relative; }
+        button { font-size: 14px; padding: 4px 12px; cursor: pointer; }
+        select { font-size: 14px; padding: 3px 6px; }
+        #editor {
+            display: none;
+            position: absolute;
+            z-index: 10;
+            width: 220px;
+            background: white;
+            border: 2px solid #3f51b5;
+            border-radius: 8px;
+            padding: 10px 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+            font-size: 14px;
+        }
+        #editor #ed-title { font-weight: bold; margin-bottom: 8px; color: #1a3a6c; }
+        #editor input[type=range] { width: 120px; vertical-align: middle; }
+        #editor .ed-row { margin-bottom: 8px; }
+        #editor button { margin-right: 8px; }
+    </style>
+</head>
+<body>
+    <main>
+    <div id="editor">
+        <div id="ed-title">节点参数</div>
+        <div class="ed-row">
+            <span id="ed-label">参数</span><br/>
+            <input type="range" id="ed-range"/>
+            <span id="ed-val"></span>
+        </div>
+        <div class="ed-row">
+            <button id="ed-ok">确定</button>
+            <button id="ed-close">关闭</button>
+        </div>
+    </div>
+    </main>
+    <script>
+// =====================================================================
+// 工作流模式拼装沙盒 workflow-pattern-playground
+// 第 10 章 多智能体与工作流 Multi-Agent & Workflows
+// 学习目标：应用路由、顺序流水线、并行化、评估-优化器四种模式拼装
+//          任务流程（Applying），分析不同组合对总延迟与输出质量的
+//          影响（Analyzing）。
+// =====================================================================
+
+// ---- 画布尺寸（canvasHeight 同步写入 metadata.json）----
+const CANVAS_HEIGHT = 540;
+let canvasWidth = 960;              // 响应式宽度
+let drawHeight = 485;               // 绘图区
+let controlHeight = 55;             // 控制区（1 排）
+let margin = 25;
+let defaultTextSize = 16;
+
+const LIB_W = 170;                  // 左侧构件库宽
+const MET_W = 235;                  // 右侧指标面板宽
+
+// ---- 构件定义（配色复用学习图谱 13 色）----
+const TYPES = {
+    router:    { name: 'Router',          cn: '路由',     desc: '按条件分流到分支', col: 'DodgerBlue',
+                 paramLabel: '路由准确率', min: 60, max: 100, def: 90, unit: '%' },
+    pipeline:  { name: 'Pipeline 步骤',   cn: '流水线',   desc: '顺序处理一步',     col: 'Teal',
+                 paramLabel: '步骤耗时',   min: 50, max: 200, def: 100, unit: 'ms' },
+    parallel:  { name: 'Parallel 分支',   cn: '并行',     desc: '多分支同时执行',   col: 'DarkGoldenrod',
+                 paramLabel: '并行分支数', min: 2,  max: 5,   def: 3,  unit: '个' },
+    evaluator: { name: 'Evaluator 循环',  cn: '评估-优化', desc: '迭代改进输出',    col: 'MediumPurple',
+                 paramLabel: '评估循环上限', min: 1, max: 6,  def: 2,  unit: '次' }
+};
+const TYPE_KEYS = ['router', 'pipeline', 'parallel', 'evaluator'];
+
+// 评估循环每次迭代的质量增益：超过 3 次后不再提升（教学示意）
+const EVAL_GAINS = [12, 7, 4, 0, 0, 0];
+
+// ---- 状态 ----
+let nodes = [];                     // 编排画布：{type, param, name}
+let latHist = [];                   // 指标历史（曲线用）
+let qHist = [];
+let runState = null;                // {idx, start, dur} 运行动画
+let statusMsg = '点击左侧构件库，把构件追加到编排画布。';
+let editingIdx = -1;
+let mouseOverCanvas = false;
+
+let btnRun, btnClear, selPreset;
+
+function setup() {
+    updateCanvasSize();
+    const canvas = createCanvas(canvasWidth, CANVAS_HEIGHT);
+    canvas.parent(document.querySelector('main'));
+    canvas.mouseOver(() => mouseOverCanvas = true);
+    canvas.mouseOut(() => mouseOverCanvas = false);
+
+    const mainEl = document.querySelector('main');
+    btnRun = createButton('运行模拟');
+    btnRun.parent(mainEl); btnRun.position(10, drawHeight + 10);
+    btnRun.mousePressed(runSim);
+    btnClear = createButton('清空画布');
+    btnClear.parent(mainEl); btnClear.position(95, drawHeight + 10);
+    btnClear.mousePressed(clearAll);
+    selPreset = createSelect();
+    selPreset.parent(mainEl); selPreset.position(185, drawHeight + 10);
+    selPreset.option('载入预设场景…');
+    selPreset.option('周报系统');
+    selPreset.option('客服分流');
+    selPreset.changed(loadPreset);
+
+    // 节点参数编辑弹出层（HTML div）
+    document.getElementById('ed-ok').addEventListener('click', applyEdit);
+    document.getElementById('ed-close').addEventListener('click', hideEditor);
+    document.getElementById('ed-range').addEventListener('input', function () {
+        document.getElementById('ed-val').textContent = this.value + currentUnit();
+    });
+
+    pushHistory();
+    describe('工作流拼装沙盒：把路由、流水线、并行、评估-优化构件拖入画布拼装拓扑，运行模拟观察总延迟与质量分变化。', LABEL);
+}
+
+function updateCanvasSize() {
+    const container = document.querySelector('main');
+    if (container) canvasWidth = container.offsetWidth;
+}
+function windowResized() {
+    updateCanvasSize();
+    resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+    hideEditor();
+}
+
+// ---- 指标模型（教学示意数值，非真实测量）----
+function computeMetrics() {
+    let lat = 0, q = 40;
+    for (const n of nodes) {
+        if (n.type === 'router') { lat += 20; q += Math.round(8 * n.param / 100); }
+        else if (n.type === 'pipeline') { lat += n.param; q += 8; }
+        else if (n.type === 'parallel') { lat += Math.round(150 / n.param) + 30; q += 5; }
+        else if (n.type === 'evaluator') {
+            lat += 80 * n.param;
+            for (let i = 0; i < n.param; i++) q += EVAL_GAINS[i];
+        }
+    }
+    return { lat: lat, q: Math.min(100, q) };
+}
+function pushHistory() {
+    const m = computeMetrics();
+    latHist.push(m.lat);
+    qHist.push(m.q);
+    if (latHist.length > 40) { latHist.shift(); qHist.shift(); }
+}
+
+// ---- 拓扑操作 ----
+function addNode(typeKey) {
+    if (runState) return;
+    const t = TYPES[typeKey];
+    nodes.push({ type: typeKey, param: t.def, name: t.cn });
+    pushHistory();
+    statusMsg = '已添加「' + t.name + '」，点击画布上的节点可编辑参数。';
+}
+function clearAll() {
+    if (runState) return;
+    nodes = [];
+    pushHistory();
+    statusMsg = '画布已清空。点击左侧构件库重新拼装。';
+    hideEditor();
+}
+function loadPreset() {
+    const v = selPreset.value();
+    if (v === '周报系统') {
+        nodes = [
+            { type: 'pipeline',  param: 120, name: '收集素材' },
+            { type: 'parallel',  param: 3,   name: '并行汇总' },
+            { type: 'evaluator', param: 2,   name: '评估润色' }
+        ];
+        statusMsg = '已载入「周报系统」：串行收集 + 并行汇总 + 评估循环。运行看看。';
+    } else if (v === '客服分流') {
+        nodes = [
+            { type: 'router',    param: 90,  name: '意图路由' },
+            { type: 'pipeline',  param: 100, name: '查询订单' },
+            { type: 'pipeline',  param: 80,  name: '生成回复' }
+        ];
+        statusMsg = '已载入「客服分流」：先路由再顺序处理。运行看看。';
+    } else return;
+    pushHistory();
+    hideEditor();
+}
+
+// ---- 运行动画（帧计数器驱动）----
+function nodeLatency(n) {
+    if (n.type === 'router') return 20;
+    if (n.type === 'pipeline') return n.param;
+    if (n.type === 'parallel') return Math.round(150 / n.param) + 30;
+    return 80 * n.param;
+}
+function runSim() {
+    if (runState || nodes.length === 0) {
+        if (nodes.length === 0) statusMsg = '画布是空的，先添加构件再运行。';
+        return;
+    }
+    hideEditor();
+    startNode(0);
+}
+function startNode(i) {
+    const dur = Math.max(25, Math.min(120, Math.round(nodeLatency(nodes[i]) / 3)));
+    runState = { idx: i, start: frameCount, dur: dur };
+}
+function tickRun() {
+    if (!runState) return;
+    if (frameCount - runState.start >= runState.dur) {
+        if (runState.idx < nodes.length - 1) startNode(runState.idx + 1);
+        else {
+            runState = null;
+            const m = computeMetrics();
+            statusMsg = '模拟完成：总延迟约 ' + m.lat + ' ms，质量分 ' + m.q + ' / 100。';
+        }
+    }
+}
+
+// ---- 节点布局 ----
+function nodeRects() {
+    const rects = [];
+    const nodeW = 118, nodeH = 62, gapX = 26, rowH = 108;
+    const startX = LIB_W + 15, rightBound = canvasWidth - MET_W - 10;
+    let x = startX, y = 78;
+    for (let i = 0; i < nodes.length; i++) {
+        if (x + nodeW > rightBound && x > startX) { x = startX; y += rowH; }
+        rects.push({ x: x, y: y, w: nodeW, h: nodeH });
+        x += nodeW + gapX;
+    }
+    return rects;
+}
+
+// ---- 交互 ----
+function mousePressed() {
+    if (mouseX < 0 || mouseX > canvasWidth || mouseY < 0 || mouseY > drawHeight) return;
+    // 构件库点击 → 追加到画布末尾
+    if (mouseX < LIB_W) {
+        const cards = libCardRects();
+        for (let i = 0; i < cards.length; i++) {
+            const r = cards[i];
+            if (mouseY >= r.y && mouseY <= r.y + r.h) { addNode(TYPE_KEYS[i]); return; }
+        }
+        return;
+    }
+    // 画布节点点击 → 弹出参数编辑层
+    if (!runState) {
+        const rects = nodeRects();
+        for (let i = 0; i < rects.length; i++) {
+            const r = rects[i];
+            if (mouseX >= r.x && mouseX <= r.x + r.w && mouseY >= r.y && mouseY <= r.y + r.h) {
+                openEditor(i, r);
+                return;
+            }
+        }
+    }
+}
+
+// ---- 参数编辑弹出层（HTML div）----
+function currentUnit() {
+    return editingIdx >= 0 ? TYPES[nodes[editingIdx].type].unit : '';
+}
+function openEditor(i, r) {
+    editingIdx = i;
+    const n = nodes[i], t = TYPES[n.type];
+    const ed = document.getElementById('editor');
+    document.getElementById('ed-title').textContent = t.name + '（' + n.name + '）';
+    document.getElementById('ed-label').textContent = t.paramLabel + '（' + t.min + '–' + t.max + ' ' + t.unit + '）';
+    const range = document.getElementById('ed-range');
+    range.min = t.min; range.max = t.max; range.value = n.param;
+    document.getElementById('ed-val').textContent = n.param + t.unit;
+    ed.style.left = Math.min(r.x, canvasWidth - 240) + 'px';
+    ed.style.top = (r.y + r.h + 6) + 'px';
+    ed.style.display = 'block';
+}
+function applyEdit() {
+    if (editingIdx >= 0) {
+        nodes[editingIdx].param = parseInt(document.getElementById('ed-range').value, 10);
+        pushHistory();
+        statusMsg = '参数已更新，指标曲线同步变化。';
+    }
+    hideEditor();
+}
+function hideEditor() {
+    editingIdx = -1;
+    document.getElementById('editor').style.display = 'none';
+}
+
+// ---- 绘制 ----
+function draw() {
+    updateCanvasSize();
+    fill('aliceblue'); stroke('silver');
+    rect(0, 0, canvasWidth, drawHeight);
+    fill('white');
+    rect(0, drawHeight, canvasWidth, controlHeight);
+
+    // 标题
+    noStroke(); fill('#1a3a6c');
+    textSize(22); textAlign(CENTER, TOP); textStyle(BOLD);
+    text('工作流模式拼装沙盒', canvasWidth / 2, 8);
+    textStyle(NORMAL); textSize(defaultTextSize);
+
+    tickRun();
+    drawLibrary();
+    drawCanvasNodes();
+    drawMetrics();
+
+    // 状态行
+    noStroke(); fill('#555555'); textSize(13); textAlign(LEFT, CENTER);
+    text(statusMsg, LIB_W + 15, drawHeight - 16);
+
+    // 控制区提示
+    noStroke(); fill('#666666'); textSize(13);
+    text('数值为教学示意，非真实测量。', 330, drawHeight + 22);
+}
+
+function libCardRects() {
+    const rects = [];
+    let y = 66;
+    for (let i = 0; i < TYPE_KEYS.length; i++) { rects.push({ y: y, h: 74 }); y += 84; }
+    return rects;
+}
+
+function drawLibrary() {
+    // 面板分隔线
+    stroke('#cccccc');
+    line(LIB_W, 40, LIB_W, drawHeight - 30);
+    noStroke(); fill('#1a3a6c'); textSize(15); textStyle(BOLD);
+    textAlign(LEFT, TOP);
+    text('构件库', 10, 44);
+    textStyle(NORMAL);
+    const cards = libCardRects();
+    for (let i = 0; i < TYPE_KEYS.length; i++) {
+        const t = TYPES[TYPE_KEYS[i]];
+        const r = cards[i];
+        const hovered = mouseX >= 8 && mouseX <= LIB_W - 8 && mouseY >= r.y && mouseY <= r.y + r.h;
+        const c = color(t.col);
+        fill(red(c), green(c), blue(c), hovered ? 110 : 60);
+        stroke(c); strokeWeight(hovered ? 3 : 1.5);
+        rect(8, r.y, LIB_W - 16, r.h, 8);
+        strokeWeight(1);
+        noStroke(); fill('#212529'); textStyle(BOLD); textSize(14);
+        text(t.name, 16, r.y + 8);
+        textStyle(NORMAL); textSize(12); fill('#444444');
+        text(t.cn + '｜' + t.desc, 16, r.y + 30);
+        fill('#777777'); textSize(11);
+        text(t.paramLabel + '：点击添加后可改', 16, r.y + 48);
+    }
+}
+
+function drawCanvasNodes() {
+    const rects = nodeRects();
+    // 有向边
+    stroke('#888888'); strokeWeight(1.5);
+    for (let i = 0; i < rects.length - 1; i++) {
+        const a = rects[i], b = rects[i + 1];
+        const x1 = a.x + a.w, y1 = a.y + a.h / 2;
+        const x2 = b.x, y2 = b.y + b.h / 2;
+        line(x1, y1, x2 - 6, y2);
+        noStroke(); fill('#888888');
+        triangle(x2 - 6, y2 - 5, x2 - 6, y2 + 5, x2, y2);
+        stroke('#888888');
+    }
+    strokeWeight(1);
+    if (nodes.length === 0) {
+        noStroke(); fill('#999999'); textSize(15); textAlign(CENTER, CENTER);
+        text('编排画布（空）\n从左侧构件库点击添加构件', (LIB_W + canvasWidth - MET_W) / 2, 200);
+        textAlign(LEFT, CENTER);
+        return;
+    }
+    for (let i = 0; i < nodes.length; i++) drawNode(nodes[i], rects[i], i);
+}
+
+function drawNode(n, r, i) {
+    const t = TYPES[n.type];
+    const c = color(t.col);
+    const active = runState && runState.idx === i;
+    const done = runState && runState.idx > i;
+    // 节点本体：运行时亮起
+    fill(red(c), green(c), blue(c), active ? 220 : (done ? 120 : 60));
+    stroke(c); strokeWeight(active ? 3 : 1.5);
+    rect(r.x, r.y, r.w, r.h, 8);
+    strokeWeight(1);
+    // 并行构件：k 个分支条纹（运行时同时亮起）
+    if (n.type === 'parallel') {
+        for (let k = 0; k < n.param; k++) {
+            const sy = r.y + 6 + k * ((r.h - 12) / n.param);
+            const sh = (r.h - 12) / n.param - 3;
+            fill(active ? '#fff59d' : 'white');
+            stroke(c);
+            rect(r.x + 6, sy, 14, sh, 3);
+        }
+        strokeWeight(1);
+    }
+    // 评估-优化构件：回环箭头（运行时旋转呈现迭代）
+    if (n.type === 'evaluator') {
+        const cx = r.x + r.w - 16, cy = r.y + 14;
+        stroke(c); noFill();
+        const rot = active ? frameCount * 0.15 : 0;
+        arc(cx, cy, 16, 16, rot, rot + PI * 1.5);
+        noStroke(); fill(c);
+        const ax = cx + 8 * cos(rot + PI * 1.5), ay = cy + 8 * sin(rot + PI * 1.5);
+        triangle(ax, ay, ax - 6, ay - 2, ax - 2, ay - 7);
+        // 迭代计数
+        if (active) {
+            const prog = (frameCount - runState.start) / runState.dur;
+            const iter = Math.min(n.param, Math.floor(prog * n.param) + 1);
+            noStroke(); fill('#212529'); textSize(11); textAlign(RIGHT, BOTTOM);
+            text('迭代 ' + iter + '/' + n.param, r.x + r.w - 4, r.y + r.h - 4);
+            textAlign(LEFT, CENTER);
+        }
+    }
+    // 标签
+    noStroke(); fill(active ? 'white' : '#212529');
+    textStyle(BOLD); textSize(13); textAlign(CENTER, TOP);
+    text(t.name, r.x + r.w / 2 + (n.type === 'parallel' ? 7 : 0), r.y + 8);
+    textStyle(NORMAL); textSize(12);
+    fill(active ? 'white' : '#333333');
+    text(n.name, r.x + r.w / 2 + (n.type === 'parallel' ? 7 : 0), r.y + 26);
+    textSize(11); fill(active ? '#f5f5f5' : '#555555');
+    text(t.paramLabel + ' ' + n.param + t.unit, r.x + r.w / 2 + (n.type === 'parallel' ? 7 : 0), r.y + 44);
+    textAlign(LEFT, CENTER);
+}
+
+function drawMetrics() {
+    const x0 = canvasWidth - MET_W + 10;
+    const w = MET_W - 20;
+    stroke('#cccccc');
+    line(canvasWidth - MET_W, 40, canvasWidth - MET_W, drawHeight - 30);
+    noStroke(); fill('#1a3a6c'); textSize(15); textStyle(BOLD); textAlign(LEFT, TOP);
+    text('指标（实时）', x0, 44);
+    textStyle(NORMAL);
+    const m = computeMetrics();
+    textSize(14); fill('#212529');
+    text('模拟总延迟：' + m.lat + ' ms', x0, 68);
+    text('模拟质量分：' + m.q + ' / 100', x0, 90);
+    drawChart(x0, 118, w, 100, latHist, '#ff9800', '总延迟曲线（随拓扑变化）');
+    drawChart(x0, 258, w, 100, qHist, '#3f51b5', '质量分曲线（评估循环>3 次后饱和）');
+    // 读法提示
+    noStroke(); fill('#777777'); textSize(11); textAlign(LEFT, TOP);
+    text('提示：把串行「Pipeline」换成\n「Parallel」观察延迟骤降；\n把评估循环上限调到 4 次以上，\n观察质量分不再提升。', x0, 372);
+}
+
+function drawChart(x, y, w, h, hist, col, label) {
+    stroke('#bbbbbb'); fill('white');
+    rect(x, y, w, h);
+    noStroke(); fill('#666666'); textSize(11); textAlign(LEFT, TOP);
+    text(label, x, y - 15);
+    if (hist.length < 2) {
+        fill('#aaaaaa'); textAlign(CENTER, CENTER); textSize(12);
+        text('（修改拓扑后出现曲线）', x + w / 2, y + h / 2);
+        textAlign(LEFT, CENTER);
+        return;
+    }
+    const maxV = Math.max(...hist, 1);
+    stroke(col); strokeWeight(2); noFill();
+    beginShape();
+    for (let i = 0; i < hist.length; i++) {
+        const px = x + 4 + (i / (hist.length - 1)) * (w - 8);
+        const py = y + h - 4 - (hist[i] / maxV) * (h - 12);
+        vertex(px, py);
+    }
+    endShape();
+    strokeWeight(1);
+    noStroke(); fill(col); textAlign(RIGHT, BOTTOM); textSize(12); textStyle(BOLD);
+    text(hist[hist.length - 1], x + w - 4, y + h - 2);
+    textStyle(NORMAL); textAlign(LEFT, CENTER);
+}
+    </script>
+</body>
+</html>

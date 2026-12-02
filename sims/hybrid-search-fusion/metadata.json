@@ -1,0 +1,24 @@
+{
+  "title": "混合检索与 RRF 融合可视化",
+  "description": "混合检索与 RRF 融合可视化",
+  "creator": "智能体编程 Agentic Programming",
+  "author": "《智能体编程》编写组",
+  "date": "2026-08-04",
+  "subject": [
+    "智能体编程 Agentic Programming"
+  ],
+  "type": "Interactive Simulation",
+  "format": "text/html",
+  "language": "en",
+  "rights": "CC BY-NC-SA 4.0",
+  "identifier": "hybrid-search-fusion",
+  "library": "Chart.js",
+  "bloomLevel": "TBD",
+  "bloomVerb": "TBD",
+  "completion_status": "scaffold",
+  "chapter_number": 6,
+  "chapter_title": "检索增强生成 Retrieval-Augmented Generation",
+  "chapter_dir": "06-rag",
+  "chapter_rel_dir": "chapters/06-rag",
+  "canvasHeight": 520
+}

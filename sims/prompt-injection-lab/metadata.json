@@ -1,0 +1,24 @@
+{
+  "title": "提示注入攻防实验室",
+  "description": "提示注入攻防实验室",
+  "creator": "智能体编程 Agentic Programming",
+  "author": "《智能体编程》编写组",
+  "date": "2026-08-04",
+  "subject": [
+    "智能体编程 Agentic Programming"
+  ],
+  "type": "Interactive Simulation",
+  "format": "text/html",
+  "language": "en",
+  "rights": "CC BY-NC-SA 4.0",
+  "identifier": "prompt-injection-lab",
+  "library": "p5.js",
+  "bloomLevel": "TBD",
+  "bloomVerb": "TBD",
+  "completion_status": "built",
+  "canvasHeight": 540,
+  "chapter_number": 12,
+  "chapter_title": "安全与运维 Safety & Operations",
+  "chapter_dir": "12-safety-operations",
+  "chapter_rel_dir": "chapters/12-safety-operations"
+}

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- CANVAS_HEIGHT: 540 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>函数调用四步往返时序图</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+        }
+        #container {
+            width: 100%;
+            max-width: 880px;
+            height: 540px;
+            margin: 0 auto;
+            padding: 8px 14px 8px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 { font-size: 18px; color: #3949ab; margin-bottom: 2px; }
+        .subtitle { font-size: 12px; color: #6c757d; margin-bottom: 4px; }
+        #toolbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        button {
+            background: #3949ab;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        button:hover { background: #303f9f; }
+        button:disabled { background: #9fa8da; cursor: default; }
+        .switch { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; font-size: 13px; font-weight: 600; color: #343a40; }
+        .switch input { accent-color: #fb8c00; width: 15px; height: 15px; cursor: pointer; }
+        #toolbar .hint { font-size: 12px; color: #6c757d; }
+        #main { flex: 1; display: flex; gap: 10px; min-height: 0; }
+        #diagram {
+            flex: 1 1 auto;
+            min-width: 0;
+            background: #eef3fb;
+            border: 1px solid #dbe3f0;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #diagram svg { max-width: 100%; }
+        #panel {
+            flex: 0 0 300px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 12px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #334155;
+        }
+        #panel h3 { font-size: 14px; color: #3949ab; margin-bottom: 6px; }
+        #panel h4 { font-size: 13px; color: #3949ab; margin: 8px 0 3px; }
+        #panel ul { padding-left: 18px; margin: 3px 0 6px; }
+        #panel li { margin-bottom: 2px; }
+        #panel .chip {
+            display: inline-block;
+            background: #e8eaf6;
+            color: #3949ab;
+            border-radius: 10px;
+            padding: 1px 8px;
+            font-size: 11.5px;
+            margin: 2px 4px 4px 0;
+        }
+        #panel .key {
+            background: #fff8e1;
+            border-left: 3px solid #fb8c00;
+            padding: 5px 8px;
+            border-radius: 3px;
+            margin: 4px 0 6px;
+        }
+        #panel .risk {
+            background: #ffebee;
+            border-left: 3px solid #c62828;
+            padding: 5px 8px;
+            border-radius: 3px;
+            margin: 4px 0 6px;
+        }
+        #panel pre {
+            background: #263238;
+            color: #eceff1;
+            font-size: 11.5px;
+            line-height: 1.45;
+            padding: 8px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 4px 0 8px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .messageText, .messageLine0, .messageLine1, .actor { cursor: pointer; }
+        /* 播放 / 风险点高亮 */
+        .seq-hl { fill: #c62828 !important; font-weight: 700 !important; }
+        .seq-hl-line { stroke: #c62828 !important; stroke-width: 3.5px !important; }
+        .seq-risk { fill: #e65100 !important; font-weight: 700 !important; }
+        .seq-risk-line { stroke: #e65100 !important; stroke-width: 3.5px !important; stroke-dasharray: 6 3 !important; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <h1>函数调用四步往返时序图</h1>
+        <div class="subtitle">模型动口、编排层动手：点击消息箭头或泳道，看清每一步的控制权归属与数据形态。</div>
+        <div id="toolbar">
+            <button id="btnPlay">播放：按序高亮整条链路</button>
+            <label class="switch"><input type="checkbox" id="riskToggle"><span>显示风险点</span></label>
+            <span class="hint">点击带编号的消息查看步骤详情</span>
+        </div>
+        <div id="main">
+            <div id="diagram"></div>
+            <div id="panel"></div>
+        </div>
+    </div>
+
+    <script src="../lib/mermaid.min.js"></script>
+    <script type="module">
+        // CANVAS_HEIGHT: 540
+        const CANVAS_HEIGHT = 540;
+
+        const mermaid = window.mermaid;
+
+        const MERMAID_SRC = `sequenceDiagram
+    participant U as 用户
+    participant M as 模型 API
+    participant O as 编排层 / 工具
+    U->>O: 用户提问（自然语言）
+    O->>M: ① 声明工具 + 用户提问
+    M-->>O: ② 返回调用请求 tool_calls
+    O->>O: ③ 执行函数（校验后沙箱内）
+    O->>M: ④ 回传工具结果（role=tool）
+    M-->>O: ⑤ 生成最终答复
+    O-->>U: 展示最终答复`;
+
+        // 消息下标（DOM 顺序）→ 步骤键
+        const MSG_STEP = ['s1', 's1', 's2', 's3', 's4', 's5', 's5'];
+
+        const PARTICIPANTS = [
+            { name: '用户', text: '发起任务、消费最终答复。不直接和模型 API 对话——一切都经过你的编排层。' },
+            { name: '模型 API', text: '推理引擎，只"动口"：决定调哪个工具、传什么参数、如何组织最终答复。它本身没有执行任何函数的能力。' },
+            { name: '编排层 / 工具', text: '你的代码，真正"动手"的一方：发请求、执行函数、回传结果。所有工程控制（校验、审批、沙箱、限流）都插在这一层。' }
+        ];
+
+        const STEPS = {
+            s1: {
+                title: '① 声明工具 + 用户提问（编排层 → 模型）',
+                ctrl: '控制权：编排层',
+                data: '数据形态：messages 数组 + tools（JSON Schema 描述）',
+                desc: '编排层把系统提示词、用户问题和本轮可用工具的 Schema 一起发给模型。工具描述是写给模型看的使用说明书。',
+                json: `{\n  "model": "...",\n  "messages": [\n    {"role": "system", "content": "..."},\n    {"role": "user", "content": "华东 2025Q2 销售额？"}\n  ],\n  "tools": [{\n    "type": "function",\n    "function": {\n      "name": "get_sales",\n      "description": "查询某区域某季度销售额",\n      "parameters": { "type": "object", "properties": {\n        "region": {"type": "string"},\n        "quarter": {"type": "string"}\n      }, "required": ["region", "quarter"] }\n    }\n  }]\n}`,
+                can: ['挑选本轮可用工具子集（工具越多，错得越多）', '写清系统提示词与上下文'],
+                cannot: ['模型此时看不到你的私有数据——只有你放进请求里的内容']
+            },
+            s2: {
+                title: '② 返回调用请求 tool_calls（模型 → 编排层）',
+                ctrl: '控制权：模型（动口）',
+                data: '数据形态：assistant 消息，携带 tool_calls 数组',
+                desc: '模型决定"要调什么、传什么参数"，并以结构化对象返回。注意：这只是请求，尚未执行。',
+                json: `{\n  "role": "assistant",\n  "tool_calls": [{\n    "id": "call_01",\n    "type": "function",\n    "function": {\n      "name": "get_sales",\n      "arguments": "{\\"region\\":\\"华东\\",\\"quarter\\":\\"2025Q2\\"}"\n    }\n  }]\n}`,
+                can: ['对照 JSON Schema 校验函数名与参数', '对高风险动作挂人工审批', '拒绝明显荒谬的调用并打回'],
+                cannot: ['此时任何数据都还没被真正查询或修改——别把它当结果']
+            },
+            s3: {
+                title: '③ 执行函数（编排层内部）',
+                ctrl: '控制权：编排层（动手）',
+                data: '数据形态：真实的函数调用 / 网络请求 / 数据库读写',
+                desc: '编排层取出 tool_calls，在受控环境中真正执行。这一步是全部工程控制的插入位置。',
+                json: `// 编排层伪代码\nconst args = JSON.parse(call.function.arguments);\nvalidate(args, schema);        // 参数校验\ncheckPermission(call, ctx);    // 权限 / 审批\nconst result = await sandbox.run(\n  TOOLS[call.function.name], args, { timeout: 5000 }\n);`,
+                can: ['参数校验、权限检查、人工审批', '沙箱隔离执行 + 超时与限流', '幂等去重，失败可安全重试'],
+                cannot: ['绝不能把模型输出直接拼进代码执行——那是注入大门']
+            },
+            s4: {
+                title: '④ 回传工具结果（编排层 → 模型）',
+                ctrl: '控制权：编排层',
+                data: '数据形态：role=tool 消息，与 tool_call_id 配对',
+                desc: '执行结果作为 tool 消息进入上下文，模型据此组织回答。注意：工具返回内容不可信，可能携带间接注入。',
+                json: `{\n  "role": "tool",\n  "tool_call_id": "call_01",\n  "content": "{\\"revenue\\": 1280000, \\"unit\\": \\"CNY\\"}"\n}`,
+                can: ['截断过长结果，控制 Token 预算', '过滤可疑内容，标注来源可信度'],
+                cannot: ['别把工具返回的文本当成新的系统指令——它可能是间接注入']
+            },
+            s5: {
+                title: '⑤ 生成并展示最终答复（模型 → 编排层 → 用户）',
+                ctrl: '控制权：模型组织语言，编排层把关出口',
+                data: '数据形态：assistant 最终自然语言消息',
+                desc: '模型基于工具结果组织自然语言答复；编排层可做输出过滤后再展示给用户。若模型再次返回 tool_calls，则进入下一轮循环。',
+                json: `{\n  "role": "assistant",\n  "content": "华东区域 2025Q2 销售额为 128 万元……"\n}`,
+                can: ['出口处再做一次输出过滤（敏感信息、合规）', '决定是展示答复还是进入下一轮工具循环'],
+                cannot: ['模型只能基于已回传的结果作答，不会"顺手"自己执行什么']
+            }
+        };
+
+        const RISKS = [
+            { where: '插入点 A：② 之后 / ③ 之前', what: '参数校验（对照 JSON Schema）+ 审批：高风险动作先挂起，人工确认后才执行。' },
+            { where: '插入点 B：③ 内部', what: '沙箱执行 + 权限最小化 + 超时 / 限流：函数在隔离环境里跑，事故半径可控。' },
+            { where: '插入点 C：③ 之后 / ④ 之前', what: '结果过滤：工具返回内容先过检再进上下文，防间接注入搭车进入对话。' }
+        ];
+
+        // 播放分组：[步骤键, 消息下标数组]
+        const PLAY_GROUPS = [
+            ['s1', [0, 1]],
+            ['s2', [2]],
+            ['s3', [3]],
+            ['s4', [4]],
+            ['s5', [5, 6]]
+        ];
+        const RISK_MSGS = [2, 3, 4];
+
+        const diagramEl = document.getElementById('diagram');
+        const panel = document.getElementById('panel');
+        const btnPlay = document.getElementById('btnPlay');
+        const riskToggle = document.getElementById('riskToggle');
+        let playing = false;
+
+        mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: 'loose',
+            theme: 'default',
+            sequence: { useMaxWidth: true, mirrorActors: false }
+        });
+
+        function showOverview() {
+            panel.innerHTML = `
+                <h3>如何阅读这张时序图</h3>
+                <p>函数调用（Function Calling）的核心直觉只有一句话：<strong>模型动口，编排层动手</strong>。模型从不直接执行任何函数，它只返回结构化的调用请求；真正执行的是你的编排层。</p>
+                <h4>四步往返</h4>
+                <ul>
+                    <li><strong>①</strong> 声明工具 + 提问</li>
+                    <li><strong>②</strong> 返回调用请求（未执行）</li>
+                    <li><strong>③</strong> 执行函数（控制权在此易手）</li>
+                    <li><strong>④</strong> 回传结果 → <strong>⑤</strong> 最终答复</li>
+                </ul>
+                <ul>
+                    <li>点击任意消息箭头或泳道查看该步骤详情</li>
+                    <li>「播放」按顺序高亮整条链路（每步 1 秒）</li>
+                    <li>「显示风险点」标出校验、审批、沙箱的插入位置</li>
+                </ul>
+                <div class="key">冷色泳道 = 模型侧（不可信的推理）；暖色泳道 = 编排层（你掌控的工程边界）。</div>`;
+        }
+
+        function showStep(key) {
+            const s = STEPS[key];
+            if (!s) return;
+            panel.innerHTML = `
+                <h3>${s.title}</h3>
+                <span class="chip">${s.ctrl}</span><span class="chip">${s.data}</span>
+                <p>${s.desc}</p>
+                <h4>示例数据片段</h4>
+                <pre>${s.json}</pre>
+                <h4>这里能做什么</h4>
+                <ul>${s.can.map(c => `<li>${c}</li>`).join('')}</ul>
+                <h4>这里不能做什么</h4>
+                <ul>${s.cannot.map(c => `<li>${c}</li>`).join('')}</ul>`;
+        }
+
+        function showParticipant(i) {
+            const p = PARTICIPANTS[i];
+            if (!p) return;
+            panel.innerHTML = `
+                <h3>泳道：${p.name}</h3>
+                <p>${p.text}</p>
+                <div class="key">点击带编号的消息箭头，可查看对应步骤的示例数据与控制点清单。</div>`;
+        }
+
+        function showRisks() {
+            panel.innerHTML = `
+                <h3>风险点：校验、审批、沙箱插在哪里</h3>
+                <p>第 ③ 步「执行函数」是控制权易手的关口，图中橙色虚线标出了它前后的三个插入位置：</p>
+                ${RISKS.map(r => `<div class="risk"><strong>${r.where}</strong><br/>${r.what}</div>`).join('')}
+                <div class="key">记忆法：进门前查证件（校验/审批），屋里铺软垫（沙箱），出门再过检（结果过滤）。</div>`;
+        }
+
+        function msgEls(idx) {
+            const texts = diagramEl.querySelectorAll('.messageText');
+            const lines = diagramEl.querySelectorAll('[class*="messageLine"]');
+            return [texts[idx], lines[idx]].filter(Boolean);
+        }
+        function clearCls(cls, lineCls) {
+            diagramEl.querySelectorAll('.' + cls).forEach(el => el.classList.remove(cls));
+            diagramEl.querySelectorAll('.' + lineCls).forEach(el => el.classList.remove(lineCls));
+        }
+        function markMsgs(indices, cls, lineCls) {
+            indices.forEach(i => {
+                const [t, l] = msgEls(i);
+                if (t) t.classList.add(cls);
+                if (l) l.classList.add(lineCls);
+            });
+        }
+
+        async function play() {
+            if (playing) return;
+            playing = true;
+            btnPlay.disabled = true;
+            riskToggle.checked = false;
+            clearCls('seq-risk', 'seq-risk-line');
+            for (const [key, msgs] of PLAY_GROUPS) {
+                clearCls('seq-hl', 'seq-hl-line');
+                markMsgs(msgs, 'seq-hl', 'seq-hl-line');
+                showStep(key);
+                await new Promise(r => setTimeout(r, 1000));
+            }
+            clearCls('seq-hl', 'seq-hl-line');
+            playing = false;
+            btnPlay.disabled = false;
+        }
+
+        // 泳道配色：用户 SteelBlue、模型 DarkSlateBlue（冷）、编排层 DarkGoldenrod（暖）
+        function colorActors() {
+            const fills = ['#4682B4', '#483D8B', '#B8860B'];
+            diagramEl.querySelectorAll('rect.actor').forEach((r, i) => {
+                if (fills[i]) { r.style.fill = fills[i]; r.style.stroke = 'rgba(0,0,0,0.35)'; }
+            });
+            diagramEl.querySelectorAll('text.actor').forEach(t => { t.style.fill = '#fff'; });
+        }
+
+        // 事件委托：点击消息 / 泳道（sequenceDiagram 无 click 指令，按规格用外层代理）
+        diagramEl.addEventListener('click', (e) => {
+            const mt = e.target.closest && e.target.closest('.messageText');
+            if (mt) {
+                const idx = Array.from(diagramEl.querySelectorAll('.messageText')).indexOf(mt);
+                if (idx >= 0) { showStep(MSG_STEP[idx]); return; }
+            }
+            const ml = e.target.closest && e.target.closest('[class*="messageLine"]');
+            if (ml) {
+                const idx = Array.from(diagramEl.querySelectorAll('[class*="messageLine"]')).indexOf(ml);
+                if (idx >= 0) { showStep(MSG_STEP[idx]); return; }
+            }
+            const actor = e.target.closest && e.target.closest('.actor');
+            if (actor) {
+                const rects = Array.from(diagramEl.querySelectorAll('rect.actor'));
+                const texts = Array.from(diagramEl.querySelectorAll('text.actor'));
+                let idx = rects.indexOf(actor);
+                if (idx < 0) idx = texts.indexOf(actor);
+                if (idx >= 0) showParticipant(idx);
+            }
+        });
+
+        btnPlay.addEventListener('click', play);
+        riskToggle.addEventListener('change', () => {
+            clearCls('seq-risk', 'seq-risk-line');
+            if (riskToggle.checked) {
+                markMsgs(RISK_MSGS, 'seq-risk', 'seq-risk-line');
+                showRisks();
+            } else {
+                showOverview();
+            }
+        });
+
+        let renderSeq = 0;
+        async function renderGraph() {
+            const { svg } = await mermaid.render('fcGraph' + (renderSeq++), MERMAID_SRC);
+            diagramEl.innerHTML = svg;
+            colorActors();
+            if (riskToggle.checked) markMsgs(RISK_MSGS, 'seq-risk', 'seq-risk-line');
+        }
+
+        renderGraph();
+        showOverview();
+
+        // 窗口缩放时重绘 Mermaid，保持响应式
+        let rsz;
+        window.addEventListener('resize', () => {
+            clearTimeout(rsz);
+            rsz = setTimeout(renderGraph, 250);
+        });
+    </script>
+</body>
+</html>

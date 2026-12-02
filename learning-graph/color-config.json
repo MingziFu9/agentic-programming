@@ -1,0 +1,15 @@
+{
+  "FUND": "SteelBlue",
+  "LLM": "DarkSlateBlue",
+  "PROMPT": "DarkGreen",
+  "REASON": "LimeGreen",
+  "TOOL": "Gold",
+  "RAG": "DarkGoldenrod",
+  "CTX": "Khaki",
+  "MEM": "Teal",
+  "ARCH": "DodgerBlue",
+  "MULTI": "LightSkyBlue",
+  "EVAL": "Crimson",
+  "SAFE": "DarkRed",
+  "CAP": "MediumPurple"
+}

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CANVAS_HEIGHT: 540 -->
+    <title>思维树搜索过程交互图</title>
+    <script src="../lib/vis-network.min.js"></script>
+    <link rel="stylesheet" href="../lib/vis-network.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 540px; overflow: hidden; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+            display: flex;
+            flex-direction: column;
+        }
+        #header {
+            flex: 0 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            background: #ffffff;
+            border-bottom: 1px solid #dee2e6;
+            z-index: 20;
+        }
+        #header h1 { font-size: 15px; color: #3f51b5; white-space: nowrap; margin-right: 4px; }
+        .slider-box { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #495057; }
+        .slider-box input { width: 90px; accent-color: #ff9800; }
+        .slider-box .k-val { font-weight: 700; color: #e65100; min-width: 12px; }
+        .btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary { background: #3f51b5; color: #fff; }
+        .btn-primary:hover { background: #303f9f; }
+        .btn-eval { background: #ff9800; color: #fff; }
+        .btn-eval:hover { background: #f57c00; }
+        .btn-auto { background: #00897b; color: #fff; }
+        .btn-auto:hover { background: #00695c; }
+        .btn-secondary { background: #757575; color: #fff; }
+        .btn-secondary:hover { background: #616161; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        #main { flex: 1; display: flex; min-height: 0; }
+        #network-wrap { position: relative; flex: 1; min-width: 0; }
+        #network { width: 100%; height: 100%; background: #fdfdfd; }
+        #status-bar {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            max-width: 460px;
+            background: rgba(255, 255, 255, 0.97);
+            border-left: 4px solid #3f51b5;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            padding: 7px 12px;
+            font-size: 12px;
+            line-height: 1.6;
+            z-index: 15;
+        }
+        #panel {
+            width: 262px;
+            flex: 0 0 262px;
+            background: #ffffff;
+            border-left: 1px solid #dee2e6;
+            padding: 12px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .card {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .card h2 { font-size: 13px; color: #3f51b5; margin-bottom: 6px; }
+        .counter-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px dashed #e9ecef;
+        }
+        .counter-row:last-child { border-bottom: none; }
+        .counter-row .val { font-weight: 700; color: #e65100; }
+        .disclaimer { color: #adb5bd; font-size: 10px; margin-top: 4px; }
+        .score-chip {
+            display: inline-block;
+            padding: 0 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+        }
+        #panel .hint { color: #6c757d; }
+        @media (max-width: 700px) {
+            #panel { width: 205px; flex-basis: 205px; }
+            #header h1 { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>思维树 Tree of Thoughts</h1>
+        <div class="slider-box">
+            分支数 k: <input type="range" id="k-slider" min="2" max="5" step="1" value="3"><span class="k-val" id="k-val">3</span>
+        </div>
+        <button class="btn btn-primary" id="gen-btn">生成候选</button>
+        <button class="btn btn-eval" id="eval-btn">评估并剪枝</button>
+        <button class="btn btn-auto" id="auto-btn">自动搜索</button>
+        <button class="btn btn-secondary" id="reset-btn">重置</button>
+    </div>
+    <div id="main">
+        <div id="network-wrap">
+            <div id="network"></div>
+            <div id="status-bar">已加载题目。点击「生成候选」为选中节点展开 k 个子节点，或点击「自动搜索」观看广度优先搜索全过程。</div>
+        </div>
+        <div id="panel">
+            <div class="card">
+                <h2>节点详情</h2>
+                <div id="node-detail"><p class="hint">点击任一节点查看它的算式、评估分与评估理由。</p></div>
+            </div>
+            <div class="card">
+                <h2>搜索计数器</h2>
+                <div class="counter-row"><span>已生成节点数</span><span class="val" id="c-generated">1</span></div>
+                <div class="counter-row"><span>已剪枝数</span><span class="val" id="c-pruned">0</span></div>
+                <div class="counter-row"><span>已扩展节点数</span><span class="val" id="c-expanded">0</span></div>
+                <div class="counter-row"><span>估算 Token 开销</span><span class="val" id="c-tokens">45</span></div>
+                <div class="disclaimer">Token 开销按每节点约 45 Token 线性估算，非真实计费，仅用于建立成本直觉。</div>
+            </div>
+            <div class="card">
+                <h2>颜色约定</h2>
+                <p><span class="score-chip" style="background:#2E7D32">绿</span> 有戏（评估分 &ge; 7）</p>
+                <p style="margin-top:4px;"><span class="score-chip" style="background:#F9A825">黄</span> 一般（4&ndash;6 分，保留）</p>
+                <p style="margin-top:4px;"><span class="score-chip" style="background:#9E9E9E">灰</span> 已剪枝（&le; 3 分，淡出）</p>
+            </div>
+        </div>
+    </div>
+
+<script>
+// CANVAS_HEIGHT: 540 （与 metadata.json 的 canvasHeight 保持一致）
+const CANVAS_HEIGHT = 540;
+
+// ===========================================
+// 题库：24 点游戏（题目内置，合法运算在展开时预枚举）
+// ===========================================
+const PUZZLES = [
+    [4, 6, 8, 8],
+    [3, 3, 8, 8],
+    [2, 3, 4, 12],
+    [1, 2, 7, 7]
+];
+const TARGET = 24;
+const MAX_DEPTH = 3;          // 4 个数合并 3 次
+const MAX_EXPANSIONS = 14;    // 自动搜索的扩展步数预算
+const TOKENS_PER_NODE = 45;   // 教学示意：每个节点生成+评估约 45 Token
+
+const COLORS = {
+    root:       { bg: '#3F51B5', border: '#3F51B5', font: '#ffffff' },
+    uneval:     { bg: '#FFFFFF', border: '#90A4AE', font: '#333333' },
+    green:      { bg: '#C8E6C9', border: '#2E7D32', font: '#1B5E20' },
+    yellow:     { bg: '#FFF9C4', border: '#F9A825', font: '#5D4037' },
+    grey:       { bg: '#E0E0E0', border: '#9E9E9E', font: '#757575' },
+    solution:   { bg: '#4CAF50', border: '#1B5E20', font: '#ffffff' }
+};
+
+let nodes, edges, network;
+let nodeInfo = {};        // id -> { nums, expr, depth, parentId, score, reason, solved, expanded }
+let pendingEval = [];     // 已生成但未评估的节点 id
+let bfsQueue = [];        // 广度优先队列（已评估、存活的叶子）
+let selectedId = 'root';
+let generated = 0, pruned = 0, expanded = 0;
+let autoTimer = null;
+let currentPuzzle = 0;
+let idCounter = 0;
+let solvedFound = false;
+
+// ===========================================
+// 工具函数
+// ===========================================
+function isInIframe() {
+    try { return window.self !== window.top; } catch (e) { return true; }
+}
+
+function fmt(n) {
+    if (Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+    return String(Math.round(n * 100) / 100);
+}
+
+function stateText(nums) {
+    return nums.map(fmt).join(' ');
+}
+
+// 预枚举所有合法运算：任取两个数，应用 + - * /
+function enumerateMoves(nums) {
+    const moves = [];
+    for (let i = 0; i < nums.length; i++) {
+        for (let j = i + 1; j < nums.length; j++) {
+            const a = nums[i], b = nums[j];
+            const rest = nums.filter(function (_, k) { return k !== i && k !== j; });
+            const candidates = [
+                { expr: fmt(a) + ' + ' + fmt(b), val: a + b },
+                { expr: fmt(a) + ' - ' + fmt(b), val: a - b },
+                { expr: fmt(b) + ' - ' + fmt(a), val: b - a },
+                { expr: fmt(a) + ' × ' + fmt(b), val: a * b }
+            ];
+            if (Math.abs(b) > 1e-9) candidates.push({ expr: fmt(a) + ' ÷ ' + fmt(b), val: a / b });
+            if (Math.abs(a) > 1e-9) candidates.push({ expr: fmt(b) + ' ÷ ' + fmt(a), val: b / a });
+            const seen = {};
+            candidates.forEach(function (c) {
+                const key = c.val.toFixed(6);
+                if (seen[key]) return;
+                seen[key] = true;
+                moves.push({ expr: c.expr, val: c.val, state: rest.concat([c.val]) });
+            });
+        }
+    }
+    // 洗牌：模拟模型采样候选的随机性
+    for (let i = moves.length - 1; i > 0; i--) {
+        const r = Math.floor(Math.random() * (i + 1));
+        const tmp = moves[i]; moves[i] = moves[r]; moves[r] = tmp;
+    }
+    return moves;
+}
+
+// 启发式评估：当前结果与 24 的距离分档 + 因子加成
+function evaluateMove(move) {
+    const state = move.state;
+    if (state.length === 1 && Math.abs(state[0] - TARGET) < 1e-6) {
+        return { score: 10, solved: true, reason: '全部数字用完且结果为 24 —— 找到解！' };
+    }
+    let best = Infinity, bestNum = null;
+    state.forEach(function (n) {
+        const d = Math.abs(n - TARGET);
+        if (d < best) { best = d; bestNum = n; }
+    });
+    let score;
+    let band;
+    if (best <= 2) { score = 8; band = '距 24 仅差 ' + fmt(best) + '，一步可望凑出'; }
+    else if (best <= 6) { score = 6; band = '距 24 差 ' + fmt(best) + '，不算远，值得扩展'; }
+    else if (best <= 12) { score = 5; band = '距 24 差 ' + fmt(best) + '，距离中等，保留观察'; }
+    else if (best <= 20) { score = 4; band = '距 24 差 ' + fmt(best) + '，偏离较大'; }
+    else { score = 2; band = '最接近的数也只有 ' + fmt(bestNum) + '，严重偏离 24'; }
+    // 因子加成：存在能整除 24 的数，说明有整除路径
+    const hasFactor = state.some(function (n) {
+        return Math.abs(n) > 1e-9 && Math.abs(n - Math.round(n)) < 1e-9 &&
+               Math.round(n) !== 0 && TARGET % Math.abs(Math.round(n)) === 0 && Math.abs(Math.round(n)) <= 24;
+    });
+    if (hasFactor && score < 9) {
+        score += 1;
+        band += '；且 ' + fmt(bestNum) + ' 附近存在 24 的因子，有整除路径';
+    }
+    return { score: score, solved: false, reason: band + '。（最接近的数：' + fmt(bestNum) + '）' };
+}
+
+// ===========================================
+// 网络初始化
+// ===========================================
+function visNode(id, label, x, y, colorSet, borderWidth) {
+    return {
+        id: id, label: label, x: x, y: y,
+        shape: 'box', margin: 8,
+        color: { background: colorSet.bg, border: colorSet.border },
+        font: { color: colorSet.font, size: 12, multi: true },
+        borderWidth: borderWidth || 2
+    };
+}
+
+function initializeNetwork() {
+    nodes = new vis.DataSet();
+    edges = new vis.DataSet();
+    const enableMouse = !isInIframe();
+    const options = {
+        layout: { improvedLayout: false },
+        physics: { enabled: false },
+        interaction: {
+            selectConnectedEdges: false,
+            zoomView: enableMouse,
+            dragView: enableMouse,
+            dragNodes: false,
+            navigationButtons: true,
+            keyboard: { enabled: true, bindToWindow: false, speed: { x: 2, y: 2, zoom: 0.01 } }
+        },
+        nodes: { shadow: { enabled: true, color: 'rgba(0,0,0,0.15)', size: 4, x: 2, y: 2 } },
+        edges: { arrows: { to: { enabled: true, scaleFactor: 0.6 } }, width: 1.5, color: { color: '#90A4AE' }, smooth: { type: 'cubicBezier', roundness: 0.4 } }
+    };
+    const container = document.getElementById('network');
+    network = new vis.Network(container, { nodes: nodes, edges: edges }, options);
+
+    network.on('click', function (params) {
+        if (params.nodes.length > 0) {
+            selectNode(params.nodes[0]);
+        }
+    });
+
+    window.addEventListener('resize', function () {
+        network.redraw();
+        network.fit({ animation: false });
+    });
+}
+
+function selectNode(id) {
+    if (!nodeInfo[id]) return;
+    if (selectedId && nodeInfo[selectedId]) {
+        const info = nodeInfo[selectedId];
+        nodes.update({ id: selectedId, borderWidth: info.solved ? 4 : 2 });
+    }
+    selectedId = id;
+    nodes.update({ id: id, borderWidth: 3, color: { border: '#E65100' } });
+    showNodeDetail(id);
+}
+
+function showNodeDetail(id) {
+    const info = nodeInfo[id];
+    const el = document.getElementById('node-detail');
+    if (id === 'root') {
+        el.innerHTML = '<p><strong>题目：</strong>' + stateText(info.nums) + ' &rarr; ' + TARGET + '</p>' +
+            '<p class="hint">根节点：用全部 4 个数算出 ' + TARGET + '。点击「生成候选」展开第一层思路。</p>';
+        return;
+    }
+    let scoreHtml;
+    if (info.score === null) {
+        scoreHtml = '<span class="score-chip" style="background:#90A4AE">未评估</span>';
+    } else {
+        const chipColor = info.solved ? '#4CAF50' : (info.score >= 7 ? '#2E7D32' : (info.score >= 4 ? '#F9A825' : '#9E9E9E'));
+        scoreHtml = '<span class="score-chip" style="background:' + chipColor + '">' + info.score + ' 分</span>';
+    }
+    el.innerHTML =
+        '<p><strong>算式：</strong>' + info.expr + '</p>' +
+        '<p><strong>当前状态：</strong>剩 ' + stateText(info.nums) + '</p>' +
+        '<p><strong>深度：</strong>第 ' + info.depth + ' 层</p>' +
+        '<p style="margin-top:4px;">' + scoreHtml + '</p>' +
+        '<p style="margin-top:4px;"><strong>评估理由：</strong>' + (info.reason || '尚未评估。点击「评估并剪枝」。') + '</p>';
+}
+
+// ===========================================
+// 核心操作：生成候选 / 评估剪枝
+// ===========================================
+function getK() {
+    return parseInt(document.getElementById('k-slider').value, 10);
+}
+
+function setStatus(html, color) {
+    const bar = document.getElementById('status-bar');
+    bar.style.borderLeftColor = color || '#3f51b5';
+    bar.innerHTML = html;
+}
+
+function expandNode(id) {
+    const info = nodeInfo[id];
+    if (!info || info.expanded || info.solved || info.depth >= MAX_DEPTH) return 0;
+    info.expanded = true;
+    expanded++;
+    const k = getK();
+    const moves = enumerateMoves(info.nums).slice(0, k);
+    const parentPos = network.getPositions([id])[id];
+    moves.forEach(function (mv, i) {
+        idCounter++;
+        const cid = 'n' + idCounter;
+        const x = parentPos.x + (i - (moves.length - 1) / 2) * 150;
+        const y = parentPos.y + 115;
+        const label = mv.expr + ' = ' + fmt(mv.val) + '\n剩 ' + stateText(mv.state);
+        nodes.add(visNode(cid, label, x, y, COLORS.uneval));
+        edges.add({ id: 'e_' + id + '_' + cid, from: id, to: cid });
+        const ev = evaluateMove(mv);
+        nodeInfo[cid] = {
+            nums: mv.state, expr: mv.expr + ' = ' + fmt(mv.val),
+            depth: info.depth + 1, parentId: id,
+            score: null, pendingScore: ev.score, reason: null, pendingReason: ev.reason,
+            solved: ev.solved, expanded: false
+        };
+        pendingEval.push(cid);
+        generated++;
+    });
+    network.fit({ animation: { duration: 200 } });
+    return moves.length;
+}
+
+function applyEvalColor(id) {
+    const info = nodeInfo[id];
+    if (info.solved) {
+        nodes.update({ id: id, color: { background: COLORS.solution.bg, border: COLORS.solution.border }, font: { color: COLORS.solution.font, size: 12, multi: true }, borderWidth: 4 });
+    } else if (info.score >= 7) {
+        nodes.update({ id: id, color: { background: COLORS.green.bg, border: COLORS.green.border }, font: { color: COLORS.green.font, size: 12, multi: true } });
+    } else if (info.score >= 4) {
+        nodes.update({ id: id, color: { background: COLORS.yellow.bg, border: COLORS.yellow.border }, font: { color: COLORS.yellow.font, size: 12, multi: true } });
+    } else {
+        // 剪枝：先染灰，300ms 后淡出移除
+        nodes.update({ id: id, color: { background: COLORS.grey.bg, border: COLORS.grey.border }, font: { color: COLORS.grey.font, size: 12, multi: true } });
+        pruned++;
+        setTimeout(function () {
+            if (nodeInfo[id]) {
+                edges.remove('e_' + info.parentId + '_' + id);
+                nodes.remove(id);
+                if (selectedId === id) { selectedId = 'root'; }
+                delete nodeInfo[id];
+            }
+        }, 300);
+        return;
+    }
+    if (!info.solved && info.depth < MAX_DEPTH) {
+        bfsQueue.push(id);
+    }
+}
+
+function evaluatePending() {
+    let solved = null;
+    let kept = 0, cut = 0;
+    pendingEval.forEach(function (id) {
+        const info = nodeInfo[id];
+        if (!info) return;
+        info.score = info.pendingScore;
+        info.reason = info.pendingReason;
+        if (info.score <= 3) cut++; else kept++;
+        applyEvalColor(id);
+        if (info.solved && !solved) solved = id;
+    });
+    pendingEval = [];
+    if (selectedId && nodeInfo[selectedId]) {
+        nodes.update({ id: selectedId, borderWidth: 3, color: { border: '#E65100' } });
+        showNodeDetail(selectedId);
+    }
+    if (solved) {
+        solvedFound = true;
+        highlightSolutionPath(solved);
+    }
+    return { solved: solved, kept: kept, cut: cut };
+}
+
+function highlightSolutionPath(solvedId) {
+    let cur = solvedId;
+    while (cur && cur !== 'root') {
+        const info = nodeInfo[cur];
+        edges.update({ id: 'e_' + info.parentId + '_' + cur, color: { color: '#2E7D32' }, width: 4 });
+        nodes.update({ id: cur, color: { background: COLORS.solution.bg, border: COLORS.solution.border }, font: { color: COLORS.solution.font, size: 12, multi: true } });
+        cur = info.parentId;
+    }
+    nodes.update({ id: 'root', color: { background: '#2E7D32', border: '#1B5E20' } });
+}
+
+function updateCounters() {
+    document.getElementById('c-generated').textContent = generated;
+    document.getElementById('c-pruned').textContent = pruned;
+    document.getElementById('c-expanded').textContent = expanded;
+    document.getElementById('c-tokens').textContent = generated * TOKENS_PER_NODE;
+}
+
+function setButtons(running) {
+    ['gen-btn', 'eval-btn', 'auto-btn', 'reset-btn', 'k-slider'].forEach(function (id) {
+        document.getElementById(id).disabled = running;
+    });
+}
+
+// ===========================================
+// 手动模式
+// ===========================================
+function onGenerate() {
+    stopAuto();
+    const info = nodeInfo[selectedId];
+    if (!info) { setStatus('请先点击选择一个节点。'); return; }
+    if (info.solved) { setStatus('该节点已经找到解，无需再扩展。'); return; }
+    if (info.expanded) { setStatus('该节点已展开过，请选择其他叶子节点（白色或未扩展的节点）。'); return; }
+    if (info.depth >= MAX_DEPTH) { setStatus('该节点已到最大深度（4 个数只剩 1 个结果），不能再扩展。'); return; }
+    if (info.score !== null && info.score <= 3) { setStatus('该节点已被剪枝，不能再扩展 —— 这就是剪枝节省 Token 的意义。'); return; }
+    const n = expandNode(selectedId);
+    updateCounters();
+    setStatus('已为选中节点生成 <strong>' + n + '</strong> 个候选（k=' + getK() + '）。点击「评估并剪枝」为它们打分。');
+}
+
+function onEvaluate() {
+    stopAuto();
+    if (pendingEval.length === 0) { setStatus('没有待评估的候选节点。先点击「生成候选」。'); return; }
+    const r = evaluatePending();
+    updateCounters();
+    if (r.solved) {
+        setStatus('<strong>搜索成功！</strong>绿色加粗路径就是解。本次共生成 ' + generated + ' 个节点，估算开销 ' + (generated * TOKENS_PER_NODE) + ' Token（非真实计费）。', '#2E7D32');
+    } else {
+        setStatus('评估完成：保留 <strong>' + r.kept + '</strong> 个，剪枝 <strong>' + r.cut + '</strong> 个。继续选中绿/黄节点展开下一层。');
+    }
+}
+
+// ===========================================
+// 自动搜索（广度优先）
+// ===========================================
+function autoStep() {
+    while (bfsQueue.length > 0) {
+        const head = bfsQueue[0];
+        const info = nodeInfo[head];
+        if (!info || info.expanded || info.solved || info.depth >= MAX_DEPTH) { bfsQueue.shift(); continue; }
+        break;
+    }
+    if (solvedFound) { finishAuto(true); return; }
+    if (bfsQueue.length === 0 || expanded >= MAX_EXPANSIONS) { finishAuto(false); return; }
+    const id = bfsQueue.shift();
+    selectNodeSilent(id);
+    expandNode(id);
+    const r = evaluatePending();
+    updateCounters();
+    if (r.solved) { finishAuto(true); return; }
+    setStatus('自动搜索中：已扩展 ' + expanded + '/' + MAX_EXPANSIONS + ' 个节点，队列中还有 ' + bfsQueue.length + ' 个待扩展……');
+}
+
+function selectNodeSilent(id) {
+    if (selectedId && nodeInfo[selectedId]) {
+        nodes.update({ id: selectedId, borderWidth: nodeInfo[selectedId].solved ? 4 : 2 });
+    }
+    selectedId = id;
+    if (nodeInfo[id]) {
+        nodes.update({ id: id, borderWidth: 3, color: { border: '#E65100' } });
+        showNodeDetail(id);
+    }
+}
+
+function startAuto() {
+    if (autoTimer) return;
+    setButtons(true);
+    setStatus('自动搜索开始：按广度优先策略逐层扩展（k=' + getK() + '）。');
+    autoTimer = setInterval(autoStep, 900);
+}
+
+function stopAuto() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; setButtons(false); }
+}
+
+function finishAuto(success) {
+    stopAuto();
+    if (success) {
+        setStatus('<strong>自动搜索成功！</strong>共生成 ' + generated + ' 个节点、剪枝 ' + pruned + ' 个，估算开销 ' + (generated * TOKENS_PER_NODE) + ' Token（非真实计费）。试试把 k 调小再搜一次，对比开销与成功率。', '#2E7D32');
+    } else {
+        setStatus('<strong>搜索失败：</strong>步数耗尽或队列清空，未找到解。小 k 容易漏掉关键分支 —— 把 k 调大再试，注意 Token 开销随之上升。', '#C62828');
+    }
+}
+
+// ===========================================
+// 重置：换一道随机题目
+// ===========================================
+function reset() {
+    stopAuto();
+    let next = Math.floor(Math.random() * PUZZLES.length);
+    if (PUZZLES.length > 1) {
+        while (next === currentPuzzle) { next = Math.floor(Math.random() * PUZZLES.length); }
+    }
+    currentPuzzle = next;
+    const puzzle = PUZZLES[currentPuzzle];
+    nodeInfo = {};
+    pendingEval = [];
+    bfsQueue = ['root'];
+    idCounter = 0;
+    generated = 1; pruned = 0; expanded = 0;
+    solvedFound = false;
+    nodes.clear();
+    edges.clear();
+    nodeInfo['root'] = { nums: puzzle.slice(), expr: '', depth: 0, parentId: null, score: null, reason: null, solved: false, expanded: false };
+    nodes.add(visNode('root', '题目\n' + stateText(puzzle) + ' → ' + TARGET, 0, -170, COLORS.root, 2));
+    selectedId = 'root';
+    updateCounters();
+    showNodeDetail('root');
+    network.fit({ animation: { duration: 300 } });
+    setStatus('新题目：<strong>' + stateText(puzzle) + ' → ' + TARGET + '</strong>。点击「生成候选」或「自动搜索」。');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    initializeNetwork();
+    document.getElementById('k-slider').addEventListener('input', function () {
+        document.getElementById('k-val').textContent = this.value;
+    });
+    document.getElementById('gen-btn').addEventListener('click', onGenerate);
+    document.getElementById('eval-btn').addEventListener('click', onEvaluate);
+    document.getElementById('auto-btn').addEventListener('click', startAuto);
+    document.getElementById('reset-btn').addEventListener('click', reset);
+    // 初始加载第一道题
+    const puzzle = PUZZLES[0];
+    nodeInfo['root'] = { nums: puzzle.slice(), expr: '', depth: 0, parentId: null, score: null, reason: null, solved: false, expanded: false };
+    nodes.add(visNode('root', '题目\n' + stateText(puzzle) + ' → ' + TARGET, 0, -170, COLORS.root, 2));
+    bfsQueue = ['root'];
+    updateCounters();
+    showNodeDetail('root');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "title": "智能体状态机交互图",
+  "description": "智能体状态机交互图",
+  "creator": "智能体编程 Agentic Programming",
+  "author": "《智能体编程》编写组",
+  "date": "2026-08-04",
+  "subject": [
+    "智能体编程 Agentic Programming"
+  ],
+  "type": "Interactive Simulation",
+  "format": "text/html",
+  "language": "en",
+  "rights": "CC BY-NC-SA 4.0",
+  "identifier": "agent-state-machine",
+  "library": "vis-network",
+  "canvasHeight": 540,
+  "bloomLevel": "TBD",
+  "bloomVerb": "TBD",
+  "completion_status": "scaffold",
+  "chapter_number": 9,
+  "chapter_title": "单智能体架构 Agent Architecture",
+  "chapter_dir": "09-agent-architecture",
+  "chapter_rel_dir": "chapters/09-agent-architecture"
+}

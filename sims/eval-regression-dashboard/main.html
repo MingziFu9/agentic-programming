@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- CANVAS_HEIGHT: 500 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评估回归看板</title>
+    <script src="../lib/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+        }
+        #container {
+            width: 100%;
+            max-width: 880px;
+            height: 500px;
+            margin: 0 auto;
+            padding: 8px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        h1 { font-size: 18px; color: #3949ab; display: inline; }
+        .subtitle { font-size: 12px; color: #6c757d; margin-top: 1px; }
+        #chart-wrap {
+            position: relative;
+            height: 258px;
+            flex: none;
+            border: 1px solid #e3e6ee;
+            border-radius: 6px;
+            padding: 4px;
+        }
+        #ctrl-row {
+            flex: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            color: #6c757d;
+            padding: 0 2px;
+        }
+        .switch { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; color: #343a40; font-weight: 600; }
+        .switch input { accent-color: #fb8c00; width: 15px; height: 15px; cursor: pointer; }
+        #bottom-row {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            gap: 10px;
+        }
+        #detail {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #e3e6ee;
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: #fafbfe;
+            overflow-y: auto;
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+        #detail .d-ver { font-size: 13.5px; font-weight: 700; color: #343a40; }
+        #detail .d-change {
+            display: inline-block;
+            background: #3949ab;
+            color: #fff;
+            font-size: 11px;
+            padding: 1px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+        }
+        #detail .d-metrics { margin: 4px 0; color: #495057; }
+        #detail .d-metrics b.cov { color: #4682b4; }
+        #detail .d-metrics b.acc { color: #006400; }
+        #detail .d-metrics b.cost { color: #dc143c; }
+        #detail .placeholder { color: #6c757d; text-align: center; padding-top: 36px; }
+        #radar-panel {
+            display: none;
+            flex: 0 0 250px;
+            border: 1px solid #e3e6ee;
+            border-radius: 6px;
+            padding: 4px;
+            position: relative;
+            background: #fff;
+        }
+        #radar-panel.show { display: block; }
+        #radar-panel .r-title {
+            position: absolute;
+            top: 4px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 11.5px;
+            color: #6c757d;
+            z-index: 2;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div>
+            <h1>评估回归看板</h1>
+            <div class="subtitle">智能体从 v0.1 到 v1.0 的迭代复盘：覆盖率、准确率与成本的联动（成本为归一化示意值，v0.1 = 100%）。</div>
+        </div>
+        <div id="chart-wrap"><canvas id="chart"></canvas></div>
+        <div id="ctrl-row">
+            <span>点击任一版本节点，查看该版本变更的因果分析；图例可点击切换序列显隐。</span>
+            <label class="switch">
+                <input type="checkbox" id="compareToggle">
+                <span>对比模式：v0.1 vs 当前版本</span>
+            </label>
+        </div>
+        <div id="bottom-row">
+            <div id="detail"><div class="placeholder">尚未选择版本。点击上方折线图中的版本节点。</div></div>
+            <div id="radar-panel">
+                <div class="r-title">v0.1 vs v1.0（成本轴越靠外成本越高）</div>
+                <canvas id="radar"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // CANVAS_HEIGHT: 500
+    const CANVAS_HEIGHT = 500;
+
+    const COV_COLOR = '#4682b4';   // 学习图谱 FUND SteelBlue
+    const ACC_COLOR = '#006400';   // 学习图谱 PROMPT DarkGreen
+    const COST_COLOR = '#dc143c';  // 学习图谱 EVAL Crimson
+
+    // 九个版本的迭代记录（教学示意数据）
+    const VERSIONS = [
+        { v: 'v0.1', tag: '基线',        change: '单一 Prompt + 3 个工具', cov: 55, acc: 78, cost: 100,
+          why: '基线版本。系统提示词简略，工具描述只有函数签名，模型经常漏调工具，主题覆盖率仅 55%。' },
+        { v: 'v0.2', tag: '角色约束',    change: '补充系统提示词中的角色与约束', cov: 61, acc: 80, cost: 102,
+          why: '明确角色与输出约束后，离题回复减少，覆盖率 +6；提示词略长，成本基本持平（+2%）。' },
+        { v: 'v0.3', tag: '接入 RAG',    change: '接入 RAG 检索产品文档', cov: 68, acc: 85, cost: 118,
+          why: '回答有了文档依据，事实准确率 +5；但检索片段注入使平均上下文变长，成本 +16%。' },
+        { v: 'v0.4', tag: '重写工具描述', change: '重写工具描述（用途、参数、使用时机）', cov: 78, acc: 86, cost: 104,
+          why: '关键一跳：误调用与漏调用大幅减少，覆盖率 +10；无效调用减少使成本回落 12%。零模型费用改动换来最大单项收益——上下文与工具工程的杠杆。' },
+        { v: 'v0.5', tag: 'Few-shot',   change: '增加 Few-shot 轨迹示例', cov: 81, acc: 88, cost: 110,
+          why: '示例稳定了 ReAct 输出格式，覆盖率 +3、准确率 +2；示例本身占用 Token，成本小幅上升。' },
+        { v: 'v0.6', tag: '升级旗舰模型', change: '升级为旗舰模型', cov: 83, acc: 91, cost: 186,
+          why: '推理能力更强，准确率 +3、覆盖率 +2；但单价约为原模型 6 倍，成本 +69%。收益/成本比远低于 v0.4 的重写工具描述。' },
+        { v: 'v0.7', tag: '校验与重试',  change: '引入结果校验与重试', cov: 84, acc: 93, cost: 198,
+          why: '校验-重试拦截了部分幻觉输出，准确率 +2；重试带来额外调用，成本达到峰值 198%。' },
+        { v: 'v0.8', tag: '精简上下文',  change: '精简上下文、压缩历史', cov: 85, acc: 93, cost: 148,
+          why: '历史压缩与上下文精简直接削减输入 Token，成本 -25%，两项质量指标无损。' },
+        { v: 'v0.9', tag: '缓存批处理',  change: '工具调用缓存与批处理', cov: 86, acc: 94, cost: 122,
+          why: '缓存命中与批处理减少重复调用，成本 -18%，指标持平微升。' },
+        { v: 'v1.0', tag: '冻结发布',    change: '冻结配置、灰度发布', cov: 87, acc: 94, cost: 120,
+          why: '冻结最优配置并灰度上线，质量与成本均稳定。复盘结论：最大收益来自 v0.4 的工具工程，而非 v0.6 的换模型。' }
+    ];
+
+    let selectedIdx = -1;
+    let radarChart = null;
+
+    // 自定义插件：在版本节点上方标注变更内容（afterDatasetsDraw，避免压住 tooltip）
+    const versionTagPlugin = {
+        id: 'versionTags',
+        afterDatasetsDraw: function(chart) {
+            const xScale = chart.scales.x;
+            const area = chart.chartArea;
+            const g = chart.ctx;
+            g.save();
+            g.font = '10px "Segoe UI", "Microsoft YaHei", sans-serif';
+            g.textBaseline = 'middle';
+            VERSIONS.forEach((d, i) => {
+                const x = xScale.getPixelForValue(i);
+                const row = i % 2;
+                const y = area.top - 28 + row * 13;
+                g.strokeStyle = 'rgba(0,0,0,0.18)';
+                g.lineWidth = 1;
+                g.beginPath();
+                g.moveTo(x, y + 6);
+                g.lineTo(x, area.top - 2);
+                g.stroke();
+                g.fillStyle = (i === selectedIdx) ? '#fb8c00' : '#6c757d';
+                // 首尾标签向内对齐，避免溢出绘图区
+                g.textAlign = i === 0 ? 'left' : (i === VERSIONS.length - 1 ? 'right' : 'center');
+                g.fillText(d.tag, x, y);
+            });
+            g.restore();
+        }
+    };
+
+    function pointRadii() {
+        return VERSIONS.map((_, i) => i === selectedIdx ? 7 : 4);
+    }
+
+    const chart = new Chart(document.getElementById('chart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: VERSIONS.map(d => d.v),
+            datasets: [
+                { label: '主题覆盖率', data: VERSIONS.map(d => d.cov),
+                  borderColor: COV_COLOR, backgroundColor: COV_COLOR,
+                  borderWidth: 2, tension: 0.25, pointRadius: pointRadii(), pointHoverRadius: 7 },
+                { label: '事实准确率', data: VERSIONS.map(d => d.acc),
+                  borderColor: ACC_COLOR, backgroundColor: ACC_COLOR,
+                  borderWidth: 2, tension: 0.25, pointRadius: pointRadii(), pointHoverRadius: 7 },
+                { label: '单周成本（归一化）', data: VERSIONS.map(d => d.cost),
+                  borderColor: COST_COLOR, backgroundColor: COST_COLOR,
+                  borderWidth: 2, borderDash: [6, 3], tension: 0.25, pointRadius: pointRadii(), pointHoverRadius: 7 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 250 },
+            layout: { padding: { top: 34 } },
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                y: {
+                    min: 0, max: 210,
+                    title: { display: true, text: '百分比（%）', font: { size: 12 } },
+                    grid: { color: 'rgba(0,0,0,0.06)' }
+                }
+            },
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 12 } } },
+                tooltip: {
+                    callbacks: {
+                        title: items => {
+                            const d = VERSIONS[items[0].dataIndex];
+                            return d.v + '：' + d.change;
+                        },
+                        label: item => item.dataset.label + '：' + item.parsed.y + '%'
+                    }
+                }
+            },
+            onClick: (e) => {
+                const pts = chart.getElementsAtEventForMode(e, 'nearest', { intersect: false }, true);
+                if (pts.length > 0) {
+                    selectedIdx = pts[0].index;
+                    chart.data.datasets.forEach(ds => { ds.pointRadius = pointRadii(); });
+                    chart.update();
+                    renderDetail(selectedIdx);
+                }
+            }
+        },
+        plugins: [versionTagPlugin]
+    });
+
+    function renderDetail(i) {
+        const d = VERSIONS[i];
+        const prev = i > 0 ? VERSIONS[i - 1] : null;
+        function delta(cur, old, name) {
+            if (!old) return '';
+            const diff = cur - old;
+            const sign = diff > 0 ? '+' : '';
+            return '（较 ' + prev.v + ' ' + sign + diff + '%）';
+        }
+        document.getElementById('detail').innerHTML =
+            '<span class="d-ver">' + d.v + '</span><span class="d-change">' + d.change + '</span>' +
+            '<div class="d-metrics">覆盖率 <b class="cov">' + d.cov + '%</b>' + delta(d.cov, prev && prev.cov) +
+            '　准确率 <b class="acc">' + d.acc + '%</b>' + delta(d.acc, prev && prev.acc) +
+            '　成本 <b class="cost">' + d.cost + '%</b>' + delta(d.cost, prev && prev.cost) + '</div>' +
+            '<div>因果分析：' + d.why + '</div>';
+    }
+
+    // ---------- 对比模式：v0.1 vs 当前版本雷达图 ----------
+    function toggleRadar(on) {
+        const panel = document.getElementById('radar-panel');
+        panel.classList.toggle('show', on);
+        if (on && !radarChart) {
+            const a = VERSIONS[0], b = VERSIONS[VERSIONS.length - 1];
+            radarChart = new Chart(document.getElementById('radar').getContext('2d'), {
+                type: 'radar',
+                data: {
+                    labels: ['主题覆盖率', '事实准确率', '单周成本（归一化）'],
+                    datasets: [
+                        { label: a.v, data: [a.cov, a.acc, a.cost],
+                          borderColor: '#9370db', backgroundColor: 'rgba(147,112,219,0.18)', pointBackgroundColor: '#9370db' },
+                        { label: b.v, data: [b.cov, b.acc, b.cost],
+                          borderColor: '#fb8c00', backgroundColor: 'rgba(251,140,0,0.18)', pointBackgroundColor: '#fb8c00' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { r: { min: 0, max: 200, ticks: { display: false }, pointLabels: { font: { size: 11 } } } },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                        tooltip: { callbacks: { label: item => item.dataset.label + '：' + item.parsed.r + '%' } }
+                    }
+                }
+            });
+        }
+        chart.resize();
+        if (radarChart) radarChart.resize();
+    }
+    document.getElementById('compareToggle').addEventListener('change', function () {
+        toggleRadar(this.checked);
+    });
+
+    window.addEventListener('resize', () => {
+        chart.resize();
+        if (radarChart) radarChart.resize();
+    });
+    </script>
+</body>
+</html>

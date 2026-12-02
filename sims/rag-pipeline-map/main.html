@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG 双管道全景图</title>
+    <script src="../lib/vis-network.min.js"></script>
+    <link rel="stylesheet" href="../lib/vis-network.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif; background-color: #f4f6fb; }
+        .container { position: relative; width: 100%; height: 540px; overflow: hidden; }
+        #network { width: 100%; height: 100%; background-color: #f4f6fb; }
+
+        .title {
+            position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+            font-size: 19px; font-weight: bold; color: #1a2340;
+            background: rgba(244,246,251,0.9); padding: 2px 14px; border-radius: 6px; z-index: 10;
+            white-space: nowrap;
+        }
+
+        .legend {
+            position: absolute; top: 40px; left: 10px; padding: 6px 10px;
+            background: rgba(255,255,255,0.95); border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.12); z-index: 10;
+            max-width: calc(100% - 330px);
+            display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px;
+        }
+        .legend-item { display: flex; align-items: center; margin: 2px 0; font-size: 12px; color: #333; white-space: nowrap; }
+        .legend-color { width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; border: 2px solid #555; flex: none; }
+        .legend-hint { font-size: 11px; color: #777; margin-top: 3px; line-height: 1.4; flex-basis: 100%; }
+
+        .right-panel {
+            position: absolute; top: 44px; right: 10px; width: 300px;
+            display: flex; flex-direction: column; gap: 10px; z-index: 10;
+        }
+        .controls {
+            display: flex; gap: 8px; background: rgba(255,255,255,0.95);
+            padding: 10px 12px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+        }
+        .btn {
+            padding: 8px 14px; font-size: 13px; font-weight: bold; border: none;
+            border-radius: 6px; cursor: pointer; transition: background 0.2s;
+        }
+        .btn-primary { background-color: #3f51b5; color: #fff; }
+        .btn-primary:hover { background-color: #303f9f; }
+        .btn-secondary { background-color: #757575; color: #fff; }
+        .btn-secondary:hover { background-color: #616161; }
+        .btn-small { padding: 6px 10px; font-size: 12px; margin-right: 6px; margin-top: 6px; }
+
+        .info-panel {
+            background: rgba(255,255,255,0.95); border-radius: 8px; padding: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.12); font-size: 13px; line-height: 1.55;
+            color: #333; max-height: 360px; overflow-y: auto;
+        }
+        .info-panel h3 { font-size: 15px; color: #3f51b5; margin-bottom: 6px; }
+        .info-panel .field { margin-bottom: 7px; }
+        .info-panel .label { font-weight: bold; color: #555; }
+        .info-panel .quiz-symptom {
+            padding: 8px 10px; background: #fff3e0; border-left: 3px solid #F57C00;
+            border-radius: 4px; margin-bottom: 8px; font-size: 13px;
+        }
+        .info-panel .verdict-right { color: #2e7d32; font-weight: bold; }
+        .info-panel .verdict-wrong { color: #c62828; font-weight: bold; }
+        .info-placeholder { color: #888; font-size: 12px; }
+
+        .hover-tip {
+            position: absolute; bottom: 10px; left: 10px; max-width: 55%;
+            background: rgba(26,35,64,0.92); color: #fff; padding: 7px 12px; border-radius: 8px;
+            font-size: 12px; line-height: 1.5; z-index: 10; display: none;
+        }
+
+        @media (max-width: 640px) {
+            .title { font-size: 15px; }
+            .legend { max-width: calc(100% - 240px); padding: 5px 8px; }
+            .legend-item { font-size: 10px; }
+            .right-panel { width: 210px; }
+            .btn { padding: 6px 10px; font-size: 12px; }
+            .hover-tip { max-width: 45%; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="network"></div>
+
+        <div class="title">RAG 双管道：离线索引 × 在线查询</div>
+
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color" style="background:#B8860B;"></div><span><strong>离线索引管道</strong>（上排）</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#4682B4;"></div><span><strong>在线查询管道</strong>（下排）</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#4caf50;"></div><span>演练答对</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#e53935;"></div><span>演练答错</span></div>
+            <div class="legend-hint">点击节点看职责 / 旋钮 / 小节 / 常见故障；悬停连线看流经的数据形态。</div>
+        </div>
+
+        <div class="right-panel">
+            <div class="controls">
+                <button class="btn btn-primary" id="quiz-btn">故障定位演练</button>
+                <button class="btn btn-secondary" id="clear-btn">清除高亮</button>
+            </div>
+            <div class="info-panel" id="info-panel">
+                <div class="info-placeholder">上排是离线索引管道，下排是在线查询管道，两条管道在“向量数据库”交汇。点击任一环节节点查看详情，或点击“故障定位演练”开始练习。</div>
+            </div>
+        </div>
+
+        <div class="hover-tip" id="hover-tip"></div>
+    </div>
+
+    <script>
+    // CANVAS_HEIGHT: 540
+    'use strict';
+    const CANVAS_HEIGHT = 540;
+
+    const TAXONOMY = {
+        FUND: '#4682B4', LLM: '#483D8B', PROMPT: '#006400', REASON: '#32CD32',
+        TOOL: '#FFD700', RAG: '#B8860B', CTX: '#F0E68C', MEM: '#008080',
+        ARCH: '#1E90FF', MULTI: '#87CEFA', EVAL: '#DC143C', SAFE: '#8B0000', CAP: '#9370DB'
+    };
+    const OFFLINE = TAXONOMY.RAG, ONLINE = TAXONOMY.FUND;
+    const ORANGE = '#F57C00', GREEN = '#4caf50', RED = '#e53935';
+    const FONT = 'Segoe UI, Microsoft YaHei, Arial';
+
+    function isInIframe() {
+        try { return window.self !== window.top; } catch (e) { return true; }
+    }
+    const mouseNav = !isInIframe();
+
+    // ---------- 环节详情 ----------
+    const NODE_INFO = {
+        src:    { name: '文档源', duty: '从 PDF、Confluence、工单系统等来源加载原文（索引五步之 Load）。',
+                  knob: '来源连接器、增量同步频率、内容哈希', sec: '索引管道：把文档变成可检索的资产',
+                  fault: '源文档更新后索引未同步，检索到过期内容。' },
+        clean:  { name: '清洗', duty: '去掉页眉页脚、导航栏、乱码，修复 PDF 提取的断行（Clean）。',
+                  knob: '清洗规则与正则、断行修复策略', sec: '索引管道：把文档变成可检索的资产',
+                  fault: '噪声进入文本块，污染嵌入与检索结果。' },
+        chunk:  { name: '分块', duty: '把文档切成检索粒度合适的文本块（Chunk）。',
+                  knob: 'chunk_size、chunk_overlap、分块策略', sec: '分块：检索粒度的艺术 · 分块大小权衡',
+                  fault: 'chunk 太大稀释语义、太小切碎答案——“检索结果里没有正确块”常源于此。' },
+        embed:  { name: '嵌入', duty: '批量调用嵌入模型，把每个块编码成向量（Embed）。',
+                  knob: '嵌入模型选择、向量维度、批大小', sec: '嵌入：把语义变成几何',
+                  fault: '更换嵌入模型却未全量重建索引——不同模型的向量空间互不兼容。' },
+        vdb:    { name: '向量数据库', duty: '写入向量 + 原文 + 元数据（Upsert），在线按相似度检索。',
+                  knob: '索引类型（如 HNSW）、相似度度量、top_k', sec: '向量数据库：相似度搜索的工业实现',
+                  fault: '写入时漏存元数据（来源 URL、更新时间），引用追踪与权限过滤全部失效。' },
+        q:      { name: '用户问题', duty: '用户的原始输入，往往与文档措辞存在落差。',
+                  knob: '——（本环节的产物是下游改写的输入）', sec: '查询侧三件套：改写、混合检索、重排序',
+                  fault: '口语化表达、指代省略，直接检索命中率差。' },
+        rewrite:{ name: '查询改写', duty: '检索前先用 LLM 把原始输入改写成更适合检索的形式。',
+                  knob: '改写策略（指代补全 / Multi-Query / HyDE）、改写模型温度', sec: '查询改写（Query Rewriting）',
+                  fault: '改写“润色”过度，把用户的真实意图改没了。' },
+        hybrid: { name: '混合检索', duty: '向量路召回语义相关 + 关键词路（BM25）召回字面精确，RRF 融合排序。',
+                  knob: '两路召回数量、RRF 平滑常数 k、融合权重', sec: '混合检索（Hybrid Search）',
+                  fault: '只用向量检索时，错误码、订单号等精确字符串召回为零。' },
+        rerank: { name: '重排序', duty: '用更强的模型对候选块精排，把最相关的顶到最前面。',
+                  knob: '重排模型、候选数 N、截断阈值', sec: '重排序（Reranking）',
+                  fault: '正确块排名靠后被截断，根本没进模型上下文。' },
+        gen:    { name: '接地生成', duty: '让 LLM 只依据检索到的材料生成回答，并逐条标注引用。',
+                  knob: '接地提示词模板、引用格式、材料不足时的拒答策略', sec: '接地与引用追踪',
+                  fault: '提示词未约束接地，模型凭记忆“补全”，产生幻觉。' },
+        ans:    { name: '带引用的答案', duty: '最终输出：每个关键声明都可溯源到具体文档块。',
+                  knob: '引用展示格式、引用编号与来源的对齐校验', sec: '接地与引用追踪',
+                  fault: '引用编号与来源对不上——回溯写入环节的元数据与生成环节的引用对齐。' }
+    };
+
+    // ---------- 故障定位演练题库 ----------
+    const QUIZ = [
+        { symptom: '用户问的问题答案明明在文档里，但检索结果里就是没有正确的块——答案总被切成两半。',
+          answer: 'chunk',
+          why: '分块粒度不当会把答案切碎到不同的块里，每个块都“差点意思”。调 chunk_size 与 chunk_overlap，见“分块大小权衡”。' },
+        { symptom: '搜索错误码 ERR-4521 什么结果都返回不了，但普通语义的提问检索完全正常。',
+          answer: 'hybrid',
+          why: '精确字符串是向量检索的盲区，错误码的意义完全由字面决定。应启用混合检索，让关键词路（BM25）负责字面匹配。' },
+        { symptom: '多轮对话里用户接着问“那上海呢？”，系统什么都检索不到。',
+          answer: 'rewrite',
+          why: '这是指代与省略问题：单独的“那上海呢？”没有可嵌入的语义。查询改写应结合对话历史补全为完整问题。' },
+        { symptom: 'PDF 文档的检索结果里全是页眉页脚、导航栏文字和乱码。',
+          answer: 'clean',
+          why: '清洗环节没有去除 PDF 提取的噪声，噪声块被正常嵌入并参与检索。修清洗规则、重新索引。' },
+        { symptom: '团队把嵌入模型从 A 换成 B 之后，检索质量突然全面崩塌。',
+          answer: 'embed',
+          why: '不同嵌入模型产出的向量空间互不兼容。换模型必须全量重建索引，并把模型版本写进元数据或分 collection 存放。' },
+        { symptom: '答案里的引用链接打不开、出处对不上，溯源功能形同虚设。',
+          answer: 'vdb',
+          why: '引用追踪依赖写入向量数据库时随存的元数据（来源 URL、标题、更新时间）。索引时省掉的元数据，上线后要加倍补回来。' },
+        { symptom: '正确的块其实被召回了，但排在第 30 名，没进模型上下文。',
+          answer: 'rerank',
+          why: '召回粗排把正确块埋在了后面。重排序用更强的模型对候选精排，把最相关的顶进 Top-K。' },
+        { symptom: '模型言之凿凿地回答了检索材料里根本没有的内容。',
+          answer: 'gen',
+          why: '生成环节没有接地：提示词必须约束模型只依据给定材料回答，材料不足时明示拒答，并逐条标注引用。' }
+    ];
+
+    // ---------- 图数据 ----------
+    const nodeData = [
+        // 上排：离线索引管道
+        { id: 'src',    label: '文档源',     x: -420, y: -165, c: OFFLINE },
+        { id: 'clean',  label: '清洗',       x: -260, y: -165, c: OFFLINE },
+        { id: 'chunk',  label: '分块',       x: -100, y: -165, c: OFFLINE },
+        { id: 'embed',  label: '嵌入',       x: 60,   y: -165, c: OFFLINE },
+        { id: 'vdb',    label: '向量数据库', x: 230,  y: -165, c: OFFLINE, shape: 'database' },
+        // 下排：在线查询管道
+        { id: 'q',      label: '用户问题',   x: -420, y: 165,  c: ONLINE },
+        { id: 'rewrite',label: '查询改写',   x: -240, y: 165,  c: ONLINE },
+        { id: 'hybrid', label: '混合检索',   x: 230,  y: 170,  c: ONLINE },
+        { id: 'rerank', label: '重排序',     x: 365,  y: 165,  c: ONLINE },
+        { id: 'gen',    label: '接地生成',   x: 500,  y: 165,  c: ONLINE },
+        { id: 'ans',    label: '带引用的\n答案', x: 640, y: 165, c: ONLINE }
+    ];
+
+    const edgeData = [
+        { id: 'e1', from: 'src',    to: 'clean',  shape: '原始文档文本（含页眉页脚、乱码、断行等噪声）' },
+        { id: 'e2', from: 'clean',  to: 'chunk',  shape: '清洗后的纯文本' },
+        { id: 'e3', from: 'chunk',  to: 'embed',  shape: '编号后的文本块列表' },
+        { id: 'e4', from: 'embed',  to: 'vdb',    label: 'Upsert 写入', shape: '（文本块, 向量, 元数据）三元组，按内容哈希幂等 Upsert' },
+        { id: 'e5', from: 'q',      to: 'rewrite', shape: '原始查询字符串（可能口语化、带指代）' },
+        { id: 'e6', from: 'rewrite',to: 'hybrid', shape: '改写后的一个或多个检索查询（补全 / Multi-Query / HyDE）' },
+        { id: 'e7', from: 'hybrid', to: 'rerank', shape: '向量路 + 关键词路召回、RRF 融合后的候选块列表' },
+        { id: 'e8', from: 'rerank', to: 'gen',    shape: '精排后的 Top-K 文本块' },
+        { id: 'e9', from: 'gen',    to: 'ans',    shape: '仅基于检索材料生成、逐条标注引用的回答' },
+        { id: 'e10', from: 'vdb',   to: 'hybrid', label: '离线写入 /\n在线读取', dashes: true,
+          shape: '离线写入的向量与元数据；在线按查询向量做相似度读取' }
+    ];
+
+    let nodes, edges, network;
+    const baseStyle = {};
+
+    function buildData() {
+        nodes = new vis.DataSet(nodeData.map(n => ({
+            id: n.id, label: n.label, x: n.x, y: n.y,
+            shape: n.shape || 'box', margin: 10,
+            color: { background: n.c, border: '#444444',
+                     highlight: { background: n.c, border: ORANGE },
+                     hover: { background: n.c, border: ORANGE } },
+            font: { color: '#ffffff', size: 15, face: FONT, multi: true },
+            borderWidth: 2.5,
+            shadow: { enabled: true, color: 'rgba(0,0,0,0.2)', size: 5, x: 2, y: 2 }
+        })));
+        edges = new vis.DataSet(edgeData.map(e => ({
+            id: e.id, from: e.from, to: e.to, label: e.label || '',
+            dashes: !!e.dashes, width: 2.2,
+            color: { color: e.dashes ? '#8D6E63' : '#546E7A', highlight: ORANGE, hover: ORANGE },
+            font: { size: 12, color: '#4E342E', background: 'rgba(244,246,251,0.9)', strokeWidth: 0 },
+            smooth: { type: 'curvedCW', roundness: e.dashes ? 0 : 0.08 },
+            arrows: { to: { enabled: true, scaleFactor: 1.1 } },
+            title: e.shape
+        })));
+        nodes.forEach(n => { baseStyle[n.id] = { bg: n.color.background, border: n.color.border }; });
+    }
+
+    // ---------- 高亮工具 ----------
+    function paintNode(id, bg, border, bw, fontColor) {
+        nodes.update({ id: id,
+            color: { background: bg, border: border,
+                     highlight: { background: bg, border: border },
+                     hover: { background: bg, border: border } },
+            borderWidth: bw,
+            font: { color: fontColor || '#ffffff', size: 15, face: FONT, multi: true } });
+    }
+    function resetNode(id) {
+        const b = baseStyle[id];
+        nodes.update({ id: id, margin: 10 });
+        paintNode(id, b.bg, b.border, 2.5, '#ffffff');
+    }
+    function resetAllVisuals() {
+        Object.keys(baseStyle).forEach(resetNode);
+        edges.getIds().forEach(id => {
+            const e = edgeData.find(x => x.id === id);
+            edges.update({ id: id, width: 2.2,
+                color: { color: e.dashes ? '#8D6E63' : '#546E7A', highlight: ORANGE, hover: ORANGE } });
+        });
+    }
+    // 点击节点：放大 + 高亮上下游边
+    function emphasizeNode(id) {
+        resetAllVisuals();
+        const b = baseStyle[id];
+        nodes.update({ id: id, margin: 15,
+            color: { background: b.bg, border: ORANGE,
+                     highlight: { background: b.bg, border: ORANGE },
+                     hover: { background: b.bg, border: ORANGE } },
+            borderWidth: 5,
+            font: { color: '#ffffff', size: 17, face: FONT, multi: true } });
+        edgeData.forEach(e => {
+            if (e.from === id || e.to === id) {
+                edges.update({ id: e.id, width: 4,
+                    color: { color: ORANGE, highlight: ORANGE, hover: ORANGE } });
+            }
+        });
+    }
+
+    // ---------- 信息面板 ----------
+    function showNodeInfo(id) {
+        const i = NODE_INFO[id];
+        if (!i) return;
+        document.getElementById('info-panel').innerHTML =
+            '<h3>' + i.name + '</h3>' +
+            '<div class="field"><span class="label">职责：</span>' + i.duty + '</div>' +
+            '<div class="field"><span class="label">关键旋钮：</span><code>' + i.knob + '</code></div>' +
+            '<div class="field"><span class="label">本章小节：</span>' + i.sec + '</div>' +
+            '<div class="field"><span class="label">常见故障：</span>' + i.fault + '</div>';
+    }
+    function showPlaceholder() {
+        document.getElementById('info-panel').innerHTML =
+            '<div class="info-placeholder">上排是离线索引管道，下排是在线查询管道，两条管道在“向量数据库”交汇。点击任一环节节点查看详情，或点击“故障定位演练”开始练习。</div>';
+    }
+
+    // ---------- 故障定位演练 ----------
+    let quiz = { active: false, answerId: null, lastIdx: -1 };
+    let flashTimer = null;
+
+    function stopFlash() {
+        if (flashTimer) { clearInterval(flashTimer); flashTimer = null; }
+    }
+    function flashNode(id) {
+        stopFlash();
+        let on = false;
+        flashTimer = setInterval(() => {
+            on = !on;
+            if (on) { paintNode(id, '#fff59d', ORANGE, 5, '#4E342E'); }
+            else { resetNode(id); }
+        }, 350);
+    }
+
+    function startQuiz() {
+        stopFlash();
+        resetAllVisuals();
+        let idx;
+        do { idx = Math.floor(Math.random() * QUIZ.length); } while (idx === quiz.lastIdx && QUIZ.length > 1);
+        quiz = { active: true, answerId: QUIZ[idx].answer, lastIdx: idx };
+        document.getElementById('quiz-btn').disabled = true;
+        document.getElementById('info-panel').innerHTML =
+            '<h3>故障定位演练</h3>' +
+            '<div class="quiz-symptom"><span class="label">症状：</span>' + QUIZ[idx].symptom + '</div>' +
+            '<div class="field">请点击图中你认为出问题的环节节点。</div>';
+    }
+
+    function answerQuiz(pickedId) {
+        const q = QUIZ[quiz.lastIdx];
+        const right = pickedId === q.answer;
+        quiz.active = false;
+        document.getElementById('quiz-btn').disabled = false;
+        if (right) {
+            paintNode(pickedId, GREEN, '#2e7d32', 4, '#ffffff');
+        } else {
+            paintNode(pickedId, RED, '#b71c1c', 4, '#ffffff');
+            flashNode(q.answer);
+        }
+        document.getElementById('info-panel').innerHTML =
+            '<h3>故障定位演练</h3>' +
+            '<div class="quiz-symptom"><span class="label">症状：</span>' + q.symptom + '</div>' +
+            '<div class="field ' + (right ? 'verdict-right' : 'verdict-wrong') + '">' +
+                (right ? '判定：正确！就是「' + NODE_INFO[q.answer].name + '」环节。'
+                       : '判定：不对。正确环节是「' + NODE_INFO[q.answer].name + '」（闪烁的节点），你选了「' + NODE_INFO[pickedId].name + '」。') +
+            '</div>' +
+            '<div class="field"><span class="label">解析：</span>' + q.why + '</div>' +
+            '<button class="btn btn-primary btn-small" data-action="next">再来一题</button>' +
+            '<button class="btn btn-secondary btn-small" data-action="exit">退出演练</button>';
+    }
+
+    function exitQuiz() {
+        stopFlash();
+        quiz.active = false;
+        document.getElementById('quiz-btn').disabled = false;
+        resetAllVisuals();
+        showPlaceholder();
+    }
+
+    // ---------- 视图：把可见图形精确装进"减去图例/面板/标题后的空闲矩形" ----------
+    function refreshView() {
+        if (!network) return;
+        const container = document.querySelector('.container');
+        const W = container.clientWidth, H = container.clientHeight;
+        const legend = document.querySelector('.legend');
+        const panel = document.querySelector('.right-panel');
+        const title = document.querySelector('.title');
+        const leftR = 16; // 图例在顶部横条，不占左侧
+        const rightR = (panel ? panel.offsetWidth : 0) + 16;
+        const topR = (title ? title.offsetHeight + 8 : 38) + (legend ? legend.offsetHeight : 0) + 14;
+        const bottomR = 16;
+        // 自行计算可见节点的包围盒（避开对全图无效的 API 调用）
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        const positions = network.getPositions();
+        nodes.forEach(n => {
+            if (n.hidden) { return; }
+            const p = positions[n.id];
+            if (!p) { return; }
+            minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+            minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+        });
+        if (!isFinite(minX)) { return; }
+        const PAD_X = 75, PAD_Y = 45; // 节点盒半宽/半高的保守外扩
+        minX -= PAD_X; maxX += PAD_X; minY -= PAD_Y; maxY += PAD_Y;
+        const usableW = Math.max(W - leftR - rightR, 100);
+        const usableH = Math.max(H - topR - bottomR, 100);
+        const scale = Math.min(usableW / (maxX - minX), usableH / (maxY - minY), 1.15);
+        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+        const targetX = leftR + usableW / 2;
+        const targetY = topR + usableH / 2;
+        network.moveTo({
+            position: { x: cx - (targetX - W / 2) / scale, y: cy - (targetY - H / 2) / scale },
+            scale: scale,
+            animation: false
+        });
+    }
+
+    function initNetwork() {
+        buildData();
+        const options = {
+            layout: { improvedLayout: false },
+            physics: { enabled: false }, // 固定坐标，保证两排对齐
+            interaction: {
+                selectConnectedEdges: false,
+                hover: true,
+                dragNodes: false,
+                dragView: mouseNav,
+                zoomView: mouseNav,
+                navigationButtons: true,
+                keyboard: { enabled: true, bindToWindow: false, speed: { x: 10, y: 10, zoom: 0.02 } }
+            }
+        };
+        network = new vis.Network(document.getElementById('network'), { nodes, edges }, options);
+        network.once('afterDrawing', function () { refreshView(); });
+
+        network.on('click', function (params) {
+            if (params.nodes.length > 0) {
+                const id = params.nodes[0];
+                if (quiz.active) { answerQuiz(id); }
+                else { stopFlash(); showNodeInfo(id); emphasizeNode(id); }
+            }
+        });
+        network.on('hoverEdge', function (params) {
+            const e = edgeData.find(x => x.id === params.edge);
+            if (e) {
+                const tip = document.getElementById('hover-tip');
+                tip.textContent = '流经数据：' + e.shape;
+                tip.style.display = 'block';
+            }
+        });
+        network.on('blurEdge', function () {
+            document.getElementById('hover-tip').style.display = 'none';
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelector('.container').style.height = CANVAS_HEIGHT + 'px';
+        initNetwork();
+        document.getElementById('quiz-btn').addEventListener('click', startQuiz);
+        document.getElementById('clear-btn').addEventListener('click', function () {
+            stopFlash(); quiz.active = false;
+            document.getElementById('quiz-btn').disabled = false;
+            resetAllVisuals(); showPlaceholder();
+        });
+        document.getElementById('info-panel').addEventListener('click', function (ev) {
+            const a = ev.target && ev.target.dataset ? ev.target.dataset.action : null;
+            if (a === 'next') { startQuiz(); }
+            else if (a === 'exit') { exitQuiz(); }
+        });
+        let resizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () { network.redraw(); refreshView(); }, 150);
+        });
+    });
+    </script>
+</body>
+</html>

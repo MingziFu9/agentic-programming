@@ -1,0 +1,24 @@
+{
+  "title": "温度与 Top-P 采样模拟器",
+  "description": "温度与 Top-P 采样模拟器",
+  "creator": "智能体编程 Agentic Programming",
+  "author": "《智能体编程》编写组",
+  "date": "2026-08-04",
+  "subject": [
+    "智能体编程 Agentic Programming"
+  ],
+  "type": "Interactive Simulation",
+  "format": "text/html",
+  "language": "en",
+  "rights": "CC BY-NC-SA 4.0",
+  "identifier": "temperature-sampling-lab",
+  "library": "Chart.js",
+  "bloomLevel": "TBD",
+  "bloomVerb": "TBD",
+  "completion_status": "scaffold",
+  "chapter_number": 2,
+  "chapter_title": "大语言模型核心 LLM Core",
+  "chapter_dir": "02-llm-core",
+  "chapter_rel_dir": "chapters/02-llm-core",
+  "canvasHeight": 520
+}

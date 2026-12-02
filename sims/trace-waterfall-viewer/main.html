@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>执行轨迹瀑布图查看器 MicroSim (p5.js)</title>
+    <script src="../lib/p5.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif; background: #f8f9fa; }
+        main { position: relative; }
+        main button {
+            background: #3F51B5; color: white; border: none; border-radius: 4px;
+            padding: 4px 12px; font-size: 14px; cursor: pointer;
+        }
+        main button:hover { background: #303F9F; }
+        main select { font-size: 14px; padding: 3px 4px; }
+        #spanPanel {
+            display: none; position: absolute; right: 10px; top: 60px; width: 300px;
+            max-height: 350px; overflow-y: auto; background: white; z-index: 10;
+            border: 1px solid #3F51B5; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+            font-size: 13px;
+        }
+        #spanPanel .sp-head {
+            background: #3F51B5; color: white; padding: 8px 10px;
+            border-radius: 7px 7px 0 0; font-weight: 600; font-size: 14px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        #spanPanel .sp-close { cursor: pointer; font-weight: 400; padding: 0 4px; }
+        #spanPanel .sp-body { padding: 8px 10px; color: #333; }
+        #spanPanel .sp-row { margin-bottom: 6px; line-height: 1.45; }
+        #spanPanel .sp-key { color: #3F51B5; font-weight: 600; }
+        #spanPanel .sp-err { color: #DC143C; }
+        #spanPanel .sp-badge {
+            display: inline-block; color: white; border-radius: 3px;
+            padding: 1px 6px; font-size: 12px; margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div id="spanPanel"></div>
+    </main>
+<script>
+// 执行轨迹瀑布图查看器 trace-waterfall-viewer
+// 画布总高度（供 iframe 高度同步脚本读取）
+const CANVAS_HEIGHT = 540;
+const CONTROL_HEIGHT = 46;
+
+let canvasWidth = 400;
+let drawHeight = CANVAS_HEIGHT - CONTROL_HEIGHT; // 494
+let canvasHeight = CANVAS_HEIGHT;
+let margin = 10;
+let defaultTextSize = 14;
+let sliderLeftMargin = 210;
+
+const INDIGO = '#3F51B5';
+const INDIGO_DARK = '#303F9F';
+const ORANGE = '#FF9800';
+const CRIMSON = '#DC143C';
+
+// 学习图谱 13 色中的三色 + 错误色
+const TYPE_COLOR = { root: INDIGO, llm: 'darkslateblue', tool: 'gold', retriever: 'darkgoldenrod' };
+const TYPE_LABEL = { root: 'Agent 根 Span', llm: 'LLM Span', tool: 'Tool Span', retriever: 'Retriever Span' };
+const TYPE_TEXT = { root: 'white', llm: 'white', tool: 'black', retriever: 'white' };
+
+// 内置轨迹（嵌套 JSON，时间单位 ms）
+const TRACES = {
+  success: {
+    name: '成功任务：订单物流答复',
+    root: {
+      name: 'agent.run', type: 'root', start: 0, end: 2600, status: 'ok',
+      attrs: { '说明': '端到端智能体运行（根 Span）' },
+      children: [
+        { name: 'llm.plan', type: 'llm', start: 20, end: 320, tokens: 140, status: 'ok',
+          attrs: { '提示词摘要': '用户问订单 1024 到货时间，请规划查询步骤', '返回值摘要': '计划：查 orders → 查 shipments → 组织答复' } },
+        { name: 'tool.query_orders', type: 'tool', start: 320, end: 780, status: 'ok',
+          attrs: { '工具参数': 'query(orders, id=1024)', '返回值摘要': '{ item: 教材, status: 已发货 }' } },
+        { name: 'retriever.search', type: 'retriever', start: 780, end: 1380, status: 'ok',
+          attrs: { '工具参数': 'search("发货后物流时效说明")', '返回值摘要': '命中 3 条政策片段 (top_k=3)' } },
+        { name: 'llm.compose', type: 'llm', start: 1380, end: 2160, tokens: 520, status: 'ok',
+          attrs: { '提示词摘要': '基于订单状态与物流政策生成用户答复', '返回值摘要': '答复草稿（约 180 字）' } },
+        { name: 'tool.send_reply', type: 'tool', start: 2160, end: 2600, status: 'ok',
+          attrs: { '工具参数': 'send(user, reply)', '返回值摘要': '送达成功 msg_id=8842' } }
+      ]
+    }
+  },
+  recovery: {
+    name: '工具报错后恢复任务',
+    root: {
+      name: 'agent.run', type: 'root', start: 0, end: 3800, status: 'ok',
+      attrs: { '说明': '端到端智能体运行（根 Span），含一次工具失败与恢复' },
+      children: [
+        { name: 'llm.plan', type: 'llm', start: 20, end: 300, tokens: 130, status: 'ok',
+          attrs: { '提示词摘要': '用户问订单 1024 到货时间，请规划查询步骤', '返回值摘要': '计划：查 orders → 查 shipments → 组织答复' } },
+        { name: 'tool.query_orders', type: 'tool', start: 300, end: 680, status: 'error',
+          attrs: { '工具参数': 'query(orders, id=1024)', '错误信息': 'TimeoutError: 数据库连接超时 (300ms)' } },
+        { name: 'llm.retry_plan', type: 'llm', start: 680, end: 1180, tokens: 210, status: 'ok',
+          attrs: { '提示词摘要': '分析 TimeoutError，改用带重试参数的查询', '返回值摘要': '计划：retry=2, timeout=1000ms 后重试同一查询' } },
+        { name: 'tool.query_orders (重试)', type: 'tool', start: 1180, end: 1640, status: 'ok',
+          attrs: { '工具参数': 'query(orders, id=1024, retry=2)', '返回值摘要': '{ item: 教材, status: 已发货 }' } },
+        { name: 'retriever.search', type: 'retriever', start: 1640, end: 2200, status: 'ok',
+          attrs: { '工具参数': 'search("发货后物流时效说明")', '返回值摘要': '命中 3 条政策片段 (top_k=3)' } },
+        { name: 'llm.compose', type: 'llm', start: 2200, end: 3160, tokens: 540, status: 'ok',
+          attrs: { '提示词摘要': '基于订单状态与物流政策生成用户答复', '返回值摘要': '答复草稿（约 180 字）' } },
+        { name: 'tool.send_reply', type: 'tool', start: 3160, end: 3800, status: 'ok',
+          attrs: { '工具参数': 'send(user, reply)', '返回值摘要': '送达成功 msg_id=8842' } }
+      ]
+    }
+  }
+};
+
+// 状态
+let scriptKey = 'success';
+let spans = [];            // 扁平化 [{...,depth,dur}]
+let maxMs = 1;
+let bottleneckId = -1;
+let replayCount = 0;       // 已点亮 Span 数（默认全部）
+let zoom = 1;
+let offsetMs = 0;
+let pxPerMs = 0.1;
+let visibleMs = 1;
+let hoverSpan = null;
+let spanRects = [];        // 每帧记录已点亮 Span 的条形矩形
+let chartGeom = null;
+let panDrag = null;
+let mouseOverCanvas = false;
+let pulsePhase = 0;
+
+let replayBtn, resetBtn, zoomSlider, scriptSelect;
+
+function setup() {
+  updateCanvasSize();
+  const canvas = createCanvas(canvasWidth, canvasHeight);
+  canvas.parent(document.querySelector('main'));
+  canvas.mouseOver(() => mouseOverCanvas = true);
+  canvas.mouseOut(() => mouseOverCanvas = false);
+  textFont('Segoe UI, Microsoft YaHei, sans-serif');
+
+  const cy = drawHeight + 8;
+  replayBtn = createButton('单步回放');
+  replayBtn.position(10, cy);
+  replayBtn.parent(document.querySelector('main'));
+  replayBtn.mousePressed(replayStep);
+
+  resetBtn = createButton('重置');
+  resetBtn.position(96, cy);
+  resetBtn.parent(document.querySelector('main'));
+  resetBtn.mousePressed(() => loadTrace(scriptKey));
+
+  zoomSlider = createSlider(1, 4, 1, 0.25);
+  zoomSlider.position(sliderLeftMargin, cy + 4);
+  zoomSlider.parent(document.querySelector('main'));
+  zoomSlider.size(canvasWidth - sliderLeftMargin - 25);
+
+  scriptSelect = createSelect();
+  scriptSelect.position(canvasWidth - 235, 8);
+  scriptSelect.parent(document.querySelector('main'));
+  scriptSelect.option('成功任务', 'success');
+  scriptSelect.option('工具报错后恢复任务', 'recovery');
+  scriptSelect.selected('success');
+  scriptSelect.changed(() => loadTrace(scriptSelect.value()));
+
+  loadTrace('success');
+  describe('执行轨迹瀑布图查看器：横向瀑布图展示 Trace 中每个 Span 的起止时间与父子嵌套。LLM、Tool、Retriever 三类 Span 用不同颜色区分，错误 Span 标红。悬停查看摘要，点击查看完整属性，单步回放按时间轴逐个点亮 Span，缩放滑块调整时间轴比例，缩放后可拖拽平移。', LABEL);
+}
+
+// 嵌套 JSON → 扁平列表（depth 体现父子缩进）
+function flattenSpan(node, depth, out) {
+  out.push({
+    id: out.length, name: node.name, type: node.type,
+    start: node.start, end: node.end, dur: node.end - node.start,
+    tokens: node.tokens || null, status: node.status,
+    attrs: node.attrs || {}, depth: depth
+  });
+  for (const c of (node.children || [])) flattenSpan(c, depth + 1, out);
+}
+
+function loadTrace(key) {
+  scriptKey = key;
+  spans = [];
+  flattenSpan(TRACES[key].root, 0, spans);
+  maxMs = 0;
+  for (const s of spans) maxMs = Math.max(maxMs, s.end);
+  // 瓶颈 = 耗时最长的非根成功 Span
+  bottleneckId = -1;
+  let maxDur = 0;
+  for (const s of spans) {
+    if (s.type !== 'root' && s.status === 'ok' && s.dur > maxDur) { maxDur = s.dur; bottleneckId = s.id; }
+  }
+  replayCount = spans.length; // 默认全部点亮
+  zoom = 1; offsetMs = 0;
+  zoomSlider.value(1);
+  hoverSpan = null;
+  document.getElementById('spanPanel').style.display = 'none';
+}
+
+// 单步回放：从全部点亮状态重新开始，逐个点亮
+function replayStep() {
+  if (replayCount >= spans.length) replayCount = 1;
+  else replayCount++;
+  offsetMs = 0;
+}
+
+function draw() {
+  syncCanvasSize();
+  zoom = zoomSlider.value();
+
+  fill('aliceblue'); stroke('silver'); strokeWeight(1);
+  rect(0, 0, canvasWidth, drawHeight);
+  fill('white'); rect(0, drawHeight, canvasWidth, CONTROL_HEIGHT);
+
+  noStroke(); fill('black');
+  textAlign(CENTER, TOP); textSize(20); textStyle(BOLD);
+  text('执行轨迹瀑布图 Trace Waterfall', canvasWidth / 2, 6);
+  textStyle(NORMAL);
+
+  drawLegend();
+
+  // 图表几何
+  const chartX = margin, chartY = 58;
+  const chartW = canvasWidth - margin * 2;
+  const labelW = Math.min(200, chartW * 0.32);
+  const barsX = chartX + labelW + 12;
+  const barsW = chartX + chartW - barsX;
+  const rowH = 30, barH = 20;
+  const axisH = 26;
+  const chartH = Math.min(spans.length * rowH + axisH, drawHeight - chartY - 8);
+  chartGeom = { x: chartX, y: chartY, w: chartW, h: chartH, labelW: labelW, barsX: barsX, barsW: barsW, rowH: rowH, barH: barH };
+
+  // 时间轴归一化 + 缩放
+  pxPerMs = barsW / maxMs * zoom;
+  visibleMs = maxMs / zoom;
+  offsetMs = constrain(offsetMs, 0, Math.max(0, maxMs - visibleMs));
+
+  if (mouseOverCanvas) pulsePhase += 0.08;
+
+  // 图表底
+  fill('white'); stroke('silver');
+  rect(chartX, chartY, chartW, chartH, 4);
+
+  drawGridAndAxis();
+
+  // Span 行
+  spanRects = [];
+  hoverSpan = null;
+  for (let i = 0; i < spans.length && i < replayCount; i++) {
+    const s = spans[i];
+    const ry = chartY + i * rowH + (rowH - barH) / 2;
+    if (ry + barH > chartY + chartH - axisH + rowH / 2) break;
+    drawSpanRow(s, i, ry);
+  }
+  // 未点亮提示
+  if (replayCount < spans.length) {
+    noStroke(); fill('#999999'); textAlign(LEFT, CENTER); textSize(12);
+    const ny = chartY + replayCount * rowH + rowH / 2;
+    if (ny < chartY + chartH - axisH) text('… 还有 ' + (spans.length - replayCount) + ' 个 Span 待点亮（点「单步回放」）', chartX + 8, ny);
+  }
+
+  // 控制区标签
+  noStroke(); fill('black'); textAlign(LEFT, CENTER); textSize(14);
+  text('缩放: ' + zoom.toFixed(2) + 'x', sliderLeftMargin - 68, drawHeight + CONTROL_HEIGHT / 2);
+  noStroke(); fill('#666666'); textAlign(RIGHT, CENTER); textSize(13);
+  text('回放: ' + replayCount + '/' + spans.length + (zoom > 1 ? ' ｜ 图表区可拖拽平移' : ''), canvasWidth - 10, drawHeight + CONTROL_HEIGHT / 2);
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+
+  if (hoverSpan) drawSpanTooltip(hoverSpan);
+  cursor(hoverSpan ? HAND : ARROW);
+}
+
+function drawLegend() {
+  const items = [
+    ['Agent', TYPE_COLOR.root], ['LLM', TYPE_COLOR.llm], ['Tool', TYPE_COLOR.tool],
+    ['Retriever', TYPE_COLOR.retriever], ['错误', CRIMSON]
+  ];
+  let x = margin + 4;
+  const y = 36;
+  textSize(12);
+  for (const it of items) {
+    fill(it[1]); stroke('#999999'); strokeWeight(1);
+    rect(x, y, 14, 12, 2);
+    noStroke(); fill('#444444'); textAlign(LEFT, CENTER);
+    text(it[0], x + 18, y + 6);
+    x += 18 + textWidth(it[0]) + 16;
+  }
+  // 右侧提示
+  noStroke(); fill('#888888'); textAlign(RIGHT, CENTER); textSize(12);
+  text('悬停看摘要 ｜ 点击看完整属性', canvasWidth - 10, y + 6);
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+function drawGridAndAxis() {
+  const g = chartGeom;
+  const axisY = g.y + g.h - 20;
+  // 刻度步长：保证间距 ≥ 90px
+  const steps = [100, 200, 250, 500, 1000, 2000, 5000];
+  let step = steps[steps.length - 1];
+  for (const st of steps) { if (st * pxPerMs >= 90) { step = st; break; } }
+  stroke('#EEEEEE'); strokeWeight(1);
+  textSize(11);
+  const startTick = Math.ceil(offsetMs / step) * step;
+  for (let ms = startTick; ms <= offsetMs + visibleMs; ms += step) {
+    const x = g.barsX + (ms - offsetMs) * pxPerMs;
+    if (x < g.barsX - 1 || x > g.x + g.w - 4) continue;
+    line(x, g.y + 4, x, axisY);
+    noStroke(); fill('#777777'); textAlign(CENTER, TOP);
+    text(fmtMs(ms), x, axisY + 4);
+    stroke('#EEEEEE');
+  }
+  // 轴线
+  stroke('#CCCCCC');
+  line(g.barsX, axisY, g.x + g.w - 4, axisY);
+  // 列分隔
+  line(g.barsX - 6, g.y + 4, g.barsX - 6, axisY);
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+function fmtMs(ms) {
+  if (ms >= 1000) {
+    const s = ms / 1000;
+    return (Number.isInteger(s) ? s : s.toFixed(1)) + 's';
+  }
+  return ms + 'ms';
+}
+
+function drawSpanRow(s, idx, ry) {
+  const g = chartGeom;
+  // 行分隔线
+  stroke('#F2F2F2'); strokeWeight(1);
+  line(g.x + 4, ry + g.barH + 5, g.x + g.w - 4, ry + g.barH + 5);
+
+  // 标签（缩进体现父子嵌套）
+  noStroke(); fill(s.status === 'error' ? CRIMSON : '#333333');
+  textAlign(LEFT, CENTER); textSize(12);
+  const indent = s.depth * 16;
+  if (s.depth > 0) {
+    stroke('#DDDDDD');
+    line(g.x + 8 + indent - 10, ry - 5, g.x + 8 + indent - 10, ry + g.barH / 2);
+    line(g.x + 8 + indent - 10, ry + g.barH / 2, g.x + 8 + indent - 2, ry + g.barH / 2);
+    noStroke();
+  }
+  textStyle(s.depth === 0 ? BOLD : NORMAL);
+  text(ellipsize(s.name, g.labelW - indent - 8), g.x + 8 + indent, ry + g.barH / 2);
+  textStyle(NORMAL);
+
+  // 条形（裁剪到图表区）
+  let bx = g.barsX + (s.start - offsetMs) * pxPerMs;
+  let bw = s.dur * pxPerMs;
+  const right = g.x + g.w - 4;
+  if (bx + bw < g.barsX || bx > right) { spanRects.push(null); return; }
+  const clipL = Math.max(bx, g.barsX), clipR = Math.min(bx + bw, right);
+  const drawW = clipR - clipL;
+
+  const isNewest = (idx === replayCount - 1) && replayCount < spans.length;
+  const isError = s.status === 'error';
+  let barColor = isError ? color(CRIMSON) : color(TYPE_COLOR[s.type]);
+  if (isNewest) { // 新点亮脉冲
+    const a = 200 + 55 * sin(pulsePhase);
+    barColor = lerpColor(barColor, color('white'), 0.15 + 0.1 * sin(pulsePhase));
+    fill(red(barColor), green(barColor), blue(barColor), a);
+  } else {
+    fill(barColor);
+  }
+  stroke(isError ? '#8B0000' : '#555555'); strokeWeight(1);
+  rect(clipL, ry, drawW, g.barH, 3);
+
+  // 瓶颈标记
+  if (s.id === bottleneckId) {
+    drawingContext.setLineDash([4, 3]);
+    stroke(ORANGE); strokeWeight(2); noFill();
+    rect(clipL - 2, ry - 3, drawW + 4, g.barH + 6, 4);
+    drawingContext.setLineDash([]);
+    noStroke(); fill('#B85C00'); textAlign(LEFT, BOTTOM); textSize(11); textStyle(BOLD);
+    text('瓶颈 ' + fmtMs(s.dur), clipL + 2, ry - 4);
+    textStyle(NORMAL);
+  }
+
+  // 条上文字：耗时 / Token
+  if (drawW > 46) {
+    noStroke(); fill(TYPE_TEXT[s.type]); textAlign(CENTER, CENTER); textSize(11);
+    if (isError) fill('white');
+    let label = fmtMs(s.dur);
+    if (s.tokens && drawW > 92) label += ' ｜ ' + s.tokens + ' tok';
+    text(label, clipL + drawW / 2, ry + g.barH / 2);
+  }
+  // 错误标记
+  if (isError) {
+    noStroke(); fill(CRIMSON); textAlign(LEFT, CENTER); textSize(12); textStyle(BOLD);
+    text('✗ 错误', clipR + 6 <= right - 40 ? clipR + 6 : clipL - 46, ry + g.barH / 2);
+    textStyle(NORMAL);
+  }
+
+  spanRects.push({ x: clipL, y: ry, w: drawW, h: g.barH, span: s });
+}
+
+function drawSpanTooltip(s) {
+  const lines = [
+    s.name + '（' + TYPE_LABEL[s.type] + '）',
+    '起止：' + fmtMs(s.start) + ' → ' + fmtMs(s.end) + ' ｜ 耗时：' + fmtMs(s.dur),
+    (s.tokens ? 'Token：' + s.tokens + ' ｜ ' : '') + '状态：' + (s.status === 'error' ? '错误' : '成功') + '（点击查看完整属性）'
+  ];
+  textSize(12);
+  let tw = 0;
+  for (const ln of lines) tw = Math.max(tw, textWidth(ln));
+  tw += 18;
+  const th = lines.length * 17 + 12;
+  let tx = mouseX + 14, ty = mouseY + 14;
+  if (tx + tw > canvasWidth - 4) tx = canvasWidth - tw - 4;
+  if (ty + th > drawHeight - 4) ty = mouseY - th - 10;
+  fill(255, 255, 255, 245); stroke(INDIGO); strokeWeight(1);
+  rect(tx, ty, tw, th, 6);
+  noStroke(); textAlign(LEFT, TOP); textSize(12);
+  for (let i = 0; i < lines.length; i++) {
+    fill(i === 0 ? INDIGO_DARK : '#333333');
+    textStyle(i === 0 ? BOLD : NORMAL);
+    text(lines[i], tx + 9, ty + 6 + i * 17);
+  }
+  textStyle(NORMAL);
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+// ---------------- 交互：悬停 / 点击 / 拖拽平移 ----------------
+function spanAt(mx, my) {
+  for (const r of spanRects) {
+    if (r && mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) return r.span;
+  }
+  return null;
+}
+
+function mousePressed() {
+  if (!chartGeom) return;
+  const g = chartGeom;
+  if (mouseX > g.x && mouseX < g.x + g.w && mouseY > g.y && mouseY < g.y + g.h) {
+    panDrag = { x: mouseX, off: offsetMs, moved: false };
+  }
+}
+
+function mouseDragged() {
+  if (panDrag) {
+    const dx = mouseX - panDrag.x;
+    if (abs(dx) > 4) panDrag.moved = true;
+    if (panDrag.moved && zoom > 1) {
+      offsetMs = constrain(panDrag.off - dx / pxPerMs, 0, Math.max(0, maxMs - visibleMs));
+    }
+    return false;
+  }
+}
+
+function mouseReleased() {
+  if (panDrag) {
+    if (!panDrag.moved) {
+      const s = spanAt(mouseX, mouseY);
+      if (s) showSpanPanel(s);
+    }
+    panDrag = null;
+  }
+}
+
+function showSpanPanel(s) {
+  const panel = document.getElementById('spanPanel');
+  const badgeColor = s.status === 'error' ? CRIMSON : TYPE_COLOR[s.type];
+  let html = '<div class="sp-head"><span>' + s.name + '</span>' +
+    '<span class="sp-close" onclick="document.getElementById(\'spanPanel\').style.display=\'none\'">✕ 关闭</span></div>';
+  html += '<div class="sp-body">';
+  html += '<div class="sp-row"><span class="sp-badge" style="background:' + badgeColor + '">' + TYPE_LABEL[s.type] + '</span>' +
+    '<span class="sp-badge" style="background:' + (s.status === 'error' ? CRIMSON : '#2E7D32') + '">' + (s.status === 'error' ? '错误' : '成功') + '</span></div>';
+  html += '<div class="sp-row"><span class="sp-key">起止：</span>' + fmtMs(s.start) + ' → ' + fmtMs(s.end) + '　<span class="sp-key">耗时：</span>' + fmtMs(s.dur) + '</div>';
+  if (s.tokens) html += '<div class="sp-row"><span class="sp-key">Token：</span>' + s.tokens + '（输入+输出合计）</div>';
+  for (const k of Object.keys(s.attrs)) {
+    const cls = (k === '错误信息') ? 'sp-err' : '';
+    html += '<div class="sp-row ' + cls + '"><span class="sp-key">' + k + '：</span>' + s.attrs[k] + '</div>';
+  }
+  if (s.id === bottleneckId) html += '<div class="sp-row"><span class="sp-key">分析：</span>该 Span 是本轨迹中非根 Span 的耗时瓶颈，可优先优化。</div>';
+  if (s.status === 'error') html += '<div class="sp-row"><span class="sp-key">分析：</span>该 Span 失败后，紧跟一次重试 LLM Span 与成功的 Tool Span——轨迹完整记录了故障与恢复过程。</div>';
+  html += '</div>';
+  panel.innerHTML = html;
+  panel.style.display = 'block';
+}
+
+// ---------------- 工具函数 ----------------
+function ellipsize(s, maxW) {
+  if (textWidth(s) <= maxW) return s;
+  while (s.length > 1 && textWidth(s + '…') > maxW) s = s.slice(0, -1);
+  return s + '…';
+}
+
+function syncCanvasSize() {
+  const w = Math.floor(document.querySelector('main').getBoundingClientRect().width);
+  if (w > 0 && w !== canvasWidth) {
+    canvasWidth = w;
+    resizeCanvas(canvasWidth, canvasHeight);
+    scriptSelect.position(canvasWidth - 235, 8);
+    zoomSlider.size(canvasWidth - sliderLeftMargin - 25);
+  }
+}
+
+function updateCanvasSize() {
+  const w = Math.floor(document.querySelector('main').getBoundingClientRect().width);
+  if (w > 0) canvasWidth = w;
+}
+
+function windowResized() {
+  updateCanvasSize();
+  resizeCanvas(canvasWidth, canvasHeight);
+  scriptSelect.position(canvasWidth - 235, 8);
+  zoomSlider.size(canvasWidth - sliderLeftMargin - 25);
+}
+</script>
+</body>
+</html>

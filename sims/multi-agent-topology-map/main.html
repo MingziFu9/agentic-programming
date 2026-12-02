@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CANVAS_HEIGHT: 560 -->
+    <title>多智能体编排拓扑对照图</title>
+    <script src="../lib/vis-network.min.js"></script>
+    <link rel="stylesheet" href="../lib/vis-network.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 560px; overflow: hidden; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+            display: flex;
+            flex-direction: column;
+        }
+        #header {
+            flex: 0 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background: #ffffff;
+            border-bottom: 1px solid #dee2e6;
+            z-index: 20;
+        }
+        #header h1 { font-size: 15px; color: #3f51b5; margin-right: 8px; white-space: nowrap; }
+        .btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid #c5cae9;
+            border-radius: 6px;
+            background: #e8eaf6;
+            color: #3f51b5;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:hover { background: #c5cae9; }
+        .btn.active { background: #3f51b5; color: #fff; border-color: #3f51b5; }
+        .btn-play { background: #ff9800; color: #fff; border-color: #ff9800; margin-left: auto; }
+        .btn-play:hover { background: #f57c00; }
+        .btn-play:disabled { background: #ffcc80; border-color: #ffcc80; cursor: not-allowed; }
+        #main { flex: 1; display: flex; min-height: 0; }
+        #network-wrap { position: relative; flex: 1; min-width: 0; }
+        #network { width: 100%; height: 100%; background: #fdfdfd; }
+        #edge-tip {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(33, 37, 41, 0.92);
+            color: #fff;
+            font-size: 11px;
+            line-height: 1.5;
+            padding: 6px 9px;
+            border-radius: 6px;
+            max-width: 260px;
+            display: none;
+            z-index: 15;
+        }
+        #play-status {
+            position: absolute;
+            left: 10px;
+            bottom: 10px;
+            max-width: 420px;
+            background: rgba(255, 248, 225, 0.97);
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            padding: 8px 12px;
+            font-size: 12px;
+            line-height: 1.6;
+            display: none;
+            z-index: 15;
+        }
+        #panel {
+            width: 262px;
+            flex: 0 0 262px;
+            background: #ffffff;
+            border-left: 1px solid #dee2e6;
+            padding: 12px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        #panel h2 { font-size: 14px; color: #3f51b5; margin-bottom: 6px; }
+        #panel .sec-title {
+            font-weight: 700;
+            color: #495057;
+            margin: 10px 0 3px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 8px;
+        }
+        #panel .hint { color: #6c757d; }
+        #panel .fail-note { color: #b71c1c; }
+        #panel .role-badge {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        @media (max-width: 700px) {
+            #panel { width: 200px; flex-basis: 200px; }
+            #header h1 { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>多智能体编排拓扑 Multi-Agent Topology</h1>
+        <button class="btn topo-btn active" data-topo="orchestrator">编排-工作者</button>
+        <button class="btn topo-btn" data-topo="supervisor">监督者</button>
+        <button class="btn topo-btn" data-topo="hierarchical">层级团队</button>
+        <button class="btn topo-btn" data-topo="peer">对等网络</button>
+        <button class="btn topo-btn" data-topo="blackboard">黑板架构</button>
+        <button class="btn btn-play" id="play-btn">播放一次任务</button>
+    </div>
+    <div id="main">
+        <div id="network-wrap">
+            <div id="network"></div>
+            <div id="edge-tip"></div>
+            <div id="play-status"></div>
+        </div>
+        <div id="panel">
+            <h2 id="panel-title">架构说明</h2>
+            <div id="panel-body"></div>
+        </div>
+    </div>
+
+<script>
+// CANVAS_HEIGHT: 560 （与 metadata.json 的 canvasHeight 保持一致）
+const CANVAS_HEIGHT = 560;
+
+// 角色配色（取自学习图谱 13 色）
+const COLORS = {
+    leader:  { bg: '#483D8B', font: '#ffffff' },  // DarkSlateBlue：控制者
+    middle:  { bg: '#1E90FF', font: '#ffffff' },  // DodgerBlue：中间层
+    worker:  { bg: '#87CEFA', font: '#10304a' },  // LightSkyBlue：工作者
+    board:   { bg: '#B8860B', font: '#ffffff' },  // DarkGoldenrod：黑板
+    active:  { bg: '#FFC107', border: '#E65100', font: '#333333' }
+};
+
+// ===========================================
+// 五种拓扑：内置节点-边 JSON
+// role: leader / middle / worker / board
+// ===========================================
+const TOPOLOGIES = {
+    orchestrator: {
+        name: '编排-工作者 Orchestrator-Workers',
+        summary: '控制权集中在编排者：它负责分解任务、派发子任务、汇总结果。工作者彼此不通信。',
+        spoF: '高：编排者宕机 = 全系统停摆',
+        coord: '低：通信链路数 = 工作者数（线性）',
+        nodes: [
+            { id: 'O',  label: 'Orchestrator\n编排者', role: 'leader', x: 0, y: -150,
+              duty: '接收用户任务，分解为子任务并派发给工作者，最后汇总结果。',
+              fail: '若此节点宕机，任务分解与结果汇总同时中断，整个系统停摆 —— 这是典型的单点故障（SPOF）。' },
+            { id: 'W1', label: 'Worker 1\n检索', role: 'worker', x: -270, y: 80,
+              duty: '执行被派发的检索子任务，不与其他工作者通信。',
+              fail: '若此节点宕机，仅检索子任务失败；编排者可超时重试或改派，系统降级但仍可用。' },
+            { id: 'W2', label: 'Worker 2\n分析', role: 'worker', x: -90, y: 110,
+              duty: '执行被派发的分析子任务，不与其他工作者通信。',
+              fail: '若此节点宕机，仅分析子任务失败；编排者可改派其他工作者。' },
+            { id: 'W3', label: 'Worker 3\n写作', role: 'worker', x: 90, y: 110,
+              duty: '执行被派发的写作子任务，不与其他工作者通信。',
+              fail: '若此节点宕机，仅写作子任务失败；编排者可改派其他工作者。' },
+            { id: 'W4', label: 'Worker 4\n校验', role: 'worker', x: 270, y: 80,
+              duty: '执行被派发的校验子任务，不与其他工作者通信。',
+              fail: '若此节点宕机，仅校验子任务失败；编排者可改派其他工作者。' }
+        ],
+        edges: [
+            { id: 'e1', from: 'O', to: 'W1', label: '分配子任务', desc: '指令流：编排者把「检索资料」子任务派发给 Worker 1。' },
+            { id: 'e2', from: 'O', to: 'W2', label: '分配子任务', desc: '指令流：编排者把「分析数据」子任务派发给 Worker 2。' },
+            { id: 'e3', from: 'O', to: 'W3', label: '分配子任务', desc: '指令流：编排者把「撰写报告」子任务派发给 Worker 3。' },
+            { id: 'e4', from: 'O', to: 'W4', label: '分配子任务', desc: '指令流：编排者把「事实校验」子任务派发给 Worker 4。' },
+            { id: 'r1', from: 'W1', to: 'O', label: '返回结果', dashed: true, desc: '结果回流：Worker 1 把检索结果交还编排者。' },
+            { id: 'r2', from: 'W2', to: 'O', label: '返回结果', dashed: true, desc: '结果回流：Worker 2 把分析结论交还编排者。' },
+            { id: 'r3', from: 'W3', to: 'O', label: '返回结果', dashed: true, desc: '结果回流：Worker 3 把报告初稿交还编排者。' },
+            { id: 'r4', from: 'W4', to: 'O', label: '返回结果', dashed: true, desc: '结果回流：Worker 4 把校验意见交还编排者。' }
+        ],
+        play: [
+            { node: 'O',  msg: '用户任务「写一份行业调研报告」到达编排者。' },
+            { edge: 'e1', msg: '编排者分解任务，把「检索资料」派发给 Worker 1。' },
+            { edge: 'e2', msg: '把「分析数据」派发给 Worker 2。' },
+            { edge: 'e3', msg: '把「撰写报告」派发给 Worker 3。' },
+            { edge: 'r1', msg: 'Worker 1 完成检索，结果沿虚线回流给编排者。' },
+            { edge: 'r2', msg: 'Worker 2 完成分析，结果回流。' },
+            { edge: 'r3', msg: 'Worker 3 完成初稿，结果回流。' },
+            { node: 'O',  msg: '编排者汇总所有结果，输出最终报告。注意：所有信息都经过编排者 —— 它是单点故障。' }
+        ]
+    },
+    supervisor: {
+        name: '监督者 Supervisor',
+        summary: '监督者不下场干活，而是持续审查各智能体的产出，不合格则打回重做；智能体之间不直接通信。',
+        spoF: '高：监督者宕机 = 产出失去质量把关',
+        coord: '低-中：链路数线性，但打回重试增加轮次',
+        nodes: [
+            { id: 'S',  label: 'Supervisor\n监督者', role: 'leader', x: 0, y: -150,
+              duty: '向各智能体下达指令，持续审查产出质量，不合格则打回纠偏。',
+              fail: '若此节点宕机，工作者失去审查，可能持续产出未校验的结果 —— 质量风险高于可用性风险。' },
+            { id: 'A1', label: 'Agent 1\n客服', role: 'worker', x: -270, y: 80,
+              duty: '在监督者审查下处理客服对话。',
+              fail: '若此节点宕机，客服通道中断，其余通道不受影响。' },
+            { id: 'A2', label: 'Agent 2\n审核', role: 'worker', x: -90, y: 110,
+              duty: '在监督者审查下执行内容审核。',
+              fail: '若此节点宕机，审核通道中断，其余通道不受影响。' },
+            { id: 'A3', label: 'Agent 3\n推荐', role: 'worker', x: 90, y: 110,
+              duty: '在监督者审查下生成推荐结果。',
+              fail: '若此节点宕机，推荐通道中断，其余通道不受影响。' },
+            { id: 'A4', label: 'Agent 4\n报表', role: 'worker', x: 270, y: 80,
+              duty: '在监督者审查下生成业务报表。',
+              fail: '若此节点宕机，报表通道中断，其余通道不受影响。' }
+        ],
+        edges: [
+            { id: 'e1', from: 'S', to: 'A1', label: '下达指令', desc: '指令流：监督者向 Agent 1 下发任务与质量标准。' },
+            { id: 'e2', from: 'S', to: 'A2', label: '下达指令', desc: '指令流：监督者向 Agent 2 下发任务与质量标准。' },
+            { id: 'e3', from: 'S', to: 'A3', label: '下达指令', desc: '指令流：监督者向 Agent 3 下发任务与质量标准。' },
+            { id: 'e4', from: 'S', to: 'A4', label: '下达指令', desc: '指令流：监督者向 Agent 4 下发任务与质量标准。' },
+            { id: 'r1', from: 'A1', to: 'S', label: '提交草稿', dashed: true, desc: '结果回流：Agent 1 提交产出草稿，等待审查。' },
+            { id: 'r2', from: 'A2', to: 'S', label: '提交草稿', dashed: true, desc: '结果回流：Agent 2 提交产出草稿，等待审查。' },
+            { id: 'r3', from: 'A3', to: 'S', label: '提交草稿', dashed: true, desc: '结果回流：Agent 3 提交产出草稿，等待审查。' },
+            { id: 'r4', from: 'A4', to: 'S', label: '提交草稿', dashed: true, desc: '结果回流：Agent 4 提交产出草稿，等待审查。' },
+            { id: 'loop', from: 'S', to: 'S', label: '审查打回', desc: '自循环：监督者审查草稿，不合格则打回让智能体重做，直到达标。' }
+        ],
+        play: [
+            { node: 'S',  msg: '监督者接收质量目标，准备向各智能体下达指令。' },
+            { edge: 'e1', msg: '向 Agent 1 下达客服任务。' },
+            { edge: 'r1', msg: 'Agent 1 提交对话草稿，等待审查。' },
+            { edge: 'loop', msg: '监督者审查草稿：发现回复不合规，打回重做（自循环）。' },
+            { edge: 'e1', msg: 'Agent 1 收到纠偏意见，重新生成回复。' },
+            { edge: 'r1', msg: '新草稿再次提交审查，这次通过。' },
+            { node: 'S',  msg: '注意：与编排-工作者不同，这里多轮「提交-打回」循环是常态，换来的是质量保障。' }
+        ]
+    },
+    hierarchical: {
+        name: '层级团队 Hierarchical Teams',
+        summary: '控制权逐层下放：总负责人管组长，组长管工作者。每层只与上下级通信，适合大型复杂任务。',
+        spoF: '中：某组长宕机只瘫痪其下辖小组',
+        coord: '中：链路数 ≈ 节点数（树形），但信息需逐层传递',
+        nodes: [
+            { id: 'M',  label: 'Manager\n总负责人', role: 'leader', x: 0, y: -185,
+              duty: '拆解顶层目标，分配给两个组长，汇总各组成果。',
+              fail: '若此节点宕机，整个团队失去协调，全部小组停摆 —— 根节点仍是单点。' },
+            { id: 'L1', label: 'Lead 1\n研究组长', role: 'middle', x: -170, y: -40,
+              duty: '管理研究小组：把目标分解给研究员，汇总研究结论。',
+              fail: '若此节点宕机，研究小组瘫痪，但写作小组仍可运转 —— 故障被隔离在子树内。' },
+            { id: 'L2', label: 'Lead 2\n写作组长', role: 'middle', x: 170, y: -40,
+              duty: '管理写作小组：把目标分解给撰稿人，汇总成稿。',
+              fail: '若此节点宕机，写作小组瘫痪，研究小组不受影响。' },
+            { id: 'W1', label: 'Researcher 1', role: 'worker', x: -280, y: 110,
+              duty: '执行文献检索与事实整理。', fail: '若此节点宕机，组长可将任务改派给 Researcher 2。' },
+            { id: 'W2', label: 'Researcher 2', role: 'worker', x: -80, y: 130,
+              duty: '执行数据分析与图表制作。', fail: '若此节点宕机，组长可将任务改派给 Researcher 1。' },
+            { id: 'W3', label: 'Writer 1', role: 'worker', x: 80, y: 130,
+              duty: '撰写报告主体章节。', fail: '若此节点宕机，组长可将任务改派给 Writer 2。' },
+            { id: 'W4', label: 'Writer 2', role: 'worker', x: 280, y: 110,
+              duty: '撰写摘要与润色成稿。', fail: '若此节点宕机，组长可将任务改派给 Writer 1。' }
+        ],
+        edges: [
+            { id: 'e1', from: 'M', to: 'L1', label: '下达目标', desc: '指令流：总负责人向研究组长下达研究目标。' },
+            { id: 'e2', from: 'M', to: 'L2', label: '下达目标', desc: '指令流：总负责人向写作组长下达写作目标。' },
+            { id: 'e3', from: 'L1', to: 'W1', label: '分解执行', desc: '指令流：研究组长把子任务分给 Researcher 1。' },
+            { id: 'e4', from: 'L1', to: 'W2', label: '分解执行', desc: '指令流：研究组长把子任务分给 Researcher 2。' },
+            { id: 'e5', from: 'L2', to: 'W3', label: '分解执行', desc: '指令流：写作组长把子任务分给 Writer 1。' },
+            { id: 'e6', from: 'L2', to: 'W4', label: '分解执行', desc: '指令流：写作组长把子任务分给 Writer 2。' },
+            { id: 'r3', from: 'W1', to: 'L1', label: '逐级汇总', dashed: true, desc: '结果回流：Researcher 1 把结论汇报给研究组长。' },
+            { id: 'r4', from: 'W2', to: 'L1', label: '逐级汇总', dashed: true, desc: '结果回流：Researcher 2 把结论汇报给研究组长。' },
+            { id: 'r5', from: 'W3', to: 'L2', label: '逐级汇总', dashed: true, desc: '结果回流：Writer 1 把成稿汇报给写作组长。' },
+            { id: 'r6', from: 'W4', to: 'L2', label: '逐级汇总', dashed: true, desc: '结果回流：Writer 2 把成稿汇报给写作组长。' },
+            { id: 'r1', from: 'L1', to: 'M', label: '上报成果', dashed: true, desc: '结果回流：研究组长把汇总后的研究成果上报总负责人。' },
+            { id: 'r2', from: 'L2', to: 'M', label: '上报成果', dashed: true, desc: '结果回流：写作组长把汇总后的文稿上报总负责人。' }
+        ],
+        play: [
+            { node: 'M',  msg: '顶层目标「产出季度白皮书」到达总负责人。' },
+            { edge: 'e1', msg: '目标下放：研究组长负责数据与文献。' },
+            { edge: 'e2', msg: '目标下放：写作组长负责成稿。' },
+            { edge: 'e3', msg: '研究组长继续分解给 Researcher 1。' },
+            { edge: 'e5', msg: '写作组长继续分解给 Writer 1。' },
+            { edge: 'r3', msg: 'Researcher 1 完成，结果逐级汇总到研究组长。' },
+            { edge: 'r1', msg: '研究组长把成果上报总负责人。' },
+            { node: 'M',  msg: '总负责人汇总两组成果。注意：故障被隔离在子树内，但信息要逐层传递，延迟更高。' }
+        ]
+    },
+    peer: {
+        name: '对等网络 Peer Network',
+        summary: '无中心节点：每个智能体都可以与任意其他智能体直接通信，协商分工、交换中间结果。',
+        spoF: '低：任一节点宕机，其余仍可两两通信',
+        coord: '高：通信链路数 = n(n-1)/2，随节点数平方增长',
+        nodes: [
+            { id: 'P1', label: 'Agent 1\n规划', role: 'worker', x: 0, y: -170,
+              duty: '擅长任务规划；在对等网络中既是发起者也是响应者。',
+              fail: '若此节点宕机，其余 4 个节点仍可两两通信，网络保持连通 —— 容错性最好。' },
+            { id: 'P2', label: 'Agent 2\n检索', role: 'worker', x: -180, y: -60,
+              duty: '擅长信息检索；与所有对等节点直接交换消息。', fail: '若此节点宕机，网络损失其 4 条链路，其余 6 条不受影响。' },
+            { id: 'P3', label: 'Agent 3\n编码', role: 'worker', x: -160, y: 120,
+              duty: '擅长代码生成；与所有对等节点直接交换消息。', fail: '若此节点宕机，网络损失其 4 条链路，其余 6 条不受影响。' },
+            { id: 'P4', label: 'Agent 4\n评审', role: 'worker', x: 160, y: 120,
+              duty: '擅长结果评审；与所有对等节点直接交换消息。', fail: '若此节点宕机，网络损失其 4 条链路，其余 6 条不受影响。' },
+            { id: 'P5', label: 'Agent 5\n写作', role: 'worker', x: 180, y: -60,
+              duty: '擅长文本写作；与所有对等节点直接交换消息。', fail: '若此节点宕机，网络损失其 4 条链路，其余 6 条不受影响。' }
+        ],
+        edges: [
+            { id: 'p12', from: 'P1', to: 'P2', both: true, desc: 'Agent 1 ↔ Agent 2：协商规划与检索分工。' },
+            { id: 'p13', from: 'P1', to: 'P3', both: true, desc: 'Agent 1 ↔ Agent 3：规划驱动编码任务。' },
+            { id: 'p14', from: 'P1', to: 'P4', both: true, desc: 'Agent 1 ↔ Agent 4：提交计划供评审。' },
+            { id: 'p15', from: 'P1', to: 'P5', both: true, desc: 'Agent 1 ↔ Agent 5：规划驱动写作任务。' },
+            { id: 'p23', from: 'P2', to: 'P3', both: true, desc: 'Agent 2 ↔ Agent 3：检索结果供编码使用。' },
+            { id: 'p24', from: 'P2', to: 'P4', both: true, desc: 'Agent 2 ↔ Agent 4：检索证据供评审核对。' },
+            { id: 'p25', from: 'P2', to: 'P5', both: true, desc: 'Agent 2 ↔ Agent 5：素材供写作引用。' },
+            { id: 'p34', from: 'P3', to: 'P4', both: true, desc: 'Agent 3 ↔ Agent 4：代码供评审走查。' },
+            { id: 'p35', from: 'P3', to: 'P5', both: true, desc: 'Agent 3 ↔ Agent 5：代码示例嵌入文稿。' },
+            { id: 'p45', from: 'P4', to: 'P5', both: true, desc: 'Agent 4 ↔ Agent 5：评审意见反馈给写作。' }
+        ],
+        play: [
+            { node: 'P1', msg: 'Agent 1 提出任务计划，广播给所有对等节点。' },
+            { edge: 'p12', msg: 'Agent 1 ↔ Agent 2：协商检索分工。' },
+            { edge: 'p23', msg: 'Agent 2 ↔ Agent 3：检索结果直接交给编码节点，无需经过中心。' },
+            { edge: 'p34', msg: 'Agent 3 ↔ Agent 4：代码提交评审。' },
+            { edge: 'p45', msg: 'Agent 4 ↔ Agent 5：评审意见反馈给写作节点。' },
+            { node: 'P5', msg: '数一数：5 个节点有 10 条链路（n(n-1)/2）。节点增加到 10 个就是 45 条 —— 协调开销随节点数平方增长！' }
+        ]
+    },
+    blackboard: {
+        name: '黑板架构 Blackboard',
+        summary: '智能体不直接对话，而是读写共享「黑板」：控制器按黑板状态调度各知识源（Knowledge Source）轮流贡献。',
+        spoF: '中-高：黑板（共享存储）宕机 = 协作立即中断',
+        coord: '中：通信经黑板中转，但调度逻辑集中在控制器',
+        nodes: [
+            { id: 'C',  label: 'Controller\n控制器', role: 'leader', x: 0, y: -175,
+              duty: '监视黑板状态，决定激活哪个知识源；不直接参与解题。',
+              fail: '若此节点宕机，知识源失去调度，黑板上的线索无人继续推进。' },
+            { id: 'BB', label: 'Blackboard\n黑板', role: 'board', x: 0, y: -10, shape: 'database',
+              duty: '共享工作区：存放部分解、线索与中间假设，所有知识源读写它。',
+              fail: '若黑板宕机，所有智能体失去共享工作区，彼此隔离 —— 共享存储是单点。' },
+            { id: 'K1', label: 'KS 1\n信号处理', role: 'worker', x: -280, y: -30,
+              duty: '知识源：读取黑板上的原始数据，写入信号特征。', fail: '若此节点宕机，黑板缺少信号特征，其他知识源可继续工作。' },
+            { id: 'K2', label: 'KS 2\n模式识别', role: 'worker', x: -150, y: 130,
+              duty: '知识源：读取信号特征，写入候选模式。', fail: '若此节点宕机，模式识别环节缺失，其余知识源不受影响。' },
+            { id: 'K3', label: 'KS 3\n假设生成', role: 'worker', x: 150, y: 130,
+              duty: '知识源：读取候选模式，写入高层假设。', fail: '若此节点宕机，假设生成环节缺失，其余知识源不受影响。' },
+            { id: 'K4', label: 'KS 4\n验证评估', role: 'worker', x: 280, y: -30,
+              duty: '知识源：读取假设，写入验证结论。', fail: '若此节点宕机，验证环节缺失，其余知识源不受影响。' }
+        ],
+        edges: [
+            { id: 'e0', from: 'C', to: 'BB', label: '调度控制', desc: '指令流：控制器监视黑板状态，决定下一步激活哪个知识源。' },
+            { id: 'w1', from: 'K1', to: 'BB', label: '写入贡献', desc: '信息流：KS 1 把信号特征写到黑板上。' },
+            { id: 'w2', from: 'K2', to: 'BB', label: '写入贡献', desc: '信息流：KS 2 把候选模式写到黑板上。' },
+            { id: 'w3', from: 'K3', to: 'BB', label: '写入贡献', desc: '信息流：KS 3 把高层假设写到黑板上。' },
+            { id: 'w4', from: 'K4', to: 'BB', label: '写入贡献', desc: '信息流：KS 4 把验证结论写到黑板上。' },
+            { id: 'r1', from: 'BB', to: 'K1', label: '读取状态', dashed: true, desc: '信息流：KS 1 从黑板读取待处理的原始数据。' },
+            { id: 'r2', from: 'BB', to: 'K2', label: '读取状态', dashed: true, desc: '信息流：KS 2 从黑板读取信号特征。' },
+            { id: 'r3', from: 'BB', to: 'K3', label: '读取状态', dashed: true, desc: '信息流：KS 3 从黑板读取候选模式。' },
+            { id: 'r4', from: 'BB', to: 'K4', label: '读取状态', dashed: true, desc: '信息流：KS 4 从黑板读取待验证的假设。' }
+        ],
+        play: [
+            { node: 'C',  msg: '控制器扫描黑板，发现有待处理的原始数据。' },
+            { edge: 'r1', msg: 'KS 1 被激活：从黑板读取原始数据。' },
+            { edge: 'w1', msg: 'KS 1 把提取的信号特征写回黑板。' },
+            { edge: 'r2', msg: '控制器激活 KS 2：读取信号特征。' },
+            { edge: 'w2', msg: 'KS 2 把候选模式写回黑板。' },
+            { edge: 'r3', msg: 'KS 3 读取候选模式，生成高层假设。' },
+            { edge: 'w3', msg: '假设写回黑板，等待验证。' },
+            { edge: 'w4', msg: 'KS 4 写入验证结论。注意：知识源之间从未直接通信 —— 一切都经黑板中转。' }
+        ]
+    }
+};
+
+// ===========================================
+// 环境检测
+// ===========================================
+function isInIframe() {
+    try { return window.self !== window.top; } catch (e) { return true; }
+}
+
+let nodes, edges, network;
+let currentTopo = 'orchestrator';
+let playTimer = null;
+let playIndex = -1;
+
+function roleColors(role) { return COLORS[role] || COLORS.worker; }
+
+function buildNode(n) {
+    const c = roleColors(n.role);
+    return {
+        id: n.id,
+        label: n.label,
+        x: n.x,
+        y: n.y,
+        shape: n.shape || 'box',
+        margin: 10,
+        color: { background: c.bg, border: c.bg },
+        font: { color: c.font, size: 13, multi: true },
+        borderWidth: 2
+    };
+}
+
+function buildEdge(e) {
+    const base = {
+        id: e.id,
+        from: e.from,
+        to: e.to,
+        label: e.label || '',
+        dashes: !!e.dashed,
+        color: { color: e.dashed ? '#e65100' : '#555555', highlight: '#ff9800', hover: '#ff9800' },
+        width: e.dashed ? 1.5 : 2,
+        font: { size: 10, color: '#495057', background: 'rgba(255,255,255,0.85)', strokeWidth: 0 },
+        smooth: { type: 'curvedCW', roundness: 0.18 }
+    };
+    if (e.both) {
+        base.arrows = { to: { enabled: true, scaleFactor: 0.7 }, from: { enabled: true, scaleFactor: 0.7 } };
+        base.smooth = { type: 'curvedCW', roundness: 0.08 };
+        base.color.color = '#555555';
+    }
+    if (e.from === e.to) {
+        base.selfReference = { size: 28, angle: Math.PI / 2 };
+        base.smooth = { enabled: false };
+    }
+    return base;
+}
+
+function initializeNetwork() {
+    nodes = new vis.DataSet();
+    edges = new vis.DataSet();
+    const enableMouse = !isInIframe();
+    const options = {
+        layout: { improvedLayout: false },
+        physics: { enabled: false },
+        interaction: {
+            selectConnectedEdges: false,
+            zoomView: enableMouse,
+            dragView: enableMouse,
+            dragNodes: false,
+            navigationButtons: true,
+            keyboard: { enabled: true, bindToWindow: false, speed: { x: 2, y: 2, zoom: 0.01 } }
+        },
+        nodes: { shadow: { enabled: true, color: 'rgba(0,0,0,0.18)', size: 5, x: 2, y: 2 } },
+        edges: { arrows: { to: { enabled: true, scaleFactor: 0.8 } }, hoverWidth: 1.5 }
+    };
+    const container = document.getElementById('network');
+    network = new vis.Network(container, { nodes: nodes, edges: edges }, options);
+
+    network.on('click', function (params) {
+        stopPlay(false);
+        if (params.nodes.length > 0) {
+            showNodePanel(params.nodes[0]);
+        }
+    });
+    network.on('hoverEdge', function (params) {
+        const e = TOPOLOGIES[currentTopo].edges.find(function (x) { return x.id === params.edge; });
+        if (!e) return;
+        const tip = document.getElementById('edge-tip');
+        tip.textContent = e.desc;
+        tip.style.display = 'block';
+        const wrap = document.getElementById('network-wrap').getBoundingClientRect();
+        let x = params.pointer.DOM.x + 14;
+        let y = params.pointer.DOM.y + 10;
+        if (x + 270 > wrap.width) { x = params.pointer.DOM.x - 274; }
+        tip.style.left = x + 'px';
+        tip.style.top = y + 'px';
+    });
+    network.on('blurEdge', function () {
+        document.getElementById('edge-tip').style.display = 'none';
+    });
+
+    window.addEventListener('resize', function () {
+        network.redraw();
+        network.fit({ animation: false });
+    });
+}
+
+// ===========================================
+// 拓扑切换（300ms 动画重排）
+// ===========================================
+function switchTopology(key) {
+    stopPlay(false);
+    currentTopo = key;
+    document.querySelectorAll('.topo-btn').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.topo === key);
+    });
+    const t = TOPOLOGIES[key];
+    nodes.clear();
+    edges.clear();
+    nodes.add(t.nodes.map(buildNode));
+    edges.add(t.edges.map(buildEdge));
+    document.getElementById('play-status').style.display = 'none';
+    document.getElementById('edge-tip').style.display = 'none';
+    showTopoPanel();
+    network.fit({ animation: { duration: 300, easingFunction: 'easeInOutQuad' } });
+}
+
+// ===========================================
+// 信息面板
+// ===========================================
+function showTopoPanel() {
+    const t = TOPOLOGIES[currentTopo];
+    document.getElementById('panel-title').textContent = '架构说明';
+    document.getElementById('panel-body').innerHTML =
+        '<p><strong>' + t.name + '</strong></p>' +
+        '<div class="sec-title">控制权分布</div><p>' + t.summary + '</p>' +
+        '<div class="sec-title">单点故障风险</div><p class="fail-note">' + t.spoF + '</p>' +
+        '<div class="sec-title">协调开销</div><p>' + t.coord + '</p>' +
+        '<div class="sec-title">提示</div><p class="hint">点击任一节点查看其职责与故障影响；悬停边查看信息流向；点击「播放一次任务」观看完整信息流。</p>';
+}
+
+function showNodePanel(nodeId) {
+    const t = TOPOLOGIES[currentTopo];
+    const n = t.nodes.find(function (x) { return x.id === nodeId; });
+    if (!n) return;
+    const c = roleColors(n.role);
+    document.getElementById('panel-title').textContent = '节点详情';
+    document.getElementById('panel-body').innerHTML =
+        '<span class="role-badge" style="background:' + c.bg + '">' + n.label.replace('\n', ' · ') + '</span>' +
+        '<div class="sec-title">职责</div><p>' + n.duty + '</p>' +
+        '<div class="sec-title">故障影响</div><p class="fail-note">' + n.fail + '</p>';
+}
+
+// ===========================================
+// 播放一次任务
+// ===========================================
+function clearHighlights() {
+    const t = TOPOLOGIES[currentTopo];
+    t.nodes.forEach(function (n) {
+        const c = roleColors(n.role);
+        nodes.update({ id: n.id, color: { background: c.bg, border: c.bg }, borderWidth: 2 });
+    });
+    t.edges.forEach(function (e) {
+        edges.update({ id: e.id, color: { color: e.dashed ? '#e65100' : '#555555' }, width: e.dashed ? 1.5 : 2 });
+    });
+}
+
+function runPlayStep() {
+    const t = TOPOLOGIES[currentTopo];
+    if (playIndex >= t.play.length) { stopPlay(true); return; }
+    clearHighlights();
+    const step = t.play[playIndex];
+    if (step.node) {
+        nodes.update({ id: step.node, color: { background: COLORS.active.bg, border: COLORS.active.border }, borderWidth: 3, font: { color: COLORS.active.font, size: 13, multi: true } });
+    }
+    if (step.edge) {
+        edges.update({ id: step.edge, color: { color: '#FF6F00' }, width: 4 });
+    }
+    const status = document.getElementById('play-status');
+    status.innerHTML = '<strong>任务流 ' + (playIndex + 1) + '/' + t.play.length + '：</strong>' + step.msg;
+    status.style.display = 'block';
+    playIndex++;
+}
+
+function startPlay() {
+    stopPlay(false);
+    playIndex = 0;
+    document.getElementById('play-btn').disabled = true;
+    runPlayStep();
+    playTimer = setInterval(runPlayStep, 1500);
+}
+
+function stopPlay(finished) {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    document.getElementById('play-btn').disabled = false;
+    if (playIndex >= 0) {
+        const status = document.getElementById('play-status');
+        if (finished) {
+            status.innerHTML = '<strong>播放结束：</strong>切换到其他拓扑对比一下 —— 特别留意「对等网络」的边数。';
+        } else {
+            status.style.display = 'none';
+            clearHighlights();
+        }
+    }
+    playIndex = -1;
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    initializeNetwork();
+    switchTopology('orchestrator');
+    document.querySelectorAll('.topo-btn').forEach(function (b) {
+        b.addEventListener('click', function () { switchTopology(b.dataset.topo); });
+    });
+    document.getElementById('play-btn').addEventListener('click', startPlay);
+});
+</script>
+</body>
+</html>

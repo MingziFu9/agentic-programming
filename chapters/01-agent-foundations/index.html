@@ -1,0 +1,2526 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="智能体的定义、感知-规划-行动循环、自主性层级、非确定性与人在回路等全书地基概念">
+      
+      
+        <meta name="author" content="《智能体编程》编写组">
+      
+      
+        <link rel="canonical" href="https://mingzifu9.github.io/agentic-programming/chapters/01-agent-foundations/index.html">
+      
+      
+        <link rel="prev" href="../index.html">
+      
+      
+        <link rel="next" href="quiz.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>智能体基础概念 Agent Foundations - 智能体编程 Agentic Programming</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#agent-foundations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-header__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体编程 Agentic Programming
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              智能体基础概念 Agent Foundations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-nav__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体编程 Agentic Programming
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course-description.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course Description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chapters
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Chapters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 智能体基础概念 Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. 智能体基础概念 Agent Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quiz.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Annotated References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../02-llm-core/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 大语言模型核心 LLM Core
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../03-prompt-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 提示词工程 Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../04-reasoning-planning/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 推理与规划 Reasoning & Planning
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../05-tool-use-mcp/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 工具使用与 MCP Tool Use & MCP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../06-rag/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. 检索增强生成 Retrieval-Augmented Generation
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../07-context-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. 上下文工程 Context Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../08-memory-systems/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 记忆系统 Memory Systems
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../09-agent-architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 单智能体架构 Agent Architecture
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../10-multi-agent-workflows/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 多智能体与工作流 Multi-Agent & Workflows
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../11-evaluation-observability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 评估与可观测性 Evaluation & Observability
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../12-safety-operations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 安全与运维 Safety & Operations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../13-capstone-project/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. 综合实战项目 Capstone Project
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../learning-graph/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learning Graph
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../sims/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MicroSims
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contact.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章概要
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章概念清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        先修要求
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从一个真实的职场场景说起
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#intelligent-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        什么是智能体（Intelligent Agent）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="什么是智能体（Intelligent Agent）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#agent-vs-chatbot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        智能体与聊天机器人的本质区别（Agent vs Chatbot）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        智能体的世界：环境与状态
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="智能体的世界：环境与状态">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三种典型环境的对比：代码仓库、股票交易与客服工单
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三种典型环境的对比：代码仓库、股票交易与客服工单">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram: 三种任务环境的属性雷达图
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        感知与行动空间
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        目标导向行为与智能体循环
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="目标导向行为与智能体循环">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#agent-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        真实产品中的 Agent Loop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一个可以亲手运行的完整示例
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        两类经典失败：死循环与工具误用
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="两类经典失败：死循环与工具误用">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagram_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram: 智能体循环交互模拟
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagram_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram: 智能体执行轨迹查看器
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent-component-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        智能体的组件模型（Agent Component Model）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="智能体的组件模型（Agent Component Model）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagram_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram: 智能体组件模型交互图
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent-autonomy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        自主性的光谱（Agent Autonomy）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-determinism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        非确定性（Non-Determinism）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agentic-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        智能体工作流（Agentic Workflow）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent-design-tradeoffs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        智能体的设计权衡（Agent Design Tradeoffs）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="智能体的设计权衡（Agent Design Tradeoffs）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一次完整的推演：内部知识库问答 bot 的落点
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章小结
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../index.html" class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Chapters
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    1. 智能体基础概念 Agent Foundations
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/mingzifu9/agentic-programming/blob/main/docs/chapters/01-agent-foundations/index.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="agent-foundations">智能体基础概念 Agent Foundations<a class="headerlink" href="#agent-foundations" title="Permanent link">&para;</a></h1>
+<h2 id="_1">本章概要<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>本章建立全书的词汇表与心智模型：什么是智能体（Intelligent Agent）、它与聊天机器人的本质区别、感知-规划-行动循环如何驱动目标导向行为。你还将理解自主性层级、非确定性带来的工程挑战，以及人在回路（Human-in-the-Loop）的设计权衡。学完本章，你能够判断一个系统是不是智能体，并描述它的组件构成。</p>
+<h2 id="_2">本章概念清单<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>本章覆盖学习图谱中的以下 14 个概念：</p>
+<ol>
+<li>Intelligent Agent</li>
+<li>Agent Loop</li>
+<li>Agent Autonomy</li>
+<li>Agent vs Chatbot</li>
+<li>Environment</li>
+<li>State</li>
+<li>Goal-Oriented Behavior</li>
+<li>Perception</li>
+<li>Action Space</li>
+<li>Agent Component Model</li>
+<li>Agentic Workflow</li>
+<li>Non-Determinism</li>
+<li>Human-in-the-Loop</li>
+<li>Agent Design Tradeoffs</li>
+</ol>
+<h2 id="_3">先修要求<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>本章仅需<a href="../../course-description.html">课程描述</a>中列出的先修知识。</p>
+<hr />
+<h2 id="_4">从一个真实的职场场景说起<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>周一早上，运营同事给你提了一个需求："能不能做一个工具，每周五自动从三个系统里拉数据、算出指标、写成周报初稿发给我？"你大概会想到两条技术路线：</p>
+<p>第一条是写一个固定的脚本：定时触发、调三个 API、按模板填空。这条路可靠，但脆弱——任何一个系统的接口变了、数据出现异常值、周报需要临时加一段分析，脚本都不会自己想办法，只会报错或产出垃圾。</p>
+<p>第二条路是让一个大语言模型（LLM）来"掌舵"：它拿到目标后自己决定先查哪个系统、发现数据异常时自己换个查法、写完初稿后自己检查一遍口径是否一致。这条路写出来的不再是一个按固定流程执行的脚本，而是一个<strong>智能体</strong>。</p>
+<p>本章的目的，就是让你能用精确的工程词汇说清楚这两条路的分界线在哪里。我们先给出智能体的定义，然后拆解它的世界（环境与状态）、它的感官与手脚（感知与行动空间）、它的主循环（Agent Loop）、它的器官（组件模型），最后讨论三个每个智能体项目都绕不开的设计问题：自主性、非确定性与人在回路。</p>
+<h2 id="intelligent-agent">什么是智能体（Intelligent Agent）<a class="headerlink" href="#intelligent-agent" title="Permanent link">&para;</a></h2>
+<p><strong>智能体（Intelligent Agent）</strong>是一个能够感知其所处环境、为实现目标而自主采取行动的系统。这个定义里有三个缺一不可的要素：</p>
+<ul>
+<li><strong>感知</strong>：系统能获取环境的信息，而不是闭着眼睛执行固定指令</li>
+<li><strong>目标</strong>：系统的行为由目标驱动，而不是由硬编码的流程驱动</li>
+<li><strong>行动</strong>：系统能反过来改变环境，而不只是输出一段文字</li>
+</ul>
+<p>在 AI 语境下，我们今天说的智能体通常特指<strong>以大语言模型为决策核心</strong>的智能体：LLM 负责理解目标、规划步骤、决定调用哪个工具，工具执行的结果再喂回给 LLM 做下一步决策。本书讨论的就是这一类智能体。</p>
+<h3 id="agent-vs-chatbot">智能体与聊天机器人的本质区别（Agent vs Chatbot）<a class="headerlink" href="#agent-vs-chatbot" title="Permanent link">&para;</a></h3>
+<p>很多人会把"智能体"和"聊天机器人（Chatbot）"混为一谈，因为它们共用一个交互界面——对话框。但两者在工程上是完全不同的物种。聊天机器人的核心是<strong>对话</strong>：接收消息、生成回复，会话结束它的任务就结束了。智能体的核心是<strong>完成任务</strong>：对话只是它与人交互的手段之一，它需要在多轮循环中调用工具、观察结果、修正方向，直到目标达成或确认无法达成。</p>
+<p>用一个类比来记住这个区别：聊天机器人像一个电话咨询坐席——你问它答，挂了电话世界没有任何改变；智能体像一个实习助理——你说"帮我搞定周报"，它会自己打开电脑、登录系统、整理数据、写好文档发给你，过程中可能会来找你确认关键决策。</p>
+<p>下表从五个工程维度总结了这个区别。读表之前请先确认你已经理解了上面两段的定义，因为表格只是对它们的结构化复述，而不是新的论据。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>聊天机器人 Chatbot</th>
+<th>智能体 Agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心目标</td>
+<td>生成合适的回复</td>
+<td>达成用户委派的目标</td>
+</tr>
+<tr>
+<td>交互轮次</td>
+<td>通常单轮或少轮</td>
+<td>多轮循环，直到任务完成</td>
+</tr>
+<tr>
+<td>对环境的作用</td>
+<td>无（只输出文本）</td>
+<td>通过工具读写真实系统</td>
+</tr>
+<tr>
+<td>决策方式</td>
+<td>单步生成</td>
+<td>感知-规划-行动的迭代循环</td>
+</tr>
+<tr>
+<td>失败表现</td>
+<td>答非所问</td>
+<td>任务未完成，但能报告卡在哪一步</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_5">智能体的世界：环境与状态<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p>智能体不是活在真空里的。它所做的一切——感知、决策、行动——都相对于一个具体的世界而发生。</p>
+<p><strong>环境（Environment）</strong>是智能体所处并作用于其上的外部世界的总和。对软件智能体来说，环境通常是数字系统的集合：文件系统、数据库、搜索引擎、邮件服务器、各种 SaaS 的 API。环境有几个对设计影响极大的属性：</p>
+<ul>
+<li><strong>可观测性</strong>：智能体能否看到环境的完整信息？一个只能读到部分数据库表的智能体，面对的是"部分可观测"环境，它必须主动探索才能补全认知。</li>
+<li><strong>动态性</strong>：环境会不会在智能体思考的时候自己变化？股票价格瞬息万变，代码仓库相对静止，这决定了智能体需要多快地完成一轮决策。</li>
+<li><strong>确定性</strong>：同一个动作是否总是产生同一个结果？调用"删除文件"是确定的，调用"让 LLM 总结这段文字"则不是——这一点我们在后文还会专门展开。</li>
+</ul>
+<p><strong>状态（State）</strong>是环境在某一时刻的快照，是智能体决策的依据。"当前任务进行到第几步""用户已经确认过哪些事项""购物车里有几件商品"，这些都是状态。工程上，智能体还需要维护自己的<strong>内部状态</strong>——它记住了什么、计划是什么、上一步成败如何。状态管理做不好，智能体就会"失忆"：重复劳动、反复询问用户已经回答过的问题。本书第 8 章会用一整章讨论记忆与状态，这里你只需要建立一个直觉：<strong>智能体的每一次决策，都是"当前状态"到"下一个动作"的映射</strong>。</p>
+<h3 id="_6">三种典型环境的对比：代码仓库、股票交易与客服工单<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<p>把可观测性、动态性、确定性这三个属性落到实处，最能说明问题的方式是对比三个真实的智能体任务环境：编码智能体面对的代码仓库、量化智能体面对的股票交易市场、客服智能体面对的工单系统。三者的属性组合完全不同，直接导致了三种截然不同的智能体设计。</p>
+<ul>
+<li><strong>代码仓库</strong>：近乎完全可观测——文件系统可以完整读取；低动态——没人修改时代码不会自己变化；动作高度确定——读同一个文件永远得到同样的内容，在控制好副作用的前提下跑同一个测试，结果可复现。这是对智能体最友好的环境组合，也是编码智能体最早在生产环境站稳脚跟的重要原因。</li>
+<li><strong>股票交易</strong>：部分可观测——你能看到行情，却看不到其他参与者的意图与排队中的订单；极端动态——价格在你"思考"的几秒内已经变化；动作结果不确定——同一笔市价单在不同时间的成交价不同，大额下单本身还会扰动市场。在这个环境里，决策延迟本身就是风险，LLM 秒级的推理延迟是难以回避的硬伤。</li>
+<li><strong>客服工单</strong>：部分可观测——客户历史分散在多个系统，情绪与真实诉求无法直接观测；中等动态——新消息随时插入；动作半确定——读写工单状态是确定的，但回复一旦发给客户就不可撤回。这个环境最大的教训是：观测不全时宁可澄清，不可硬答。</li>
+</ul>
+<p>下表把这三组判断归纳在一起，方便对照。表中每一格都对应上面已经展开的分析，没有引入新的维度。</p>
+<table>
+<thead>
+<tr>
+<th>环境</th>
+<th>可观测性</th>
+<th>动态性</th>
+<th>动作确定性</th>
+<th>对设计的主要约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码仓库</td>
+<td>高（近乎完全可观测）</td>
+<td>低</td>
+<td>高</td>
+<td>仓库太大装不进上下文，感知必须有取舍</td>
+</tr>
+<tr>
+<td>股票交易</td>
+<td>低（部分可观测）</td>
+<td>极高（秒级甚至更快）</td>
+<td>低</td>
+<td>决策延迟即风险；不可逆动作密集，需要硬护栏</td>
+</tr>
+<tr>
+<td>客服工单</td>
+<td>中（多系统分散）</td>
+<td>中</td>
+<td>中（回复不可逆）</td>
+<td>观测不全时的澄清与拒答策略</td>
+</tr>
+</tbody>
+</table>
+<p>由此得到一个可操作的判断方法：评估一个任务适不适合交给智能体，先给它的环境画一张"画像"。完全可观测、低动态、高确定性的环境（代码仓库、文档处理、数据管道）是智能体的主场；而部分可观测、高动态、低确定性的环境，要么缩小任务边界，要么接受更高密度的人为监督——这将是第 12 章安全议题的前奏。</p>
+<p>下面这张雷达图把三种环境的画像做成了可交互的对照视图，你可以逐个切换场景，查看每个维度的评分理由。</p>
+<h4 id="diagram">Diagram: 三种任务环境的属性雷达图<a class="headerlink" href="#diagram" title="Permanent link">&para;</a></h4>
+<iframe src="../../sims/environment-radar/main.html" width="100%" height="522px" scrolling="no"></iframe>
+
+<p><a class="md-button" href="../../sims/environment-radar/main.html">全屏运行：三种任务环境的属性雷达图</a></p>
+<p><a class="md-button md-button--primary" href="../../sims/environment-radar/index.html">查看本模拟的教学规格</a></p>
+<h2 id="_7">感知与行动空间<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>智能体与环境之间有两个接口，一进一出。</p>
+<p><strong>感知（Perception）</strong>是智能体从环境获取信息的过程。对软件智能体而言，"感知"很少是摄像头和麦克风，更多是：读取 API 的返回值、解析工具的输出、接收用户的新消息、检查文件是否发生变化。感知的质量直接决定决策的质量——把报错信息原样吞掉而不解析的智能体，就像一个不看仪表盘的司机。</p>
+<p><strong>行动空间（Action Space）</strong>是智能体可以采取的所有可能动作的集合。在智能体编程中，行动空间具体体现为<strong>它被授予了哪些工具</strong>：搜索、读写文件、执行代码、发邮件、调内部 API……行动空间的设计是智能体设计中最微妙的权衡之一：</p>
+<ul>
+<li>行动空间太小，智能体"手脚被绑"，很多任务无法完成</li>
+<li>行动空间太大，选择变多，LLM 选错工具的概率上升，安全风险也随之放大（详见第 12 章）</li>
+</ul>
+<p>一个常见的工程经验是：从完成任务所需的最小行动空间开始，按评估结果逐步扩大，而不是一上来就开放全部权限。</p>
+<h2 id="_8">目标导向行为与智能体循环<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<p>前面说过，智能体的行为由目标驱动，这种性质称为<strong>目标导向行为（Goal-Oriented Behavior）</strong>。它与"流程驱动"的区别在于：流程驱动的系统遇到意外只会失败，目标驱动的系统遇到意外会<strong>换一条路继续朝目标走</strong>。数据接口返回错误？目标驱动的智能体会尝试备用接口、缩小查询范围、或者回头向用户澄清，而不是直接崩溃。</p>
+<p>目标导向行为在工程上是通过一个循环结构实现的，这就是<strong>智能体循环（Agent Loop）</strong>。它是所有智能体的共同骨架：</p>
+<ol>
+<li><strong>感知（Perceive）</strong>：读取环境的最新状态——用户输入、工具返回、系统事件</li>
+<li><strong>规划（Plan）</strong>：LLM 根据目标与当前状态，决定下一步做什么</li>
+<li><strong>行动（Act）</strong>：执行决策——调用工具或回复用户</li>
+<li><strong>观察（Observe）</strong>：接收行动结果，回到第 1 步，直到目标达成</li>
+</ol>
+<p>在展示代码之前，先说明这段代码的设计：下面的 Python 骨架实现了一个最简 Agent Loop。<code>llm_decide()</code> 代表一次 LLM 调用，它接收目标与历史记录，返回一个决策；<code>tools</code> 是一个字典，键是工具名，值是可调用对象；循环最多执行 <code>max_steps</code> 次，这是防止智能体无限兜圈子的安全阀——生产系统中这个参数必不可少。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">agent_loop</span><span class="p">(</span><span class="n">goal</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tools</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">max_steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span><span class="p">):</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="sd">"""最简智能体循环：感知-规划-行动，直到目标达成或步数耗尽。"""</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># 智能体的"记忆"：每一步的决策与观察</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_steps</span><span class="p">):</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="c1"># 规划：让 LLM 根据目标和历史决定下一步</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="n">decision</span> <span class="o">=</span> <span class="n">llm_decide</span><span class="p">(</span><span class="n">goal</span><span class="o">=</span><span class="n">goal</span><span class="p">,</span> <span class="n">history</span><span class="o">=</span><span class="n">history</span><span class="p">)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="k">if</span> <span class="n">decision</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"final_answer"</span><span class="p">:</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>            <span class="k">return</span> <span class="n">decision</span><span class="o">.</span><span class="n">content</span>  <span class="c1"># 目标达成，退出循环</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="c1"># 行动：调用被选中的工具</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">result</span> <span class="o">=</span> <span class="n">tools</span><span class="p">[</span><span class="n">decision</span><span class="o">.</span><span class="n">tool</span><span class="p">](</span><span class="o">**</span><span class="n">decision</span><span class="o">.</span><span class="n">args</span><span class="p">)</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        <span class="c1"># 观察：把这一步的决策与结果记入历史</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"step"</span><span class="p">:</span> <span class="n">step</span><span class="p">,</span> <span class="s2">"decision"</span><span class="p">:</span> <span class="n">decision</span><span class="p">,</span> <span class="s2">"result"</span><span class="p">:</span> <span class="n">result</span><span class="p">})</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"步数耗尽：目标未达成，需要人工介入"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>请注意，这段代码里没有任何"先调 A 再调 B"的固定流程——每一步做什么，完全由 LLM 在看到上一步结果后临时决定。这就是智能体与传统脚本的分水岭：<strong>控制流在运行时才生成，而不是在编码时就写死</strong>。</p>
+<h3 id="agent-loop">真实产品中的 Agent Loop<a class="headerlink" href="#agent-loop" title="Permanent link">&para;</a></h3>
+<p>这个循环不是教科书里的玩具。截至 2026 年，它已经是几乎所有智能体产品的共同骨架：</p>
+<ul>
+<li><strong>编码智能体</strong>（如 Claude Code、GitHub Copilot 的 agent 模式）把"读文件、编辑文件、运行命令、执行测试"暴露为工具，模型在循环中自主决定下一步，直到任务完成或向人求助——你正在阅读的这本教材，其章节初稿正是在这样的循环中产出的</li>
+<li><strong>深度研究类（Deep Research）产品</strong>把"搜索、打开网页、摘录笔记"作为工具，围绕一个调研问题循环数十轮，最后综合成一份报告</li>
+<li><strong>LangGraph 等编排框架</strong>做的事情，本质上是把这个循环显式建模为状态图，让开发者可以在任意节点插入检查点、人工审批与子智能体（第 9、10 章展开）</li>
+</ul>
+<p>不同产品的循环"长相"各异——有的藏在框架内部，有的画成显式的图——但感知、规划、行动、观察的骨架始终是同一个。</p>
+<h3 id="_9">一个可以亲手运行的完整示例<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h3>
+<p>上面的 <code>agent_loop</code> 骨架里，<code>llm_decide</code> 还是一个黑盒。为了让你不依赖任何 API Key 就能亲手跑通一次完整的循环，下面给出一个带真实工具的版本。先说明设计：工具是一个只支持四则运算的计算器；<code>mock_llm_decide</code> 用硬编码规则<strong>模拟</strong> LLM 的决策输出——在真实系统中，这个函数是一次模型调用，返回结构化的工具调用请求（函数调用的机制见第 5 章），而循环本身不需要任何改动。第一段代码定义工具与决策函数。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">operator</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># 行动空间：一个只支持四则运算的计算器工具</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">OPS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"add"</span><span class="p">:</span> <span class="n">operator</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="s2">"sub"</span><span class="p">:</span> <span class="n">operator</span><span class="o">.</span><span class="n">sub</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>       <span class="s2">"mul"</span><span class="p">:</span> <span class="n">operator</span><span class="o">.</span><span class="n">mul</span><span class="p">,</span> <span class="s2">"div"</span><span class="p">:</span> <span class="n">operator</span><span class="o">.</span><span class="n">truediv</span><span class="p">}</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">calculator</span><span class="p">(</span><span class="n">op</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">a</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="sd">"""执行一次四则运算，如 calculator("mul", 184, 3)。"""</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="k">return</span> <span class="n">OPS</span><span class="p">[</span><span class="n">op</span><span class="p">](</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="k">def</span><span class="w"> </span><span class="nf">mock_llm_decide</span><span class="p">(</span><span class="n">goal</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">history</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="sd">"""模拟 LLM 的决策：根据历史决定下一步（真实系统中换成模型调用）。"""</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">history</span><span class="p">:</span>                     <span class="c1"># 第一步：先算括号里的加法</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"tool"</span><span class="p">,</span> <span class="s2">"tool"</span><span class="p">:</span> <span class="s2">"calculator"</span><span class="p">,</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>                <span class="s2">"args"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"op"</span><span class="p">:</span> <span class="s2">"add"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">:</span> <span class="mi">128</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mi">56</span><span class="p">}}</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>               <span class="c1"># 第二步：用上一步的结果做乘法</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="n">subtotal</span> <span class="o">=</span> <span class="n">history</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"result"</span><span class="p">]</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"tool"</span><span class="p">,</span> <span class="s2">"tool"</span><span class="p">:</span> <span class="s2">"calculator"</span><span class="p">,</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>                <span class="s2">"args"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"op"</span><span class="p">:</span> <span class="s2">"mul"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">:</span> <span class="n">subtotal</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}}</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    <span class="n">total</span> <span class="o">=</span> <span class="n">history</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="s2">"result"</span><span class="p">]</span>       <span class="c1"># 第三步：汇总，给出最终答案</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"final_answer"</span><span class="p">,</span>
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>            <span class="s2">"content"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"结果是 </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2">，</span><span class="si">{</span><span class="s1">'大于'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'不大于'</span><span class="si">}</span><span class="s2"> 500。"</span><span class="p">}</span>
+</span></code></pre></div>
+<p>第二段代码是循环主体，与前面的骨架几乎相同，只是每一步把决策与结果打印出来——这个逐行打印的记录就是<strong>执行轨迹（Trace）</strong>。文件末尾的最后一行启动任务。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">agent_loop</span><span class="p">(</span><span class="n">goal</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tools</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">max_steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">):</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_steps</span><span class="p">):</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>        <span class="n">decision</span> <span class="o">=</span> <span class="n">mock_llm_decide</span><span class="p">(</span><span class="n">goal</span><span class="p">,</span> <span class="n">history</span><span class="p">)</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="k">if</span> <span class="n">decision</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"final_answer"</span><span class="p">:</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[step </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">] 最终答案: </span><span class="si">{</span><span class="n">decision</span><span class="p">[</span><span class="s1">'content'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>            <span class="k">return</span> <span class="n">decision</span><span class="p">[</span><span class="s2">"content"</span><span class="p">]</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="n">result</span> <span class="o">=</span> <span class="n">tools</span><span class="p">[</span><span class="n">decision</span><span class="p">[</span><span class="s2">"tool"</span><span class="p">]](</span><span class="o">**</span><span class="n">decision</span><span class="p">[</span><span class="s2">"args"</span><span class="p">])</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[step </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">] 调用 </span><span class="si">{</span><span class="n">decision</span><span class="p">[</span><span class="s1">'tool'</span><span class="p">]</span><span class="si">}{</span><span class="n">decision</span><span class="p">[</span><span class="s1">'args'</span><span class="p">]</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"decision"</span><span class="p">:</span> <span class="n">decision</span><span class="p">,</span> <span class="s2">"result"</span><span class="p">:</span> <span class="n">result</span><span class="p">})</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"步数耗尽：目标未达成"</span><span class="p">)</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">agent_loop</span><span class="p">(</span><span class="s2">"计算 (128 + 56) * 3，并判断是否大于 500"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"calculator"</span><span class="p">:</span> <span class="n">calculator</span><span class="p">})</span>
+</span></code></pre></div>
+<p>把两段代码存进同一个文件运行，你会看到如下输出——三行轨迹，对应三轮循环。</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>[step 0] 调用 calculator{'op': 'add', 'a': 128, 'b': 56} -&gt; 184
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>[step 1] 调用 calculator{'op': 'mul', 'a': 184, 'b': 3} -&gt; 552
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>[step 2] 最终答案: 结果是 552，大于 500。
+</span></code></pre></div>
+<p>把这条轨迹逐轮拆开看，四个阶段是如何交替推进的：</p>
+<ol>
+<li><strong>第 0 步（规划 → 行动 → 观察）</strong>：历史为空，决策者判断要先算括号里的加法，发出 <code>add</code> 调用；计算器返回 184，决策与结果一起写入 <code>history</code>——这就是"观察"阶段的具体形态：把环境反馈沉淀为记忆</li>
+<li><strong>第 1 步</strong>：决策者从 <code>history</code> 读到上一步的结果是 184，于是发出 <code>mul</code> 调用。注意它怎么知道该乘 184？不是猜的，是从记忆里取的——<strong>历史记录是循环各轮之间的粘合剂</strong></li>
+<li><strong>第 2 步</strong>：决策者判断目标已经达成，返回 <code>final_answer</code>，循环正常退出。<code>max_steps</code> 这道保险丝没有派上用场——这正是它最希望的结局</li>
+</ol>
+<p>真实系统中的 Trace 远比这三行丰富：每一轮还会记录完整的提示词、模型的原始输出、Token 消耗与耗时。第 11 章会专门讲，Trace 是调试不可复现故障与评估智能体质量的第一手资料——从现在起，请把"记录轨迹"当成和"写日志"一样的工程本能。</p>
+<h3 id="_10">两类经典失败：死循环与工具误用<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h3>
+<p>看过了成功的轨迹，也要看看循环是怎么失败的。两类失败模式几乎会出现在每一个真实智能体项目的早期：</p>
+<ul>
+<li><strong>死循环（Looping）</strong>：智能体在两三个动作之间反复横跳，直到 <code>max_steps</code> 耗尽。典型剧本是编码智能体修 bug：跑测试失败 → 改代码 → 再跑 → 同样的失败 → 把代码改回去，无限往复。根因通常是记忆里没有沉淀"这条路试过且失败了"，或者任务本身无解而它不会认输。防线有三道：<code>max_steps</code> 硬上限、重复动作检测（连续两轮动作相同即熔断）、以及"同一策略失败 N 次必须换路或升级"的规则。</li>
+<li><strong>工具误用（Tool Misuse）</strong>：用错误的参数调用正确的工具——比如把日期格式搞错，查询永远返回空，智能体却据此推断"没有数据"；或者杀鸡用牛刀——本可直接心算的问题非要去调搜索。工具误用比死循环更隐蔽：循环不会报错，只是安静地产出错误结果。防线是：把工具描述写得像 API 文档一样精确（第 5 章）、在工具入口处做参数校验、以及在关键步骤后插入自我校验。</li>
+</ul>
+<p>两类失败的共同点是：<strong>循环本身不会发现自己在出问题</strong>——检测责任在编排层与评估层。这也是为什么前面把 <code>max_steps</code> 称为"必不可少"的参数：它不是可选的优化，而是防止你半夜被告警叫醒的保险丝。</p>
+<p>光看代码还不够直观。下面的交互模拟可以让你亲手"扮演"智能体的环境，观察一个智能体在几轮循环中如何根据观察结果调整策略。</p>
+<h4 id="diagram_1">Diagram: 智能体循环交互模拟<a class="headerlink" href="#diagram_1" title="Permanent link">&para;</a></h4>
+<iframe src="../../sims/agent-loop-simulator/main.html" width="100%" height="502px" scrolling="no"></iframe>
+
+<p><a class="md-button" href="../../sims/agent-loop-simulator/main.html">全屏运行：智能体循环交互模拟</a></p>
+<p><a class="md-button md-button--primary" href="../../sims/agent-loop-simulator/index.html">查看本模拟的教学规格</a></p>
+<p>如果说上面的模拟是从"环境视角"看循环，下面这个轨迹查看器则换成"调试视角"：它把一次完整执行（包括一次失败的执行）逐轮回放给你看。</p>
+<h4 id="diagram_2">Diagram: 智能体执行轨迹查看器<a class="headerlink" href="#diagram_2" title="Permanent link">&para;</a></h4>
+<iframe src="../../sims/agent-trace-viewer/main.html" width="100%" height="522px" scrolling="no"></iframe>
+
+<p><a class="md-button" href="../../sims/agent-trace-viewer/main.html">全屏运行：智能体执行轨迹查看器</a></p>
+<p><a class="md-button md-button--primary" href="../../sims/agent-trace-viewer/index.html">查看本模拟的教学规格</a></p>
+<h2 id="agent-component-model">智能体的组件模型（Agent Component Model）<a class="headerlink" href="#agent-component-model" title="Permanent link">&para;</a></h2>
+<p>了解了循环之后，我们把智能体"拆开"看看里面的器官。一个完整的智能体系统通常由五个组件构成，这就是<strong>智能体组件模型（Agent Component Model）</strong>：</p>
+<ul>
+<li><strong>模型（Model）</strong>：决策核心，通常是 LLM。负责理解目标、规划步骤、生成工具调用</li>
+<li><strong>工具（Tools）</strong>：智能体的手脚，定义了它的行动空间（详见第 5 章）</li>
+<li><strong>记忆（Memory）</strong>：短期记忆保存当前任务的上下文，长期记忆跨任务沉淀知识（详见第 8 章）</li>
+<li><strong>规划（Planning）</strong>：把大目标分解为可执行步骤的机制（详见第 4 章）</li>
+<li><strong>编排（Orchestration）</strong>：把以上四者组装进 Agent Loop 的运行时骨架（详见第 9 章）</li>
+</ul>
+<p>请注意这五个组件与 Agent Loop 的关系：循环是"时间维度"上的骨架（智能体如何一步步推进），组件模型是"空间维度"上的解剖（智能体由哪些器官构成）。第 9 章之前，本书会逐一深入每个组件。</p>
+<p>下面这张图把五个组件的组织关系做成了一张可点击的地图，方便你在后续章节中随时回来对照。</p>
+<h4 id="diagram_3">Diagram: 智能体组件模型交互图<a class="headerlink" href="#diagram_3" title="Permanent link">&para;</a></h4>
+<iframe src="../../sims/agent-component-map/main.html" width="100%" height="542px" scrolling="no"></iframe>
+
+<p><a class="md-button" href="../../sims/agent-component-map/main.html">全屏运行：智能体组件模型交互图</a></p>
+<p><a class="md-button md-button--primary" href="../../sims/agent-component-map/index.html">查看本模拟的教学规格</a></p>
+<h2 id="agent-autonomy">自主性的光谱（Agent Autonomy）<a class="headerlink" href="#agent-autonomy" title="Permanent link">&para;</a></h2>
+<p>"自主"是智能体定义里最诱人也最危险的词。工程实践中，自主性不是一个开关，而是一个<strong>光谱</strong>。光谱的低端，系统的每一步都需要人确认；光谱的高端，系统在长时间内完全自主运行。大多数生产系统落在中间地带。</p>
+<p>在展开之前先说明：业界并没有统一的自主性分级标准，下表是本书为便于讨论采用的分法。它把自主性分为五级，从 L0 到 L4，你可以把它理解为智能体的"自动驾驶分级"。</p>
+<table>
+<thead>
+<tr>
+<th>级别</th>
+<th>名称</th>
+<th>系统行为</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>辅助建议</td>
+<td>只给建议，不执行任何动作</td>
+<td>代码补全、写作建议</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>确认后执行</td>
+<td>每个关键动作前征求人确认</td>
+<td>客服工单分类后人工点发送</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>监督下自主</td>
+<td>自主完成常规步骤，异常时升级给人</td>
+<td>自动整理收件箱，拿不准的请示</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>目标级自主</td>
+<td>接受目标后自主规划执行，完成后汇报</td>
+<td>"调研竞品并产出报告"</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>长期自主</td>
+<td>持续运行，自主设定子目标</td>
+<td>全天候运维值守智能体</td>
+</tr>
+</tbody>
+</table>
+<p>自主性越高，效率越高，但出错的代价也越大。<strong>人在回路（Human-in-the-Loop, HITL）</strong>就是用来平衡这对矛盾的机制：在关键节点保留人的决策权。常见的 HITL 设计模式有：</p>
+<ul>
+<li><strong>审批关卡</strong>：高风险动作（付款、删除、对外发送）执行前必须人批准</li>
+<li><strong>升级机制</strong>：智能体置信度低或多次失败时，主动把任务交还给人</li>
+<li><strong>可中断性</strong>：人随时可以接管、暂停或回滚智能体的操作（工程实现见第 9 章的中断处理与检查点）</li>
+</ul>
+<p>以"审批关卡"为例，一个能落地的设计远不止"加个确认按钮"。它通常包含四个要素：<strong>动作分级、审批通道、超时策略、审计留痕</strong>。用一个"员工服务台智能体"来说明——它帮员工查假期余额、重置密码、申请办公设备：</p>
+<ul>
+<li><strong>动作分级</strong>：把行动空间里的每个工具按风险归入三级——只读、可逆写、不可逆/对外。分级写在配置文件里，而不是藏在提示词里，因为提示词可能被注入（第 12 章），配置不能</li>
+<li><strong>审批通道</strong>：不可逆动作触发挂起——循环暂停，向审批人的企业微信或 Slack 推送一张结构化审批卡片（动作、参数、智能体给出的理由、影响面），获批后从检查点恢复执行</li>
+<li><strong>超时策略</strong>：审批 30 分钟无响应，任务转入人工队列。<strong>默认放行是审批关卡最常见的失效方式</strong>——关卡的价值恰恰在于"没人理就停"</li>
+<li><strong>审计留痕</strong>：申请人、审批人、时间戳、参数快照全部入库，事后任何一次自动操作都可追溯到具体的人</li>
+</ul>
+<p>下表把动作分级与处理策略归纳在一起，例子均来自上面已经展开的服务台场景。</p>
+<table>
+<thead>
+<tr>
+<th>风险等级</th>
+<th>动作示例</th>
+<th>处理策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只读</td>
+<td>查假期余额、查工单状态</td>
+<td>直接执行</td>
+</tr>
+<tr>
+<td>可逆写</td>
+<td>重置本人密码、创建申请草稿</td>
+<td>执行，并记录回滚点</td>
+</tr>
+<tr>
+<td>不可逆/对外</td>
+<td>批量重置、下单采购、群发邮件</td>
+<td>挂起，人工审批后从检查点续跑</td>
+</tr>
+</tbody>
+</table>
+<p>经验法则：让智能体的自主性级别与错误的可逆性匹配。发一封可以撤回的内部邮件，L2 足够；动生产数据库，再强的模型也只配 L1。</p>
+<h2 id="non-determinism">非确定性（Non-Determinism）<a class="headerlink" href="#non-determinism" title="Permanent link">&para;</a></h2>
+<p>传统软件的信仰是"同样的输入，同样的输出"。智能体打破了这个信仰：<strong>非确定性（Non-Determinism）</strong>意味着同样的输入可能产生不同的输出——LLM 的采样机制天然带有随机性（第 2 章的温度参数会解释为什么），而它操作的环境本身也在变化。</p>
+<p>非确定性不是缺陷，而是智能体灵活性的来源；但它给工程带来了三个必须正面应对的挑战：</p>
+<ul>
+<li><strong>测试变了</strong>：不能断言"输出等于 X"，只能断言"输出满足性质 P"（如"包含正确的订单号"）。第 11 章的评估体系就是为此而建</li>
+<li><strong>调试变了</strong>：一次失败可能无法复现。必须记录完整的执行轨迹（Trace），事后回放分析</li>
+<li><strong>信任变了</strong>：用户需要理解智能体"大概率正确"而非"必然正确"，这直接影响产品形态与 HITL 设计</li>
+</ul>
+<p>接受非确定性，并用评估、轨迹、护栏把它约束在可接受范围内，是智能体工程区别于传统软件工程的根本所在。</p>
+<h2 id="agentic-workflow">智能体工作流（Agentic Workflow）<a class="headerlink" href="#agentic-workflow" title="Permanent link">&para;</a></h2>
+<p>最后介绍一个承上启下的概念。<strong>智能体工作流（Agentic Workflow）</strong>是把一个或多个智能体与确定性代码组合起来完成复杂任务的结构化模式。纯粹的智能体自由度过高，纯粹的脚本灵活度不足，工作流在两者之间取平衡：在需要判断的地方嵌入智能体，在路径明确的地方使用固定流程。</p>
+<p>业界已经沉淀出若干经过验证的工作流模式——路由（Router）、顺序流水线、并行化、评估-优化器等。这些模式在第 10 章会有完整的展开与实战，现在你只需要记住：<strong>智能体工作流是"自由度"与"可控性"的工程化折中，是大多数生产系统的真实形态</strong>。</p>
+<h2 id="agent-design-tradeoffs">智能体的设计权衡（Agent Design Tradeoffs）<a class="headerlink" href="#agent-design-tradeoffs" title="Permanent link">&para;</a></h2>
+<p>本章介绍的概念最终都会落到具体的设计决策上。做智能体架构决策时，你几乎总是在以下几对矛盾之间寻找平衡点——这就是<strong>智能体设计权衡（Agent Design Tradeoffs）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>权衡维度</th>
+<th>向左极端</th>
+<th>向右极端</th>
+<th>常见折中</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自主性</td>
+<td>全部自主，效率最高</td>
+<td>步步确认，绝对可控</td>
+<td>常规步骤自主 + 高风险审批</td>
+</tr>
+<tr>
+<td>行动空间</td>
+<td>工具全开放</td>
+<td>最小工具集</td>
+<td>按任务域裁剪 + 沙箱</td>
+</tr>
+<tr>
+<td>上下文投入</td>
+<td>信息全塞入，成本爆炸</td>
+<td>信息不足，决策质量差</td>
+<td>上下文工程（第 7 章）</td>
+</tr>
+<tr>
+<td>模型选型</td>
+<td>旗舰模型，质量优先</td>
+<td>小模型，成本优先</td>
+<td>按步骤分级调用（第 2 章）</td>
+</tr>
+<tr>
+<td>流程自由度</td>
+<td>纯智能体自由发挥</td>
+<td>纯固定流程</td>
+<td>智能体工作流</td>
+</tr>
+</tbody>
+</table>
+<p>没有普适的最优点，只有与具体业务场景匹配的解。一个内部知识库问答和一个自动交易系统，在这张表上的落点必然截然不同。学完本书后面的章节后回头看，你会发现每个章节其实都在为这张表中的某一列提供工具。</p>
+<h3 id="bot">一次完整的推演：内部知识库问答 bot 的落点<a class="headerlink" href="#bot" title="Permanent link">&para;</a></h3>
+<p>我们就拿上面提到的"内部知识库问答 bot"做一次完整推演，看它在权衡表每一行上的落点，以及——更重要的——落点背后的理由：</p>
+<ul>
+<li><strong>自主性：L1–L2</strong>。问答的本质是"给建议"，不直接改动任何系统。它风险最高的动作是"答错"，缓解方式不是审批，而是要求引用来源、并在检索不到可靠材料时明确拒答</li>
+<li><strong>行动空间：最小集</strong>。一个知识库检索工具（即第 6 章的 RAG），最多再加一个工单查询，没有任何理由给它写权限</li>
+<li><strong>上下文投入：主要矛盾</strong>。答案质量的上限由检索到的文档质量决定，预算应该花在检索与上下文组装（第 7 章）上，而不是盲目升级更大的模型</li>
+<li><strong>模型选型：中等模型起步</strong>。问答对推理深度要求不高，对成本与延迟敏感；评估数据显示答不准时，再考虑升级</li>
+<li><strong>流程自由度：偏固定流程</strong>。"检索 → 生成 → 附来源"的顺序流水线已经足够，不需要自由规划——落点在"纯智能体"与"纯脚本"之间靠脚本的一侧</li>
+</ul>
+<p>作为对照，"全天候运维值守智能体"几乎每一行都落在另一端：L3 自主性（故障不等人）、宽但必须沙箱化的行动空间、愿意为保住上下文付出高成本、按步骤分级调用模型（诊断用旗舰、巡检用小模型）、工作流与自由规划混合。两个系统共用同一套概念，落点却几乎没有重合。</p>
+<p>这就是为什么"抄架构"在智能体领域行不通：别人的落点来自别人的业务约束。你必须自己动手完成这次推演——而完成它所需的全部工具，就是本章的这些概念，加上后续章节逐一交付的组件。</p>
+<h2 id="_11">本章小结<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
+<p>本章为你建立了全书的心智模型，关键要点如下：</p>
+<ul>
+<li><strong>智能体</strong>是感知环境、为目标自主行动的系统；它与聊天机器人的区别在于是否以完成任务为中心、是否通过工具作用于环境</li>
+<li>智能体生活在<strong>环境</strong>中，依据<strong>状态</strong>决策，通过<strong>感知</strong>获取信息，在<strong>行动空间</strong>内选择动作</li>
+<li>判断任务可行性，先给环境画"画像"（可观测性、动态性、确定性）；代码仓库式的友好环境是智能体的主场</li>
+<li><strong>Agent Loop</strong>（感知-规划-行动-观察）是所有智能体的共同骨架，控制流在运行时生成</li>
+<li><strong>执行轨迹（Trace）</strong>是调试与评估的第一手资料；死循环与工具误用是两类经典失败，<code>max_steps</code> 等硬约束必不可少</li>
+<li><strong>智能体组件模型</strong>把智能体解剖为模型、工具、记忆、规划、编排五个组件，后续章节逐一深入</li>
+<li><strong>自主性</strong>是光谱而非开关，<strong>人在回路</strong>是平衡效率与风险的标准机制，审批关卡需要动作分级、超时策略与审计留痕</li>
+<li><strong>非确定性</strong>是智能体的固有属性，必须用评估、轨迹与护栏加以约束</li>
+<li><strong>智能体工作流</strong>与<strong>设计权衡</strong>是把上述概念落到工程实践的两块基石</li>
+</ul>
+<p>下一章，我们将打开智能体最核心的组件——大语言模型，搞清楚 Token、上下文窗口、温度这些决定智能体"思考质量"的基础参数。</p>
+<hr />
+<p><strong>延伸阅读：</strong> <a href="references.html">精选参考文献</a></p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../index.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: List of Chapters">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                List of Chapters
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="quiz.html" class="md-footer__link md-footer__link--next" aria-label="Next: Quiz">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Quiz
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 《智能体编程》编写组. Licensed under <a href="license/">CC BY-NC-SA 4.0</a> for non-commercial use.
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.action.edit", "navigation.expand", "navigation.path", "navigation.prune", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

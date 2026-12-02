@@ -1,0 +1,2420 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="本章配套测验：15 道选择题，覆盖七件交付物、需求分析、智能体设计画布、工具清单设计、评估方案、安全审查、部署清单、演示文档与工程化复盘，标注布鲁姆层级并附答案解析">
+      
+      
+        <meta name="author" content="《智能体编程》编写组">
+      
+      
+        <link rel="canonical" href="https://mingzifu9.github.io/agentic-programming/chapters/13-capstone-project/quiz.html">
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="references.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>测验：综合实战项目 Capstone Project - 智能体编程 Agentic Programming</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#quiz-capstone-project" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-header__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体编程 Agentic Programming
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              测验：综合实战项目 Capstone Project
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-nav__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体编程 Agentic Programming
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course-description.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course Description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chapters
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Chapters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../01-agent-foundations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 智能体基础概念 Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../02-llm-core/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 大语言模型核心 LLM Core
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../03-prompt-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 提示词工程 Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../04-reasoning-planning/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 推理与规划 Reasoning & Planning
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../05-tool-use-mcp/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 工具使用与 MCP Tool Use & MCP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../06-rag/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. 检索增强生成 Retrieval-Augmented Generation
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../07-context-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. 上下文工程 Context Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../08-memory-systems/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 记忆系统 Memory Systems
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../09-agent-architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 单智能体架构 Agent Architecture
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../10-multi-agent-workflows/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 多智能体与工作流 Multi-Agent & Workflows
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../11-evaluation-observability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 评估与可观测性 Evaluation & Observability
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../12-safety-operations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 安全与运维 Safety & Operations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_14" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. 综合实战项目 Capstone Project
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_14" id="__nav_4_14_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_14_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    13. 综合实战项目 Capstone Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="quiz.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-capstone-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 本书对综合实战项目（Capstone Project）的验收标准是七件交付物，下列哪一组属于其中？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 为什么说智能体项目的"做完"不等于"代码能跑"？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 访谈中产品经理说最耗时的不是收集数据，而是"对比"："我记得三周前大家也在抱怨登录问题，但不确定当时严重到什么程度。"这个发现对"客户之声"项目架构的直接影响是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-send_email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. "客户之声"项目的工具清单里没有 send_email，周报草稿由产品经理人工确认后用普通邮件客户端发出。这个决策的性质是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 评审一份安全审查记录时，某项威胁的"残余风险"栏写着"无风险"。按本章观点，这说明什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-v06v04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 回归看板显示：v0.6"升级旗舰模型"使事实准确率微升但成本显著上升；v0.4"重写工具描述"以零成本换来更大收益。基于这些数据，下一步资源投入的最合理判断是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-capstone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 你要为"客户之声"系统设计一场 Capstone 演示。按本章的演示设计原则，应包含哪三个案例？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 多个智能体项目的复盘中反复出现、且被数据验证的结论，是下列哪一条？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-agent-design-canvas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 智能体设计画布（Agent Design Canvas）的核心价值是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-evaluation-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 为"客户之声"项目设计评估方案（Evaluation Plan），下列哪组设计最完整地落实了本章的方法论？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. "客户之声"周报由调度器每周一自动触发。上线前你担心重复触发导致同一周生成两份报告互相覆盖，按部署清单应确认什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-tool-inventory-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 测试发现：该检索历史周报时，模型经常误用工单检索工具。按工具清单设计（Tool Inventory Design）的方法，最直接的修法是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 某团队立项会上说："我们接入了某模型，看看能用它做点什么。"按本章观点，这样立项的项目几乎都死在同一个地方，原因是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-80" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 某项目把设计哲学、告警排查步骤、上手教程、系统限制全部写进一份 80 页的"大全"文档，结果值班同事凌晨排查时找不到回滚命令，用户也不知道系统边界。问题出在哪？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. "客户之声"上线六周后，连续两周事实准确率低于门槛且两次修复无效。团队有人主张"已经投了这么多，再撑撑看"。按部署清单的设计，最合理的判断是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Annotated References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../learning-graph/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learning Graph
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../sims/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MicroSims
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contact.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-capstone-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 本书对综合实战项目（Capstone Project）的验收标准是七件交付物，下列哪一组属于其中？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 为什么说智能体项目的"做完"不等于"代码能跑"？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 访谈中产品经理说最耗时的不是收集数据，而是"对比"："我记得三周前大家也在抱怨登录问题，但不确定当时严重到什么程度。"这个发现对"客户之声"项目架构的直接影响是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-send_email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. "客户之声"项目的工具清单里没有 send_email，周报草稿由产品经理人工确认后用普通邮件客户端发出。这个决策的性质是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 评审一份安全审查记录时，某项威胁的"残余风险"栏写着"无风险"。按本章观点，这说明什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-v06v04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 回归看板显示：v0.6"升级旗舰模型"使事实准确率微升但成本显著上升；v0.4"重写工具描述"以零成本换来更大收益。基于这些数据，下一步资源投入的最合理判断是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-capstone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 你要为"客户之声"系统设计一场 Capstone 演示。按本章的演示设计原则，应包含哪三个案例？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 多个智能体项目的复盘中反复出现、且被数据验证的结论，是下列哪一条？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-agent-design-canvas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 智能体设计画布（Agent Design Canvas）的核心价值是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-evaluation-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 为"客户之声"项目设计评估方案（Evaluation Plan），下列哪组设计最完整地落实了本章的方法论？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. "客户之声"周报由调度器每周一自动触发。上线前你担心重复触发导致同一周生成两份报告互相覆盖，按部署清单应确认什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-tool-inventory-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 测试发现：该检索历史周报时，模型经常误用工单检索工具。按工具清单设计（Tool Inventory Design）的方法，最直接的修法是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 某团队立项会上说："我们接入了某模型，看看能用它做点什么。"按本章观点，这样立项的项目几乎都死在同一个地方，原因是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-80" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 某项目把设计哲学、告警排查步骤、上手教程、系统限制全部写进一份 80 页的"大全"文档，结果值班同事凌晨排查时找不到回滚命令，用户也不知道系统边界。问题出在哪？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. "客户之声"上线六周后，连续两周事实准确率低于门槛且两次修复无效。团队有人主张"已经投了这么多，再撑撑看"。按部署清单的设计，最合理的判断是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../index.html" class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Chapters
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    13. 综合实战项目 Capstone Project
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/mingzifu9/agentic-programming/blob/main/docs/chapters/13-capstone-project/quiz.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="quiz-capstone-project">Quiz: 综合实战项目 Capstone Project<a class="headerlink" href="#quiz-capstone-project" title="Permanent link">&para;</a></h1>
+<p>通过以下问题检验你对本章内容的掌握程度。每题只有一个正确答案，展开答案可以看到解析、考察概念与对应的布鲁姆层级。</p>
+<hr />
+<h4 id="1-capstone-project">1. 本书对综合实战项目（Capstone Project）的验收标准是七件交付物，下列哪一组属于其中？<a class="headerlink" href="#1-capstone-project" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>源代码、测试报告、用户手册、发票、合同、工单、排期表</li>
+<li>需求文档、设计画布、工具清单、评估报告、安全审查记录、部署清单、演示文档与复盘</li>
+<li>模型权重、训练数据、提示词模板、API 密钥、部署脚本、监控截图、汇报 PPT</li>
+<li>产品原型、市场调研、竞品分析、融资计划、股权结构、招聘需求、办公选址</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>B</strong>。Capstone 的验收标准不是"能跑"，而是七件交付物构成的证据链：需求文档（任务规格与成功标准）、设计画布（一页纸架构决策）、工具清单（每个工具的契约）、评估报告（黄金集量化结果与回归机制）、安全审查记录（逐项威胁结论与残余风险签字）、部署清单（运维就绪打勾记录）、演示文档与复盘。</p>
+<p><strong>Concept Tested:</strong> Capstone Project</p>
+<p><strong>Bloom's Level:</strong> Remember</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="2">2. 为什么说智能体项目的"做完"不等于"代码能跑"？<a class="headerlink" href="#2" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>代码能跑只代表语法正确，还需要补齐注释与文档</li>
+<li>能跑的代码通常性能很差，必须先做性能优化</li>
+<li>代码能跑不代表界面美观，用户体验才是重点</li>
+<li>非确定性系统今天演示成功，明天可能在真实数据上翻车——验收标准是"能不能在无人注视时持续正确地工作"的证据链</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>D</strong>。智能体系统的风险不在"它能不能工作一次"，而在"它能不能在无人注视时持续正确地工作"。评估、Trace、权限关卡、预算熔断这些技术，本质上都是"持续正确"的证据链。Capstone 要交付的不是一个 Demo，而是这条证据链——"能跑"只是入场券。</p>
+<p><strong>Concept Tested:</strong> Capstone Project</p>
+<p><strong>Bloom's Level:</strong> Understand</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="3">3. 访谈中产品经理说最耗时的不是收集数据，而是"对比"："我记得三周前大家也在抱怨登录问题，但不确定当时严重到什么程度。"这个发现对"客户之声"项目架构的直接影响是什么？<a class="headerlink" href="#3" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>项目重心从"聚合"重新定位到"跨周对比"——需要 RAG 检索历史周报，需要跨周的长期主题记忆</li>
+<li>项目重心改为优化三个数据源的采集速度</li>
+<li>证明这个场景用电子表格就够了，不需要智能体</li>
+<li>说明需求不清晰，应该立即中止项目</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>A</strong>。这个访谈发现把项目重心从"聚合"重新定位到"跨周对比"，直接解释了设计画布里的两个选型：用 RAG 检索历史周报（第 6 章）、用长期语义记忆承载跨周主题（第 8 章）。如果跳过访谈按"周报=汇总数据"的直觉开工，大概率交付一个能写摘要却答不出"这和上周比怎么样"的系统——功能齐备，痛点依旧。</p>
+<p><strong>Concept Tested:</strong> Requirements Analysis</p>
+<p><strong>Bloom's Level:</strong> Apply</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="4-send_email">4. "客户之声"项目的工具清单里没有 <code>send_email</code>，周报草稿由产品经理人工确认后用普通邮件客户端发出。这个决策的性质是什么？<a class="headerlink" href="#4-send_email" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>能力限制——当前技术还无法实现自动发送邮件</li>
+<li>临时妥协——等模型更强了再把发送加回来</li>
+<li>需求分析阶段钉死的设计——外发环节留人；发送不进行动空间，这是设计而非限制</li>
+<li>安全审查环节提出的临时整改要求</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>C</strong>。任务画像显示"发出邮件"是不可逆动作，需求分析阶段就判定外发环节必须留人。工具清单设计这个环节存在的意义，正是让人在白纸上冷静地把这条线画出来——很多新手的第一反应是"能自动生成就应该自动发送"。把不可逆/对外动作挡在行动空间之外，正是第 12 章权限模型的直接落地。</p>
+<p><strong>Concept Tested:</strong> Tool Inventory Design</p>
+<p><strong>Bloom's Level:</strong> Apply</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="5">5. 评审一份安全审查记录时，某项威胁的"残余风险"栏写着"无风险"。按本章观点，这说明什么？<a class="headerlink" href="#5" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>说明该项威胁已被彻底消除，系统在该项上很安全</li>
+<li>那不是系统安全，是审查者没做功课——诚实的写法没有"已消除"，全是"接受 + 兜底机制"</li>
+<li>说明这个项目可以省略后续所有安全审查</li>
+<li>说明应该扩大该项威胁的攻击入口以充分测试</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>B</strong>。安全审查的诚实写法是：没有一项威胁是"已消除"，全是"接受 + 兜底机制"——纵深防御的思想就是承认没有单层是银弹。评审时看到某一栏写"无风险"，那不是系统安全，是审查者没做功课。安全审查的重点不在"过"这个动作，而在留下记录：每项威胁的结论、缓解措施、残余风险与负责人签字。</p>
+<p><strong>Concept Tested:</strong> Safety Review</p>
+<p><strong>Bloom's Level:</strong> Analyze</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="6-v06v04">6. 回归看板显示：v0.6"升级旗舰模型"使事实准确率微升但成本显著上升；v0.4"重写工具描述"以零成本换来更大收益。基于这些数据，下一步资源投入的最合理判断是什么？<a class="headerlink" href="#6-v06v04" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>继续升级到更强的模型，直到准确率达到 100%</li>
+<li>回滚到 v0.1 从头再来</li>
+<li>换模型与改提示词同时大规模推进，不做取舍</li>
+<li>优先投入上下文与工具工程，把换模型作为有明确数据支撑时才动的手段</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>D</strong>。回归看板的数据直接支撑了复盘中最常见的结论：上下文与工具工程的收益常大于换模型——多数项目最大的质量跃升来自重写工具描述、改进检索与上下文组装，而不是升级旗舰模型。换模型不是不能换，而是要用回归数据证明它好在哪个子集上、成本是否可接受，再做定向投入。</p>
+<p><strong>Concept Tested:</strong> Evaluation Plan</p>
+<p><strong>Bloom's Level:</strong> Evaluate</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="7-capstone">7. 你要为"客户之声"系统设计一场 Capstone 演示。按本章的演示设计原则，应包含哪三个案例？<a class="headerlink" href="#7-capstone" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>一个成功案例、一个护栏触发案例（注入评论被拦截、外发被挂起）、一个降级案例（掐掉评论数据源照常产出并标注缺口）</li>
+<li>三个不同行业的成功案例，展示系统的通用性</li>
+<li>成功案例、失败案例，失败案例现场直接跳过不讲</li>
+<li>模型训练过程、数据清洗过程、数据标注过程</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>A</strong>。非确定性系统的演示，展示边界比展示能力更重要：成功案例证明它能干活，护栏触发案例证明它拦得住攻击，降级案例证明最坏情况已被想清楚——第三个案例是多数演示者不敢放的，但决策者看完的反应通常是"这个团队把最坏情况都想清楚了"。另一个工程细节：用固定的数据快照做演示，保证可复现。</p>
+<p><strong>Concept Tested:</strong> Demo and Documentation</p>
+<p><strong>Bloom's Level:</strong> Apply</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="8">8. 多个智能体项目的复盘中反复出现、且被数据验证的结论，是下列哪一条？<a class="headerlink" href="#8" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>升级旗舰模型总是带来最大的质量跃升</li>
+<li>初版行动空间总是偏小，需要不断往里加工具</li>
+<li>最大的质量跃升常来自重写工具描述、改进检索与上下文组装；初版行动空间总是偏大，砍掉的工具往往比新增的多</li>
+<li>真实用户的输入分布与测试环境基本一致</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>C</strong>。复盘的高频结论包括：上下文与工具工程的收益大于换模型；评估集建得越早越好；初版行动空间总是偏大——从最小行动空间起步、按评估证据扩张几乎总是被证明是对的；真实输入的分布永远超出想象（选项 D 恰好说反）；被推翻最多的决策发生在记忆与上下文策略上。</p>
+<p><strong>Concept Tested:</strong> Capstone Retrospective</p>
+<p><strong>Bloom's Level:</strong> Analyze</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="9-agent-design-canvas">9. 智能体设计画布（Agent Design Canvas）的核心价值是什么？<a class="headerlink" href="#9-agent-design-canvas" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>替代代码评审与架构评审，减少会议数量</li>
+<li>它是一张决策地图——项目中后期有人质疑"当初为什么这样设计"时，翻开画布能看到当时的约束与权衡，而不是靠回忆吵架</li>
+<li>它是向管理层与投资人展示的必备宣传材料</li>
+<li>填完画布就可以不再写需求文档</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>B</strong>。画布把第 1 到 10 章的所有架构决策点固化为九个栏目（目标、干系人、环境画像、自主性、工作流、组件、行动空间、风险护栏、评估指标），强迫你在动手前把每个决策想清楚、写下来、能讲明白。它的价值不在"填表"本身，而在它是一张决策地图——需求分析阶段的每一个发现，都应该能在画布上找到它改变的格子。</p>
+<p><strong>Concept Tested:</strong> Agent Design Canvas</p>
+<p><strong>Bloom's Level:</strong> Understand</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="10-evaluation-plan">10. 为"客户之声"项目设计评估方案（Evaluation Plan），下列哪组设计最完整地落实了本章的方法论？<a class="headerlink" href="#10-evaluation-plan" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>先上线看用户反馈，出了问题再补评估体系</li>
+<li>只统计任务成功率一个指标，跑通即发布</li>
+<li>请产品经理试用一周，凭整体感觉打个分</li>
+<li>用过去 30 周真实数据建黄金集并标注关键主题与数字；设任务、轨迹、资源三层指标；用带评分细则的 LLM-as-Judge 批量评分并定期人工抽检；任何变更必须过黄金集回归才能合入</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>D</strong>。完整的评估方案有四个组成部分：黄金集（过去 30 周真实数据，产品经理标出每周必须提及的关键主题与关键数字，标注要趁早）、三层指标（任务层的主题覆盖率与事实准确率、轨迹层的工具选择正确率、资源层的成本与延迟）、带细则的 LLM-as-Judge 评分卡（定期人工抽检判官本身）、回归节奏（任何变更先过黄金集回归才能合入）。此外还应配一份掺入注入载荷的对抗集，量"坏不坏得动"。</p>
+<p><strong>Concept Tested:</strong> Evaluation Plan</p>
+<p><strong>Bloom's Level:</strong> Create</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="11">11. "客户之声"周报由调度器每周一自动触发。上线前你担心重复触发导致同一周生成两份报告互相覆盖，按部署清单应确认什么？<a class="headerlink" href="#11" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>把调度器的触发频率降到每月一次</li>
+<li>安排值班人员每周一早上盯着触发过程</li>
+<li>重复触发的幂等性——同一周的重复触发不会生成两份互相覆盖的报告</li>
+<li>给每份报告加随机后缀名，让两份报告并存即可</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>C</strong>。部署清单"会话与并发"一条：任务由调度器触发而非用户并发触发，要确认重复触发幂等——同一周不会生成两份互相覆盖的报告。选项 A 改变了业务节奏；选项 B 用人力兜底自动化的缺陷；选项 D 把冲突藏起来而非消除，接收人会看到两份口径可能矛盾的周报。这与第 12 章会话管理的幂等键是同一纪律。</p>
+<p><strong>Concept Tested:</strong> Deployment Checklist</p>
+<p><strong>Bloom's Level:</strong> Apply</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="12-tool-inventory-design">12. 测试发现：该检索历史周报时，模型经常误用工单检索工具。按工具清单设计（Tool Inventory Design）的方法，最直接的修法是什么？<a class="headerlink" href="#12-tool-inventory-design" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>重写两个工具的职责描述——模型靠工具描述选工具，描述必须精确到"什么时候该用、什么时候不该用"</li>
+<li>把工单检索工具直接下线，只保留历史周报检索</li>
+<li>把两个工具合并成一个万能检索工具，消除选择</li>
+<li>换用更强的旗舰模型，提高工具选择的准确率</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>A</strong>。工具契约六字段里，职责描述是写给模型看的——模型靠工具描述选工具。"检索工单"四个字太模糊，模型会在该用 <code>search_past_reports</code> 的时候误用它；好的描述写清输入来源、返回内容、脱敏状态与典型误用。这也正是复盘中"重写工具描述的收益常大于换模型"（选项 D）的依据；选项 B、C 都在砍能力而不是修契约。</p>
+<p><strong>Concept Tested:</strong> Tool Inventory Design</p>
+<p><strong>Bloom's Level:</strong> Apply</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="13">13. 某团队立项会上说："我们接入了某模型，看看能用它做点什么。"按本章观点，这样立项的项目几乎都死在同一个地方，原因是什么？<a class="headerlink" href="#13" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>新模型的 API 不够稳定，项目被技术故障拖垮</li>
+<li>没有先申请足额预算，资金链中途断裂</li>
+<li>团队缺乏阅读深度学习论文的能力</li>
+<li>它从技术出发找问题——做出来的东西不解决任何人的真实痛点，功能再全也没人用</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>D</strong>。需求分析的头号反模式就是从技术出发找问题。需求分析的全部意义，是在写第一行代码之前，把"谁的什么痛、痛到什么程度、好了怎么验证"钉死在纸面上；而且需求阶段的每一个发现，都应该能在设计画布上找到它改变的格子。选项 A、B、C 列举的都是执行层风险，不是这种立项方式的死因。</p>
+<p><strong>Concept Tested:</strong> Requirements Analysis</p>
+<p><strong>Bloom's Level:</strong> Analyze</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="14-80">14. 某项目把设计哲学、告警排查步骤、上手教程、系统限制全部写进一份 80 页的"大全"文档，结果值班同事凌晨排查时找不到回滚命令，用户也不知道系统边界。问题出在哪？<a class="headerlink" href="#14-80" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>文档应该全部用英文书写，方便全文检索</li>
+<li>文档没有按受众拆分——运行手册面向凌晨两点的值班者、已知限制面向使用者，混在一起等于每个场景都不及格</li>
+<li>文档页数太多，应该压缩到一页以内</li>
+<li>应该取消文档，全部改为口头交接</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>B</strong>。文档按受众分四件套：README 面向下一个接手的人（五分钟跑起来）、架构说明面向技术评审、运行手册面向值班者（每类告警的含义、排查步骤、回滚命令——凌晨两点看这份文档的人不需要知道设计哲学）、已知限制面向所有使用者。按受众拆分的本质是场景化，一份"大全"对每个场景都不及格。选项 A、C、D 都没有触及受众这个根因。</p>
+<p><strong>Concept Tested:</strong> Demo and Documentation</p>
+<p><strong>Bloom's Level:</strong> Analyze</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+<hr />
+<h4 id="15">15. "客户之声"上线六周后，连续两周事实准确率低于门槛且两次修复无效。团队有人主张"已经投了这么多，再撑撑看"。按部署清单的设计，最合理的判断是什么？<a class="headerlink" href="#15" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>追加预算再观察一个季度，沉没成本不应轻言放弃</li>
+<li>先悄悄下线，等准确率修好再告知干系人</li>
+<li>执行上线时就写好的退出条件把它撤下来——预先写退出条件，正是为了防止项目靠沉没成本硬撑</li>
+<li>把事实准确率门槛下调到当前水平，让系统重新"达标"</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>C</strong>。部署清单的最后一条往往最难也最重要：上线时就写好"什么情况下我们把它撤下来"——比如"连续两周事实准确率低于门槛且修复无效"。预先写下退出条件，是为了防止项目靠着沉没成本硬撑，这在真实组织里比任何技术故障都常见。选项 A 正是退出条件要防的行为，选项 B 违背了诚实告知原则，选项 D 是篡改口径自欺欺人。</p>
+<p><strong>Concept Tested:</strong> Deployment Checklist</p>
+<p><strong>Bloom's Level:</strong> Evaluate</p>
+<p><strong>See:</strong> <a href="index.html">综合实战项目 Capstone Project</a></p>
+</details>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="index.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Content">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Content
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="references.html" class="md-footer__link md-footer__link--next" aria-label="Next: Annotated References">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Annotated References
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 《智能体编程》编写组. Licensed under <a href="license/">CC BY-NC-SA 4.0</a> for non-commercial use.
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.action.edit", "navigation.expand", "navigation.path", "navigation.prune", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

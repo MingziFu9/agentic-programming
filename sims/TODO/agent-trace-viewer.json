@@ -1,0 +1,15 @@
+{
+  "sim_id": "agent-trace-viewer",
+  "diagram_name": "智能体执行轨迹查看器",
+  "chapter_number": 1,
+  "chapter_title": "智能体基础概念 Agent Foundations",
+  "chapter_dir": "01-agent-foundations",
+  "chapter_rel_dir": "chapters/01-agent-foundations",
+  "library": "p5.js",
+  "bloom_level": null,
+  "bloom_verb": null,
+  "learning_objective": null,
+  "completion_status": "specified",
+  "extracted_date": "2026-08-04",
+  "specification": "Type: microsim\n**sim-id:** agent-trace-viewer<br/>\n**Library:** p5.js<br/>\n**Status:** Specified\n\n**学习目标：** 应用（Applying）Agent Loop 的四阶段模型逐轮解读执行轨迹，并分析（Analyzing）死循环失败模式中重复动作的特征与 max_steps 的熔断作用。\n\n**画面与布局：** 画布宽 920px、高 520px，响应式适应窗口缩放。左侧为循环状态面板：Perceive → Plan → Act → Observe 四阶段环形排列，当前阶段高亮；右侧为 Trace 滚动区，逐行追加\"[step N] 动作 → 结果\"格式的轨迹行。顶部为脚本选择下拉框：计算器任务（成功）与修测试任务（死循环）。\n\n**交互控制：** \"单步推进\"按钮回放一轮；\"自动播放\"以每秒一轮连续回放；\"重置\"回到起点。悬停任一 Trace 行，浮层显示该轮决策的理由（如\"选择 mul：因为上一步结果为 184\"）。切换脚本时画布淡出并重载。\n\n**行为：** 成功脚本中，三轮后四阶段指示灯全部变绿，Trace 末尾显示最终答案；死循环脚本中，从第 4 步起 Trace 行内容开始重复并逐行标红，第 10 步触发 max_steps 熔断，画面显示\"步数耗尽：升级人工处理\"——用户直观看到安全阀的价值。\n\n**实现要点：** 两条轨迹内置为 JSON 数组（每轮含阶段、动作、参数、结果、理由五个字段）；Trace 区用滚动文本列表实现，超长行自动换行；阶段切换伴随 250ms 颜色过渡；resize 时重排两个面板。"
+}

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- CANVAS_HEIGHT: 560 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>规划模式选型决策树</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+        }
+        #container {
+            width: 100%;
+            max-width: 860px;
+            height: 560px;
+            margin: 0 auto;
+            padding: 8px 14px 8px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 { font-size: 18px; color: #3949ab; margin-bottom: 2px; }
+        .subtitle { font-size: 12px; color: #6c757d; margin-bottom: 4px; }
+        #toolbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        button {
+            background: #3949ab;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        button:hover { background: #303f9f; }
+        #toolbar .hint { font-size: 12px; color: #6c757d; }
+        #main { flex: 1; display: flex; gap: 10px; min-height: 0; }
+        #diagram {
+            flex: 1 1 auto;
+            min-width: 0;
+            background: #eef3fb;
+            border: 1px solid #dbe3f0;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #diagram svg { max-width: 100%; }
+        #panel {
+            flex: 0 0 300px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 12px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #334155;
+        }
+        #panel h3 { font-size: 14px; color: #3949ab; margin-bottom: 6px; }
+        #panel h4 { font-size: 13px; color: #3949ab; margin: 8px 0 3px; }
+        #panel ul { padding-left: 18px; margin: 3px 0 6px; }
+        #panel li { margin-bottom: 2px; }
+        #panel .chip {
+            display: inline-block;
+            background: #e8eaf6;
+            color: #3949ab;
+            border-radius: 10px;
+            padding: 1px 8px;
+            font-size: 11.5px;
+            margin: 2px 4px 4px 0;
+        }
+        #panel .plan-card {
+            background: #f1f8e9;
+            border-left: 3px solid #2e7d32;
+            padding: 6px 8px;
+            border-radius: 3px;
+            margin: 4px 0 6px;
+        }
+        #panel .ans-row { display: flex; gap: 10px; margin: 8px 0 4px; }
+        #panel .ans-row button { flex: 1; padding: 7px 0; font-size: 14px; font-weight: 700; }
+        #panel .ans-yes { background: #2e7d32; }
+        #panel .ans-yes:hover { background: #1b5e20; }
+        #panel .ans-no { background: #fb8c00; }
+        #panel .ans-no:hover { background: #e65100; }
+        #panel .crumb { font-size: 12px; color: #495057; background: #eef3fb; border-radius: 4px; padding: 4px 8px; margin-bottom: 6px; }
+        #tooltip {
+            position: fixed;
+            pointer-events: none;
+            background: #263238;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-family: Arial, 'Microsoft YaHei', sans-serif;
+            font-size: 12px;
+            max-width: 270px;
+            line-height: 1.5;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 99;
+        }
+        .node { cursor: pointer; }
+        .edgeLabel { cursor: pointer; }
+        /* 已走路径高亮为绿色 */
+        .edgePath.path-on path {
+            stroke: #2e7d32 !important;
+            stroke-width: 4px !important;
+        }
+        .edgeLabel.path-on { font-weight: 700; }
+        .node.path-on rect, .node.path-on polygon {
+            stroke: #2e7d32 !important;
+            stroke-width: 4px !important;
+        }
+        .node.q-active polygon {
+            stroke: #fb8c00 !important;
+            stroke-width: 4px !important;
+            filter: drop-shadow(0 0 5px rgba(251, 140, 0, 0.7));
+        }
+    </style>
+    <script>
+        // Mermaid click 指令的全局回调（须在渲染前存在于 window 上）
+        window.__simClick = function (id) { if (window.__simHandler) window.__simHandler(id); };
+    </script>
+</head>
+<body>
+    <div id="container">
+        <h1>规划模式选型决策树</h1>
+        <div class="subtitle">描述你的任务，沿四个判断节点回答"是 / 否"，亲手把选型规则走成一条决策路径。</div>
+        <div id="toolbar">
+            <button id="btnReset">重置：清空路径重新开始</button>
+            <span class="hint">点击判断节点（绿色菱形）回答问题；点击终点卡片查看推荐理由；悬停判断节点看判断依据</span>
+        </div>
+        <div id="main">
+            <div id="diagram"></div>
+            <div id="panel"></div>
+        </div>
+    </div>
+    <div id="tooltip"></div>
+
+    <script src="../lib/mermaid.min.js"></script>
+    <script type="module">
+        // CANVAS_HEIGHT: 560
+        const CANVAS_HEIGHT = 560;
+
+        const mermaid = window.mermaid;
+
+        const MERMAID_SRC = `flowchart TD
+    START("描述你的任务"):::startN
+    Q1{"环境动态性高？<br/>执行中环境会变化吗"}:::dec
+    Q2{"解空间大且<br/>中间态可评估？"}:::dec
+    Q3{"有接地校验信号？<br/>能程序化验证对错"}:::dec
+    Q4{"失败多为<br/>推理深度不足？"}:::dec
+    P1["ReAct 短视界 + 熔断<br/>Reactive Planning"]:::plan
+    P2["Plan-and-Execute<br/>+ 关键点微型 ToT"]:::plan
+    P3["加长推理链<br/>Self-Consistency / 推理模型"]:::plan
+    P4["Plan-and-Execute 基线<br/>+ 监控与重规划"]:::plan
+    START --> Q1
+    Q1 -->|"是"| P1
+    Q1 -->|"否"| Q2
+    Q2 -->|"是"| Q3
+    Q2 -->|"否"| P4
+    Q3 -->|"是"| P2
+    Q3 -->|"否"| Q4
+    Q4 -->|"是"| P3
+    Q4 -->|"否"| P4
+
+    classDef startN fill:#483D8B,stroke:#332a66,stroke-width:2px,color:#fff,font-size:16px
+    classDef dec fill:#32CD32,stroke:#1e8c1e,stroke-width:2px,color:#0b3d0b,font-size:16px
+    classDef plan fill:#3949AB,stroke:#28327a,stroke-width:2px,color:#fff,font-size:16px
+
+    click START call __simClick()
+    click Q1 call __simClick()
+    click Q2 call __simClick()
+    click Q3 call __simClick()
+    click Q4 call __simClick()
+    click P1 call __simClick()
+    click P2 call __simClick()
+    click P3 call __simClick()
+    click P4 call __simClick()
+
+    linkStyle default stroke:#999,stroke-width:2px,font-size:14px`;
+
+        // 判断节点数据：含义 + 示例任务
+        const QUESTIONS = {
+            Q1: {
+                title: '环境动态性高？',
+                meaning: '执行计划的过程中，环境状态会不会被外部因素改变？动态性越高，长期计划过时得越快。',
+                examples: '高：实时监控告警处理、对抗性网页抓取；低：离线批量报表、文档整理'
+            },
+            Q2: {
+                title: '解空间大且中间态可评估？',
+                meaning: '候选路径是否很多，且走到一半能否给中间结果打分？可评估，搜索才有意义。',
+                examples: '是：行程规划、多方案架构比选（可打分排序）；否：写一封措辞得当的邮件（难评估中间态）'
+            },
+            Q3: {
+                title: '有接地校验信号？',
+                meaning: '是否存在编译器、测试套件、数值核对等程序化手段判定对错？有信号，搜索与反思才能闭环。',
+                examples: '有：代码有单元测试、数据可交叉核对；无：文案风格、开放性论述'
+            },
+            Q4: {
+                title: '失败多为推理深度不足？',
+                meaning: '观察失败案例：错在"想得不够深、漏情况"，而非缺少信息或工具？',
+                examples: '是：数学证明漏掉边界条件；否：缺少私有数据、工具不可用'
+            }
+        };
+
+        // 终点卡片：理由 / 开销 / 章节
+        const PLANS = {
+            P1: {
+                name: 'ReAct 短视界 + 熔断（Reactive Planning）',
+                reason: '环境随时变化，长期计划即刻过时；短视界反应式循环边走边看，熔断（预算 / 步数上限）防止失控。',
+                cost: '开销：低-中。每轮一次模型调用，无搜索分支。',
+                chapter: '第 4 章 · 规划的光谱：Plan-and-Execute 与 Reactive Planning；错误恢复'
+            },
+            P2: {
+                name: 'Plan-and-Execute + 关键点微型 ToT',
+                reason: '静态环境让计划有效；在可评估的关键分叉点插入微型 Tree-of-Thoughts，用搜索换关键决策的质量。',
+                cost: '开销：高。搜索分支成倍消耗 Token，只用在关键点上。',
+                chapter: '第 4 章 · Tree-of-Thoughts：当一条思路不够时，去搜索'
+            },
+            P3: {
+                name: '加长推理链：Self-Consistency / 推理模型',
+                reason: '有校验信号时，失败多因推理深度不足——多次采样投票或换用推理模型，用算力换正确率。',
+                cost: '开销：高。多次采样或更长的模型内部推理。',
+                chapter: '第 4 章 · 推理模型与工具集成推理；反思与自我批评'
+            },
+            P4: {
+                name: 'Plan-and-Execute 基线 + 监控与重规划',
+                reason: '无可评估中间态、也无校验信号时，搜索和反思都失去依据；基线计划 + 执行监控 + 失败重规划最务实。',
+                cost: '开销：中。额外消耗取决于重规划次数。',
+                chapter: '第 4 章 · 规划模式选型指南；错误恢复'
+            }
+        };
+
+        // 边的定义顺序 → {q, ans}，用于点击"是/否"边标签推进
+        const EDGE_META = [
+            { q: 'START', ans: null },   // 0 START -> Q1
+            { q: 'Q1', ans: '是' },      // 1
+            { q: 'Q1', ans: '否' },      // 2
+            { q: 'Q2', ans: '是' },      // 3
+            { q: 'Q2', ans: '否' },      // 4
+            { q: 'Q3', ans: '是' },      // 5
+            { q: 'Q3', ans: '否' },      // 6
+            { q: 'Q4', ans: '是' },      // 7
+            { q: 'Q4', ans: '否' }       // 8
+        ];
+        const EDGE_IDX = { Q1: { '是': 1, '否': 2 }, Q2: { '是': 3, '否': 4 }, Q3: { '是': 5, '否': 6 }, Q4: { '是': 7, '否': 8 } };
+        const NEXT = { 1: 'P1', 2: 'Q2', 3: 'Q3', 4: 'P4', 5: 'P2', 6: 'Q4', 7: 'P3', 8: 'P4' };
+
+        const diagramEl = document.getElementById('diagram');
+        const panel = document.getElementById('panel');
+        const tooltip = document.getElementById('tooltip');
+        let path = [];   // [{q, ans, edgeIdx, to}]
+        let activeQ = null;
+
+        mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: 'loose',
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                subGraphTitleMargin: { top: 10, bottom: 14 }
+            }
+        });
+
+        function crumbText() {
+            if (!path.length) return '';
+            return '已走：描述任务 → ' + path.map(s => `${QUESTIONS[s.q].title}${s.ans}`).join(' → ');
+        }
+
+        function showHowTo() {
+            activeQ = null;
+            panel.innerHTML = `
+                <h3>阅读方法</h3>
+                <p>这是一棵可以亲手走的决策树。从起点出发，在每个判断节点回答 <strong>是 / 否</strong>，路径会染绿；到达终点卡片时，面板给出该模式组合的推荐理由、开销等级与本章小节号。</p>
+                <h4>四条主路径覆盖全部推荐组合</h4>
+                <ul>
+                    <li>动态性高 → <strong>ReAct 短视界 + 熔断</strong></li>
+                    <li>静态、解空间可评估、有校验信号 → <strong>Plan-and-Execute + 关键点微型 ToT</strong></li>
+                    <li>有校验信号但推理深度不足 → <strong>Self-Consistency / 推理模型</strong></li>
+                    <li>其余 → <strong>Plan-and-Execute 基线 + 监控重规划</strong></li>
+                </ul>
+                <p>点击任意绿色菱形开始；悬停菱形可查看该判断的具体含义与示例任务。</p>`;
+            applyPath();
+        }
+
+        function showQuestion(qid) {
+            const q = QUESTIONS[qid];
+            if (!q) return;
+            activeQ = qid;
+            panel.innerHTML = `
+                ${path.length ? `<div class="crumb">${crumbText()}</div>` : ''}
+                <h3>${qid === 'Q1' ? '判断一' : qid === 'Q2' ? '判断二' : qid === 'Q3' ? '判断三' : '判断四'}：${q.title}</h3>
+                <h4>这个判断在问什么</h4>
+                <p>${q.meaning}</p>
+                <h4>示例任务</h4>
+                <p>${q.examples}</p>
+                <div class="ans-row">
+                    <button class="ans-yes" data-q="${qid}" data-ans="是">是</button>
+                    <button class="ans-no" data-q="${qid}" data-ans="否">否</button>
+                </div>`;
+            applyPath();
+        }
+
+        function showPlan(pid) {
+            const p = PLANS[pid];
+            if (!p) return;
+            activeQ = null;
+            panel.innerHTML = `
+                ${path.length ? `<div class="crumb">${crumbText()} → 终点</div>` : ''}
+                <h3>推荐：${p.name}</h3>
+                <div class="plan-card"><strong>一句话理由：</strong>${p.reason}</div>
+                <p><strong>${p.cost}</strong></p>
+                <span class="chip">${p.chapter}</span>
+                <p style="margin-top:6px">点「重置」可以换一条路径再走一遍——把四种组合都走出来，选型规则就内化了。</p>`;
+            applyPath();
+        }
+
+        function answer(qid, ans) {
+            const edgeIdx = EDGE_IDX[qid] && EDGE_IDX[qid][ans];
+            if (edgeIdx === undefined) return;
+            // 若该问题已在路径中，截断到它之前再追加（支持改答案）
+            const at = path.findIndex(s => s.q === qid);
+            if (at >= 0) path = path.slice(0, at);
+            path.push({ q: qid, ans, edgeIdx, to: NEXT[edgeIdx] });
+            applyPath();
+            if (PLANS[NEXT[edgeIdx]]) showPlan(NEXT[edgeIdx]);
+            else showQuestion(NEXT[edgeIdx]);
+        }
+
+        function reset() {
+            path = [];
+            activeQ = null;
+            applyPath();
+            showHowTo();
+        }
+
+        window.__simHandler = function (id) {
+            if (QUESTIONS[id]) showQuestion(id);
+            else if (PLANS[id]) showPlan(id);
+            else showHowTo();
+        };
+
+        function nodeEls(nodeId) {
+            const out = [];
+            diagramEl.querySelectorAll('.node').forEach(el => {
+                const m = /^flowchart-([A-Za-z0-9_]+)-\d+$/.exec(el.id || '');
+                if (m && m[1] === nodeId) out.push(el);
+            });
+            return out;
+        }
+        function applyPath() {
+            diagramEl.querySelectorAll('.path-on').forEach(el => el.classList.remove('path-on'));
+            diagramEl.querySelectorAll('.q-active').forEach(el => el.classList.remove('q-active'));
+            const edges = diagramEl.querySelectorAll('.edgePath');
+            const labels = diagramEl.querySelectorAll('.edgeLabel');
+            if (path.length) {
+                nodeEls('START').forEach(el => el.classList.add('path-on'));
+                if (edges[0]) edges[0].classList.add('path-on');
+            }
+            path.forEach(s => {
+                nodeEls(s.q).forEach(el => el.classList.add('path-on'));
+                nodeEls(s.to).forEach(el => el.classList.add('path-on'));
+                if (edges[s.edgeIdx]) edges[s.edgeIdx].classList.add('path-on');
+                if (labels[s.edgeIdx]) labels[s.edgeIdx].classList.add('path-on');
+            });
+            if (activeQ) nodeEls(activeQ).forEach(el => el.classList.add('q-active'));
+        }
+
+        // 事件委托：节点点击兜底 + 边标签点击推进
+        diagramEl.addEventListener('click', (e) => {
+            const lab = e.target.closest && e.target.closest('.edgeLabel');
+            if (lab) {
+                const idx = Array.from(diagramEl.querySelectorAll('.edgeLabel')).indexOf(lab);
+                const meta = EDGE_META[idx];
+                if (meta && meta.ans) { answer(meta.q, meta.ans); return; }
+                if (meta && meta.q === 'START') { showQuestion('Q1'); return; }
+            }
+            const g = e.target.closest && e.target.closest('.node');
+            if (!g) return;
+            const m = /^flowchart-([A-Za-z0-9_]+)-\d+$/.exec(g.id || '');
+            if (m) window.__simHandler(m[1]);
+        });
+
+        // 面板里"是 / 否"按钮
+        panel.addEventListener('click', (e) => {
+            const b = e.target.closest && e.target.closest('button[data-q]');
+            if (b) answer(b.dataset.q, b.dataset.ans);
+        });
+
+        function showTip(html, x, y) {
+            tooltip.innerHTML = html;
+            tooltip.style.opacity = '1';
+            const w = tooltip.offsetWidth, h = tooltip.offsetHeight;
+            tooltip.style.left = Math.min(x + 14, window.innerWidth - w - 10) + 'px';
+            tooltip.style.top = Math.min(y + 14, window.innerHeight - h - 10) + 'px';
+        }
+        function hideTip() { tooltip.style.opacity = '0'; }
+
+        function wireQuestionTooltips() {
+            Object.keys(QUESTIONS).forEach(qid => {
+                nodeEls(qid).forEach(el => {
+                    el.addEventListener('mouseenter', (e) => showTip(
+                        `<strong>${QUESTIONS[qid].title}</strong><br/>${QUESTIONS[qid].meaning}<br/><em>${QUESTIONS[qid].examples}</em>`,
+                        e.clientX, e.clientY));
+                    el.addEventListener('mousemove', (e) => showTip(tooltip.innerHTML, e.clientX, e.clientY));
+                    el.addEventListener('mouseleave', hideTip);
+                });
+            });
+        }
+
+        document.getElementById('btnReset').addEventListener('click', reset);
+
+        let renderSeq = 0;
+        async function renderGraph() {
+            const { svg } = await mermaid.render('pmGraph' + (renderSeq++), MERMAID_SRC);
+            diagramEl.innerHTML = svg;
+            wireQuestionTooltips();
+            applyPath();
+        }
+
+        renderGraph();
+        showHowTo();
+
+        // 窗口缩放时重绘 Mermaid，保持响应式
+        let rsz;
+        window.addEventListener('resize', () => {
+            clearTimeout(rsz);
+            rsz = setTimeout(renderGraph, 250);
+        });
+    </script>
+</body>
+</html>

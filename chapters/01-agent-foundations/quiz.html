@@ -1,0 +1,2420 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="检验你对智能体定义、Agent Loop、环境画像、自主性层级、人在回路与非确定性等本章核心概念的掌握程度">
+      
+      
+        <meta name="author" content="《智能体编程》编写组">
+      
+      
+        <link rel="canonical" href="https://mingzifu9.github.io/agentic-programming/chapters/01-agent-foundations/quiz.html">
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="references.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>测验：智能体基础概念 Agent Foundations - 智能体编程 Agentic Programming</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#agent-foundations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-header__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体编程 Agentic Programming
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              测验：智能体基础概念 Agent Foundations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-nav__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体编程 Agentic Programming
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course-description.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course Description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chapters
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Chapters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 智能体基础概念 Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. 智能体基础概念 Agent Foundations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="quiz.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-intelligent-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 按照本章的定义，一个系统要被称为智能体（Intelligent Agent），必须同时具备哪三个要素？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-agent-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 智能体循环（Agent Loop）的四个阶段按正确顺序依次是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-agent-component-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 智能体组件模型（Agent Component Model）把一个完整的智能体系统解剖为哪五个组件？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-non-determinism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 非确定性（Non-Determinism）在智能体工程中的含义是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-chatbot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 从工程角度看，智能体与聊天机器人（Chatbot）最本质的区别是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 为什么代码仓库被认为是编码智能体"最友好的环境"？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-human-in-the-loop-30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 在设计人在回路（Human-in-the-Loop）的审批关卡时，"审批 30 分钟无响应则任务转入人工队列"这一超时策略针对的是什么问题？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-agentic-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 智能体工作流（Agentic Workflow）在工程上解决的核心矛盾是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 你的团队要让智能体直接修改生产数据库中的客户记录。按照本章"自主性级别与错误可逆性匹配"的经验法则，最合适的自主性级别是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-bug-looping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 一个编码智能体修 bug 时陷入"跑测试失败 → 改代码 → 再跑 → 同样失败 → 把代码改回去"的死循环（Looping）。从组件视角分析，最可能的根因是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 本章对"状态（State）"的定义是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-action-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 关于行动空间（Action Space）的设计，本章给出的工程经验是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 遇到意外情况时，目标驱动系统与流程驱动系统的本质区别是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-tool-misuse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 下列哪一项是本章所说"工具误用（Tool Misuse）"的典型表现？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 你要设计一个"全天候运维值守智能体"：故障不等人，需要半夜自动诊断并重启服务。按本章的设计权衡推演，下列哪组落点最合理？
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Annotated References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../02-llm-core/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 大语言模型核心 LLM Core
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../03-prompt-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 提示词工程 Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../04-reasoning-planning/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 推理与规划 Reasoning & Planning
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../05-tool-use-mcp/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 工具使用与 MCP Tool Use & MCP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../06-rag/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. 检索增强生成 Retrieval-Augmented Generation
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../07-context-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. 上下文工程 Context Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../08-memory-systems/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 记忆系统 Memory Systems
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../09-agent-architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 单智能体架构 Agent Architecture
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../10-multi-agent-workflows/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 多智能体与工作流 Multi-Agent & Workflows
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../11-evaluation-observability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 评估与可观测性 Evaluation & Observability
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../12-safety-operations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 安全与运维 Safety & Operations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../13-capstone-project/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. 综合实战项目 Capstone Project
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../learning-graph/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learning Graph
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../sims/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MicroSims
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contact.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-intelligent-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 按照本章的定义，一个系统要被称为智能体（Intelligent Agent），必须同时具备哪三个要素？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-agent-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 智能体循环（Agent Loop）的四个阶段按正确顺序依次是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-agent-component-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 智能体组件模型（Agent Component Model）把一个完整的智能体系统解剖为哪五个组件？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-non-determinism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 非确定性（Non-Determinism）在智能体工程中的含义是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-chatbot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 从工程角度看，智能体与聊天机器人（Chatbot）最本质的区别是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 为什么代码仓库被认为是编码智能体"最友好的环境"？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-human-in-the-loop-30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 在设计人在回路（Human-in-the-Loop）的审批关卡时，"审批 30 分钟无响应则任务转入人工队列"这一超时策略针对的是什么问题？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-agentic-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 智能体工作流（Agentic Workflow）在工程上解决的核心矛盾是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 你的团队要让智能体直接修改生产数据库中的客户记录。按照本章"自主性级别与错误可逆性匹配"的经验法则，最合适的自主性级别是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-bug-looping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 一个编码智能体修 bug 时陷入"跑测试失败 → 改代码 → 再跑 → 同样失败 → 把代码改回去"的死循环（Looping）。从组件视角分析，最可能的根因是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 本章对"状态（State）"的定义是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-action-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 关于行动空间（Action Space）的设计，本章给出的工程经验是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 遇到意外情况时，目标驱动系统与流程驱动系统的本质区别是？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-tool-misuse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 下列哪一项是本章所说"工具误用（Tool Misuse）"的典型表现？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 你要设计一个"全天候运维值守智能体"：故障不等人，需要半夜自动诊断并重启服务。按本章的设计权衡推演，下列哪组落点最合理？
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../index.html" class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Chapters
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    1. 智能体基础概念 Agent Foundations
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/mingzifu9/agentic-programming/blob/main/docs/chapters/01-agent-foundations/quiz.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="agent-foundations">测验：智能体基础概念 Agent Foundations<a class="headerlink" href="#agent-foundations" title="Permanent link">&para;</a></h1>
+<p>完成本章学习后，用这 15 道题检验你对智能体基础概念的掌握程度。每题只有一个正确答案，点击"查看答案"可以看到解析、考查概念与布鲁姆层级。</p>
+<hr />
+<h4 id="1-intelligent-agent">1. 按照本章的定义，一个系统要被称为智能体（Intelligent Agent），必须同时具备哪三个要素？<a class="headerlink" href="#1-intelligent-agent" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>对话界面、大语言模型、插件市场</li>
+<li>感知环境、目标驱动、采取行动</li>
+<li>数据存储、API 接口、定时任务</li>
+<li>预训练模型、微调数据、推理服务</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>B</strong>. 本章对智能体的定义是"能够感知其所处环境、为实现目标而自主采取行动的系统"，感知、目标、行动三要素缺一不可：只执行固定指令不算感知，硬编码流程不算目标驱动，只输出文字不算行动。其他选项罗列的都是实现手段或技术组件，而非定义层面的要素。</p>
+<p><strong>Concept Tested:</strong> Intelligent Agent</p>
+<p><strong>Bloom's Level:</strong> 记忆 Remember</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="2-agent-loop">2. 智能体循环（Agent Loop）的四个阶段按正确顺序依次是？<a class="headerlink" href="#2-agent-loop" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>规划 → 感知 → 观察 → 行动</li>
+<li>感知 → 行动 → 规划 → 观察</li>
+<li>感知 → 规划 → 行动 → 观察</li>
+<li>行动 → 观察 → 感知 → 规划</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>C</strong>. Agent Loop 的骨架是：感知（Perceive）读取环境最新状态，规划（Plan）由 LLM 根据目标与状态决定下一步，行动（Act）执行决策，观察（Observe）接收行动结果并回到感知阶段，直到目标达成。这个顺序体现了"先看、再想、后做、再核对"的闭环结构。</p>
+<p><strong>Concept Tested:</strong> Agent Loop</p>
+<p><strong>Bloom's Level:</strong> 记忆 Remember</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="3-agent-component-model">3. 智能体组件模型（Agent Component Model）把一个完整的智能体系统解剖为哪五个组件？<a class="headerlink" href="#3-agent-component-model" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>模型、工具、记忆、规划、编排</li>
+<li>模型、数据、算法、算力、界面</li>
+<li>感知器、执行器、数据库、网络、日志</li>
+<li>提示词、工具、用户、环境、评估</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>A</strong>. 组件模型的五组件是：模型（Model）作为决策核心，工具（Tools）定义行动空间，记忆（Memory）分短期与长期，规划（Planning）分解目标，编排（Orchestration）把四者组装进 Agent Loop。如果说 Agent Loop 是时间维度的骨架，组件模型就是空间维度的解剖图。</p>
+<p><strong>Concept Tested:</strong> Agent Component Model</p>
+<p><strong>Bloom's Level:</strong> 记忆 Remember</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="4-non-determinism">4. 非确定性（Non-Determinism）在智能体工程中的含义是？<a class="headerlink" href="#4-non-determinism" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>智能体的代码存在随机 bug，需要修复后才能上线</li>
+<li>智能体无法连接确定性系统，如关系型数据库</li>
+<li>智能体的运行速度无法被准确预测</li>
+<li>同样的输入可能产生不同的输出，源于 LLM 采样随机性与环境变化</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>D</strong>. 非确定性指同样的输入可能产生不同的输出：LLM 的采样机制天然带有随机性，而智能体操作的环境本身也在变化。它不是缺陷，而是灵活性的来源，但它改变了测试（断言性质而非数值）、调试（依赖 Trace 回放）与信任（"大概率正确"而非"必然正确"）的方式。</p>
+<p><strong>Concept Tested:</strong> Non-Determinism</p>
+<p><strong>Bloom's Level:</strong> 记忆 Remember</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="5-chatbot">5. 从工程角度看，智能体与聊天机器人（Chatbot）最本质的区别是什么？<a class="headerlink" href="#5-chatbot" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>智能体使用更大的模型，聊天机器人使用更小的模型</li>
+<li>聊天机器人以生成回复为终点，智能体以达成目标为终点并通过工具作用于环境</li>
+<li>智能体有对话框界面，聊天机器人没有对话框界面</li>
+<li>聊天机器人只能单轮对话，智能体只能单轮执行</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>B</strong>. 两者共用对话框界面，但内核完全不同：聊天机器人的核心是对话，会话结束任务即结束；智能体的核心是完成任务，对话只是交互手段之一，它在多轮循环中调用工具、观察结果、修正方向，并通过工具读写真实系统。模型大小与界面形态都不是本质区别。</p>
+<p><strong>Concept Tested:</strong> Agent vs Chatbot</p>
+<p><strong>Bloom's Level:</strong> 理解 Understand</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="6">6. 为什么代码仓库被认为是编码智能体"最友好的环境"？<a class="headerlink" href="#6" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>因为代码仓库中的文件都很小，容易装入上下文窗口</li>
+<li>因为代码仓库不需要任何工具就能被智能体读写</li>
+<li>因为它近乎完全可观测、低动态、动作高度确定，三属性的组合对智能体最有利</li>
+<li>因为编码智能体只能工作在代码仓库中，无法处理其他环境</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>C</strong>. 用可观测性、动态性、确定性三属性给环境画像：代码仓库近乎完全可观测（文件可完整读取）、低动态（没人改时代码不会自己变）、动作高度确定（读同一文件永远得到同样内容）。这与股票交易（部分可观测、极端动态、结果不确定）形成鲜明对照，也解释了编码智能体为何最早在生产环境站稳。</p>
+<p><strong>Concept Tested:</strong> Environment</p>
+<p><strong>Bloom's Level:</strong> 理解 Understand</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="7-human-in-the-loop-30">7. 在设计人在回路（Human-in-the-Loop）的审批关卡时，"审批 30 分钟无响应则任务转入人工队列"这一超时策略针对的是什么问题？<a class="headerlink" href="#7-human-in-the-loop-30" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>审批人操作不熟练，需要系统代为审批</li>
+<li>智能体执行速度太慢，需要用超时来催办</li>
+<li>审批卡片格式不友好，需要自动简化内容</li>
+<li>默认放行是审批关卡最常见的失效方式，关卡的价值在于"没人理就停"</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>D</strong>. 一个能落地的审批关卡包含动作分级、审批通道、超时策略、审计留痕四要素。超时策略的关键设计是"无人响应即停止或转人工"，而不是默认放行——默认放行会让关卡形同虚设，是其最常见的失效方式。关卡的意义恰恰在于把停顿本身当作安全状态。</p>
+<p><strong>Concept Tested:</strong> Human-in-the-Loop</p>
+<p><strong>Bloom's Level:</strong> 理解 Understand</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="8-agentic-workflow">8. 智能体工作流（Agentic Workflow）在工程上解决的核心矛盾是什么？<a class="headerlink" href="#8-agentic-workflow" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>在纯智能体的过高自由度与纯脚本的灵活度不足之间取得平衡</li>
+<li>在大模型的高成本与小模型的低质量之间取得平衡</li>
+<li>在英文提示词与中文用户之间做语言转换</li>
+<li>在多个智能体之间分配算力资源，避免单点过载</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>A</strong>. 纯粹的智能体自由度过高、难以管控，纯粹的脚本遇到意外只会失败。Agentic Workflow 在需要判断的地方嵌入智能体、在路径明确的地方使用固定流程，是"自由度"与"可控性"的工程化折中，也是大多数生产系统的真实形态。模型成本与算力分配属于其他维度的权衡。</p>
+<p><strong>Concept Tested:</strong> Agentic Workflow</p>
+<p><strong>Bloom's Level:</strong> 理解 Understand</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="9">9. 你的团队要让智能体直接修改生产数据库中的客户记录。按照本章"自主性级别与错误可逆性匹配"的经验法则，最合适的自主性级别是？<a class="headerlink" href="#9" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>L4 长期自主，因为数据库操作需要持续运行</li>
+<li>L3 目标级自主，给它目标后让它自主规划执行</li>
+<li>L1 确认后执行，每个关键动作前征求人确认</li>
+<li>L0 辅助建议，智能体只应该输出 SQL 供人参考</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>C</strong>. 本章的经验法则是：让自主性级别与错误的可逆性匹配。发一封可撤回的内部邮件，L2 足够；而直接修改生产数据库属于高风险的写操作，错误代价大且可能不可逆，"再强的模型也只配 L1"——每个关键动作前都要有人确认。L0 只给建议则无法完成"修改"这一任务本身。</p>
+<p><strong>Concept Tested:</strong> Agent Autonomy</p>
+<p><strong>Bloom's Level:</strong> 应用 Apply</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="10-bug-looping">10. 一个编码智能体修 bug 时陷入"跑测试失败 → 改代码 → 再跑 → 同样失败 → 把代码改回去"的死循环（Looping）。从组件视角分析，最可能的根因是？<a class="headerlink" href="#10-bug-looping" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>记忆组件没有沉淀"这条路试过且失败了"，导致同一策略被反复尝试</li>
+<li>模型组件的参数规模太小，无法理解测试报错信息</li>
+<li>工具组件数量太多，模型选错工具的概率上升</li>
+<li>编排组件的 max_steps 参数设置得过大，循环跑得太久</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>A</strong>. 死循环的典型根因是历史记录里没有沉淀失败信息，智能体因而反复横跳于同一批动作；另一可能是任务无解而它不会认输。防线包括 max_steps 硬上限、重复动作检测与"同一策略失败 N 次必须换路"的规则。max_steps 过大只是让损失扩大，并非根因；模型规模与工具数量也不是这一模式的直接原因。</p>
+<p><strong>Concept Tested:</strong> Agent Loop 失败模式（Looping）</p>
+<p><strong>Bloom's Level:</strong> 分析 Analyze</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="11-state">11. 本章对"状态（State）"的定义是？<a class="headerlink" href="#11-state" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>智能体模型权重中固化的参数化知识</li>
+<li>智能体运行时占用的内存与算力配额</li>
+<li>环境在某一时刻的快照，是智能体决策的依据</li>
+<li>智能体与用户之间对话界面的呈现方式</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>C</strong>. 状态是环境在某一时刻的快照——"当前任务进行到第几步""用户已经确认过哪些事项"都是状态；工程上智能体还要维护自己的内部状态：它记住了什么、计划是什么、上一步成败如何。状态管理做不好，智能体就会"失忆"：重复劳动、反复询问已经回答过的问题。选项 A 说的是模型参数知识，与环境状态无关；B 是资源指标；D 是交互层概念，都不是决策依据层面的"状态"。</p>
+<p><strong>Concept Tested:</strong> State</p>
+<p><strong>Bloom's Level:</strong> 记忆 Remember</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="12-action-space">12. 关于行动空间（Action Space）的设计，本章给出的工程经验是？<a class="headerlink" href="#12-action-space" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>一开始就开放全部权限，让智能体充分探索后再视情况收缩</li>
+<li>行动空间越大越好，工具越多智能体能完成的任务就越多</li>
+<li>行动空间由模型能力自动决定，设计者无需刻意裁剪</li>
+<li>从完成任务所需的最小行动空间开始，按评估结果逐步扩大</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>D</strong>. 行动空间具体体现为智能体被授予了哪些工具：太小会"手脚被绑"，很多任务无法完成；太大则选择变多，LLM 选错工具的概率上升，安全风险也随之放大。因此本章的经验是从完成任务所需的最小行动空间起步，按评估结果逐步扩大，而不是一上来就开放全部权限。选项 A、B 的方向正好相反，选项 C 错在把一项关键设计决策推给了模型。</p>
+<p><strong>Concept Tested:</strong> Action Space</p>
+<p><strong>Bloom's Level:</strong> 理解 Understand</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="13">13. 遇到意外情况时，目标驱动系统与流程驱动系统的本质区别是？<a class="headerlink" href="#13" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>目标驱动系统运行速度更快，流程驱动系统处理意外需要排队</li>
+<li>流程驱动系统遇到意外只会失败，目标驱动系统会换一条路继续朝目标走</li>
+<li>目标驱动系统完全不需要人参与，流程驱动系统每一步都要人参与</li>
+<li>流程驱动系统调用更多工具，目标驱动系统只用少量精选工具</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>B</strong>. 流程驱动的系统遇到意外只会失败；目标驱动的系统会尝试备用接口、缩小查询范围，或者回头向用户澄清，而不是直接崩溃——数据接口报错时换个查法就是典型例子。其余选项把"驱动方式"的区别偷换成了运行速度（A）、人的参与度（C）与工具数量（D），这些维度与目标驱动还是流程驱动没有必然关系。</p>
+<p><strong>Concept Tested:</strong> Goal-Oriented Behavior</p>
+<p><strong>Bloom's Level:</strong> 理解 Understand</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="14-tool-misuse">14. 下列哪一项是本章所说"工具误用（Tool Misuse）"的典型表现？<a class="headerlink" href="#14-tool-misuse" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>用错误的参数调用正确的工具，循环不报错却安静地产出错误结果</li>
+<li>智能体在步数耗尽前返回 final_answer，提前结束了循环</li>
+<li>智能体置信度低时拒绝调用工具，主动把任务升级交还给人</li>
+<li>智能体把每步决策与结果写入历史记录，导致上下文逐渐变长</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>A</strong>. 工具误用的典型剧本是用错误的参数调用正确的工具——日期格式搞错，查询永远返回空，智能体却据此推断"没有数据"；或者杀鸡用牛刀。它比死循环更隐蔽：循环不会报错，只是安静地产出错误结果。防线是把工具描述写得像 API 文档一样精确、在入口处做参数校验、关键步骤后插入自我校验。B 是正常退出，C 是合理的升级机制，D 是观察阶段的正常沉淀。</p>
+<p><strong>Concept Tested:</strong> Tool Misuse</p>
+<p><strong>Bloom's Level:</strong> 记忆 Remember</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+<hr />
+<h4 id="15">15. 你要设计一个"全天候运维值守智能体"：故障不等人，需要半夜自动诊断并重启服务。按本章的设计权衡推演，下列哪组落点最合理？<a class="headerlink" href="#15" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>L0 辅助建议 + 只读工具集 + 纯固定流程</li>
+<li>L1 步步确认 + 最小行动空间 + 全程使用小模型</li>
+<li>L4 长期自主 + 工具全开放且无沙箱 + 上下文信息全量塞入</li>
+<li>L3 目标级自主 + 沙箱化的较宽行动空间 + 按步骤分级调用模型</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>The correct answer is <strong>D</strong>. 本章对运维值守场景的推演几乎每一行都落在权衡表的另一端：故障不等人，需要 L3 目标级自主；要重启服务就必须有写权限，但行动空间应当"宽而沙箱化"；诊断用旗舰模型、巡检用小模型的分级调用兼顾质量与成本。A、B 过于保守，半夜无人确认时无法完成值守；C 去掉沙箱、全量塞入上下文，是把风险与成本同时放到最大。</p>
+<p><strong>Concept Tested:</strong> Agent Design Tradeoffs</p>
+<p><strong>Bloom's Level:</strong> 应用 Apply</p>
+<p><strong>See:</strong> <a href="index.html">本章正文</a></p>
+</details>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="index.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Content">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Content
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="references.html" class="md-footer__link md-footer__link--next" aria-label="Next: Annotated References">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Annotated References
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 《智能体编程》编写组. Licensed under <a href="license/">CC BY-NC-SA 4.0</a> for non-commercial use.
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.action.edit", "navigation.expand", "navigation.path", "navigation.prune", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

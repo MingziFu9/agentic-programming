@@ -1,0 +1,2420 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="本章配套测验：15 道选择题，覆盖任务成功率、轨迹评估、LLM-as-Judge 与评分细则、黄金数据集与回归测试、A/B 测试、失败模式分析、追踪与 Span、调试日志与 Token 成本分析，标注布鲁姆层级并附答案解析">
+      
+      
+        <meta name="author" content="《智能体编程》编写组">
+      
+      
+        <link rel="canonical" href="https://mingzifu9.github.io/agentic-programming/chapters/11-evaluation-observability/quiz.html">
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="references.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>测验：评估与可观测性 Evaluation & Observability - 智能体编程 Agentic Programming</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#quiz-evaluation-observability" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-header__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体编程 Agentic Programming
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              测验：评估与可观测性 Evaluation & Observability
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-nav__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体编程 Agentic Programming
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course-description.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course Description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chapters
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Chapters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../01-agent-foundations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 智能体基础概念 Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../02-llm-core/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 大语言模型核心 LLM Core
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../03-prompt-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 提示词工程 Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../04-reasoning-planning/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 推理与规划 Reasoning & Planning
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../05-tool-use-mcp/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 工具使用与 MCP Tool Use & MCP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../06-rag/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. 检索增强生成 Retrieval-Augmented Generation
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../07-context-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. 上下文工程 Context Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../08-memory-systems/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 记忆系统 Memory Systems
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../09-agent-architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 单智能体架构 Agent Architecture
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../10-multi-agent-workflows/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 多智能体与工作流 Multi-Agent & Workflows
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_12" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 评估与可观测性 Evaluation & Observability
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_12" id="__nav_4_12_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_12_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    11. 评估与可观测性 Evaluation & Observability
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="quiz.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-task-success-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 任务成功率（Task Success Rate）被称为所有评估指标的"北极星"，它的定义是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-golden-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 黄金数据集（Golden Dataset）的三个构建来源，按本章给出的优先级排序是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-trajectory-evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 智能体某次任务的结果正确，为什么本章仍主张评估它的执行轨迹（Trajectory Evaluation）？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-ocr-llm-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 报销助手把一张团建餐饮发票误判为"不符合政策"。轨迹显示：OCR 正常、LLM 推理自洽，但第 2 步政策检索用了"差旅住宿标准"作查询词。按轨迹归因，应该修的是哪一步？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-llm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 你配置好的 LLM 判官准备上线批量评分。按本章要求，上线前必须完成的步骤是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-regression-testing-35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 回归测试（Regression Testing）中，为什么每个样本要跑 3–5 次取多数结果，而不是跑一次？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-ab-82-88-8-20-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. A/B 测试跑满两周：新模型成功率从 82% 升到 88%，但平均延迟从 8 秒涨到 20 秒、单均 Token 成本翻倍、"等不及转人工"的比例明显上升。按本章原则，合理的决策是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 为什么可观测性（Observability）对智能体系统比对传统软件更生死攸关？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-trace-span" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 关于 Trace 与 Span 的关系，哪种说法正确？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 日志与追踪的分工是什么，二者靠什么缝合在一起？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-rubric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 一份好的评分细则（Rubric）应具备哪三条特征？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-swe-bench" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 团队选型时发现某模型在 SWE-bench 上得分第一，准备直接据此拍板、跳过自建评估。本章对此的态度是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-100-72-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 失败模式分析发现：最近 100 个失败案例中，72 个是"该用的信息没进上下文"，15 个是工具参数错误，其余零散分布。下一步该怎么做？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 成本归因发现某客服智能体六成的输入 Token 来自"每轮都全量重发对话历史"，而系统提示词前缀高度稳定。按本章的杠杆清单，首选的优化组合是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 评估金字塔主张"用底层单元测试快速拦截低级错误，把昂贵的人工评估留给顶层结果级评估"。这一分层策略背后的依据是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Annotated References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../12-safety-operations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 安全与运维 Safety & Operations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../13-capstone-project/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. 综合实战项目 Capstone Project
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../learning-graph/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learning Graph
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../sims/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MicroSims
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contact.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-task-success-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 任务成功率（Task Success Rate）被称为所有评估指标的"北极星"，它的定义是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-golden-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 黄金数据集（Golden Dataset）的三个构建来源，按本章给出的优先级排序是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-trajectory-evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 智能体某次任务的结果正确，为什么本章仍主张评估它的执行轨迹（Trajectory Evaluation）？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-ocr-llm-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 报销助手把一张团建餐饮发票误判为"不符合政策"。轨迹显示：OCR 正常、LLM 推理自洽，但第 2 步政策检索用了"差旅住宿标准"作查询词。按轨迹归因，应该修的是哪一步？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-llm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 你配置好的 LLM 判官准备上线批量评分。按本章要求，上线前必须完成的步骤是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-regression-testing-35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 回归测试（Regression Testing）中，为什么每个样本要跑 3–5 次取多数结果，而不是跑一次？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-ab-82-88-8-20-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. A/B 测试跑满两周：新模型成功率从 82% 升到 88%，但平均延迟从 8 秒涨到 20 秒、单均 Token 成本翻倍、"等不及转人工"的比例明显上升。按本章原则，合理的决策是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 为什么可观测性（Observability）对智能体系统比对传统软件更生死攸关？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-trace-span" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. 关于 Trace 与 Span 的关系，哪种说法正确？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. 日志与追踪的分工是什么，二者靠什么缝合在一起？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-rubric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 一份好的评分细则（Rubric）应具备哪三条特征？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-swe-bench" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. 团队选型时发现某模型在 SWE-bench 上得分第一，准备直接据此拍板、跳过自建评估。本章对此的态度是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-100-72-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. 失败模式分析发现：最近 100 个失败案例中，72 个是"该用的信息没进上下文"，15 个是工具参数错误，其余零散分布。下一步该怎么做？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. 成本归因发现某客服智能体六成的输入 Token 来自"每轮都全量重发对话历史"，而系统提示词前缀高度稳定。按本章的杠杆清单，首选的优化组合是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. 评估金字塔主张"用底层单元测试快速拦截低级错误，把昂贵的人工评估留给顶层结果级评估"。这一分层策略背后的依据是什么？
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../index.html" class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Chapters
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    11. 评估与可观测性 Evaluation & Observability
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/mingzifu9/agentic-programming/blob/main/docs/chapters/11-evaluation-observability/quiz.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="quiz-evaluation-observability">Quiz: 评估与可观测性 Evaluation &amp; Observability<a class="headerlink" href="#quiz-evaluation-observability" title="Permanent link">&para;</a></h1>
+<p>通过以下问题检验你对本章内容的掌握程度。每题只有一个正确答案，展开答案可以看到解析、考察概念与对应的布鲁姆层级。</p>
+<hr />
+<h4 id="1-task-success-rate">1. 任务成功率（Task Success Rate）被称为所有评估指标的"北极星"，它的定义是什么？<a class="headerlink" href="#1-task-success-rate" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>智能体每天成功处理的请求总量</li>
+<li>在黄金数据集上，智能体正确完成任务的比例</li>
+<li>用户满意度调查的平均得分</li>
+<li>模型输出通过语法与格式检查的比例</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>B</strong>。任务成功率是在黄金数据集上智能体正确完成任务的比例，是最顶层的指标——用户只关心任务有没有完成。它的坑全在"正确完成"的判定（尽量程序化校验）、样本量（至少 50 个起步，重要结论 100 个以上）与口径冻结（成功定义写成文档，任何人拿到都能复现判定结果）。</p>
+<p><strong>Concept Tested:</strong> Task Success Rate</p>
+<p><strong>Bloom's Level:</strong> Remember</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="2-golden-dataset">2. 黄金数据集（Golden Dataset）的三个构建来源，按本章给出的优先级排序是什么？<a class="headerlink" href="#2-golden-dataset" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>人工构造 → 真实日志 → 对抗样本</li>
+<li>对抗样本 → 人工构造 → 真实日志</li>
+<li>真实日志（尤其失败案例）→ 人工构造 → 对抗样本</li>
+<li>三者优先级完全相同，随机组合即可</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>C</strong>。三个来源按优先级：真实日志价值最高——上线后从生产轨迹中挖掘的真实案例，尤其失败案例，代表用户的真实分布；其次是人工构造的典型案例，覆盖主干流程；再次是对抗样本（模糊指令、缺参数、越权请求），它们决定系统的下限而不是上限。黄金数据集是活资产：持续回流新失败案例，且要防污染。</p>
+<p><strong>Concept Tested:</strong> Golden Dataset</p>
+<p><strong>Bloom's Level:</strong> Remember</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="3-trajectory-evaluation">3. 智能体某次任务的结果正确，为什么本章仍主张评估它的执行轨迹（Trajectory Evaluation）？<a class="headerlink" href="#3-trajectory-evaluation" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>存在"坏轨迹配好结果"——蒙对答案或绕十步弯路侥幸成功，这种"运气正确"掩盖着随时会爆的缺陷</li>
+<li>轨迹评估在任何情况下都比结果评估成本更低</li>
+<li>结果评估对开放性输出完全无效，只能评估轨迹</li>
+<li>评估轨迹可以直接提高下一次运行的成功率</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>A</strong>。只看结果会误判两种情况：坏轨迹配好结果（运气正确，缺陷随时会爆），以及好轨迹配坏结果（决策全程合理，是工具返回了错误数据，责任在环境）。轨迹评估检查每步工具选择、参数正确性、死循环征兆、步数与 Token 消耗、错误恢复策略，把"系统不好"变成"第几步的什么需要修"。</p>
+<p><strong>Concept Tested:</strong> Trajectory Evaluation</p>
+<p><strong>Bloom's Level:</strong> Understand</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="4-ocr-llm-2">4. 报销助手把一张团建餐饮发票误判为"不符合政策"。轨迹显示：OCR 正常、LLM 推理自洽，但第 2 步政策检索用了"差旅住宿标准"作查询词。按轨迹归因，应该修的是哪一步？<a class="headerlink" href="#4-ocr-llm-2" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>第 4 步的输出结论生成逻辑</li>
+<li>第 3 步的金额比对推理</li>
+<li>第 1 步的 OCR 识别准确率</li>
+<li>第 2 步的费用类别判定与检索查询生成——比如先强制做一次"发票类别判定"，再按类别选择检索查询</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>D</strong>。这是"结果错误但链条部分合理"的典型：工具执行无异常、推理链条自洽，失败发生在第 2 步的检索环节——费用类别识别错了，导致用住宿条款去审餐饮发票。只看最终结果你会去改结论判定的提示词，看了轨迹才知道要修的是费用分类这一步。轨迹评估的价值就体现在这种归因精度上。</p>
+<p><strong>Concept Tested:</strong> Trajectory Evaluation</p>
+<p><strong>Bloom's Level:</strong> Apply</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="5-llm">5. 你配置好的 LLM 判官准备上线批量评分。按本章要求，上线前必须完成的步骤是什么？<a class="headerlink" href="#5-llm" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>把判官模型换成与被测系统完全相同的模型，保证理解力一致</li>
+<li>抽 30–50 个样本让人和判官分别打分计算一致率；不达标先改细则、加 few-shot 示例，而不是直接用它的分数做决策</li>
+<li>让判官给自己出一套题做自测，自评及格即可</li>
+<li>把评分细则里的所有权重视为相等，消除人为偏差</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>B</strong>。判官上线前必须用人工标注校准：抽 30–50 个样本让人和判官分别打分，计算一致率——经验上低于八成时，先改细则、加 few-shot 示例，而不是把不可靠的判官分数当作决策依据。判官本身也需要被评估，这是新手最容易漏掉的一环。选项 A 反而会引入"自我偏好"偏差。</p>
+<p><strong>Concept Tested:</strong> LLM-as-Judge</p>
+<p><strong>Bloom's Level:</strong> Apply</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="6-regression-testing-35">6. 回归测试（Regression Testing）中，为什么每个样本要跑 3–5 次取多数结果，而不是跑一次？<a class="headerlink" href="#6-regression-testing-35" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>智能体输出是非确定的，单次运行没有统计意义；不多次采样，回归报告里全是噪声</li>
+<li>多跑几次可以摊薄 API 的单次调用价格</li>
+<li>模型有缓存机制，第一次运行的结果不可信</li>
+<li>多数运行能让模型逐渐"学会"正确答案</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>A</strong>。回归测试是传统 CI 思想在智能体领域的移植，但执行上有两处不同，第一处就是多次采样：因为非确定性，每个样本跑 3–5 次取多数结果或平均成功率，否则回归报告里全是噪声。第二处是阈值告警而非全绿——目标是"成功率不低于基线、单样本成本不超过上限"，可以"黄"，但不能比昨天更差。</p>
+<p><strong>Concept Tested:</strong> Regression Testing</p>
+<p><strong>Bloom's Level:</strong> Understand</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="7-ab-82-88-8-20-token">7. A/B 测试跑满两周：新模型成功率从 82% 升到 88%，但平均延迟从 8 秒涨到 20 秒、单均 Token 成本翻倍、"等不及转人工"的比例明显上升。按本章原则，合理的决策是什么？<a class="headerlink" href="#7-ab-82-88-8-20-token" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>成功率是北极星指标，立即全量上线新模型</li>
+<li>立即下线新模型，并且以后不再尝试升级</li>
+<li>保留旧模型处理常规单据，只在被判为"复杂单据"的分支上使用新模型</li>
+<li>延长实验直到成本自己降下来</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>C</strong>。智能体 A/B 测试的指标必须是三维的——质量、延迟、Token 成本缺一不可，且护栏指标（投诉率、人工接管率）要先于质量指标检查。本例中"转人工比例上升"是护栏恶化。正确结论是：评估数据的价值不在证明新东西好，而在告诉你它好在哪个子集上——常规单据留旧模型，复杂分支才上新模型。</p>
+<p><strong>Concept Tested:</strong> A/B Testing Agents</p>
+<p><strong>Bloom's Level:</strong> Apply</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="8-observability">8. 为什么可观测性（Observability）对智能体系统比对传统软件更生死攸关？<a class="headerlink" href="#8-observability" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>智能体系统的服务器数量更多，日志量更大</li>
+<li>智能体的代码行数通常比传统软件多一个量级</li>
+<li>传统软件本身不需要可观测性</li>
+<li>非确定性让"复现"基本失效——生产故障几乎不可能原样重演，唯一依靠就是当时记录下的完整现场</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>D</strong>。传统 bug 可以本地复现、打断点调试；智能体的生产故障——"上周三下午它给客户回了句莫名其妙的话"——几乎不可能原样重演，你唯一的依靠就是当时记录下的完整现场。没有可观测性，评估无米下锅，调试全靠占卜。传统三支柱（日志、指标、追踪）都适用，但每根柱子的内容都变了。</p>
+<p><strong>Concept Tested:</strong> Observability</p>
+<p><strong>Bloom's Level:</strong> Analyze</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="9-trace-span">9. 关于 Trace 与 Span 的关系，哪种说法正确？<a class="headerlink" href="#9-trace-span" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>Trace 是整次任务的结构化调用树，Span 是树上一个有始有终、有名称有属性的操作节点</li>
+<li>Span 是整次任务的调用树，Trace 是树上的节点</li>
+<li>Trace 记录日志，Span 记录指标，二者互不相干</li>
+<li>Trace 只记录失败任务，Span 只记录成功任务</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>A</strong>。追踪把一次任务从开始到结束的所有操作记录为一棵结构化调用树：Trace 是这棵树的整体，Span 是树上的节点——一段有始有终、有名称、有属性的操作。一次智能体执行的典型 Span 树：根 Span 是整次任务，下面嵌套 LLM Span（模型名、Token 数）、Tool Span（参数、耗时）与 Retriever Span。</p>
+<p><strong>Concept Tested:</strong> Trace Spans</p>
+<p><strong>Bloom's Level:</strong> Remember</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="10">10. 日志与追踪的分工是什么，二者靠什么缝合在一起？<a class="headerlink" href="#10" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>日志记录单次任务，追踪记录系统整体；靠时间戳缝合</li>
+<li>追踪回答"这次任务经历了什么"，日志回答"系统整体此刻在发生什么"；靠 trace_id 缝合</li>
+<li>两者记录同样的内容，保留其中一个即可</li>
+<li>日志给机器看，追踪给人看；靠用户 ID 缝合</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>B</strong>。追踪回答"这次任务经历了什么"（单次任务的调用树），日志回答"系统整体此刻在发生什么"（系统级事件流）。两者通过 <code>trace_id</code> 缝合——每条日志必须带 trace_id，否则日志与轨迹是两张皮，跨模块排查时对不上号。日志纪律还包括结构化优先（JSON 行）与级别区分度（生产开 INFO，排查时对单个 trace 临时开 DEBUG）。</p>
+<p><strong>Concept Tested:</strong> Debug Logging</p>
+<p><strong>Bloom's Level:</strong> Understand</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="11-rubric">11. 一份好的评分细则（Rubric）应具备哪三条特征？<a class="headerlink" href="#11-rubric" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>条目越多越好，覆盖所有可能的瑕疵</li>
+<li>措辞越模糊越好，给判官留出自由裁量空间</li>
+<li>所有条目一律等权重，避免人为偏袒</li>
+<li>原子化（每条只检查一件事）、可观察（每条都能从输出文本直接取证）、带权重或门槛（关键项一票否决）</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>D</strong>。评分细则是 LLM-as-Judge 质量的真正决定因素——判官模型差一点没关系，细则糊了整个评估就糊了。好细则的三条特征：原子化（"内容准确且简洁"是两条不是一条）、可观察（每条都能从输出文本中直接取证，不需要读心）、带权重或门槛（关键项一票否决，次要项按权重计分）。选项 C 与"带权重"直接相悖，选项 A、B 都在破坏逐条核对的可能性。</p>
+<p><strong>Concept Tested:</strong> Rubric Design</p>
+<p><strong>Bloom's Level:</strong> Remember</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="12-swe-bench">12. 团队选型时发现某模型在 SWE-bench 上得分第一，准备直接据此拍板、跳过自建评估。本章对此的态度是什么？<a class="headerlink" href="#12-swe-bench" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>基准只配做模型选型的初筛——分布不匹配、题目可能已混入训练数据、测的是"模型+通用脚手架"的裸能力；系统级验收永远以自建黄金数据集为准</li>
+<li>基准高分即可拍板——公共基准比自建数据集更权威</li>
+<li>基准完全不可信，任何情况下都不该看</li>
+<li>应先让厂商出具成绩真实性证明，再决定是否采信</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>A</strong>。对基准要"参考但不迷信"：分布不匹配（SWE-bench 高分不代表能修好你公司仓库的 bug）、污染风险（题目可能已混入训练数据，分数虚高）、被测的是裸能力（你的系统是"模型+你的提示词+你的工具"）。正确用法是公共基准做选型初筛，自建黄金数据集做系统级验收。选项 B 把初筛当成了验收，选项 C 矫枉过正，选项 D 解决不了分布不匹配这个根本问题。</p>
+<p><strong>Concept Tested:</strong> Benchmark Suites</p>
+<p><strong>Bloom's Level:</strong> Understand</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="13-100-72-15">13. 失败模式分析发现：最近 100 个失败案例中，72 个是"该用的信息没进上下文"，15 个是工具参数错误，其余零散分布。下一步该怎么做？<a class="headerlink" href="#13-100-72-15" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>各类失败同时开工修复，齐头并进</li>
+<li>把这 100 个失败案例全部抄进提示词当 few-shot 示例</li>
+<li>先修"检索/上下文失败"这个主因，修完重新评估——主因会漂移，"测量—归因—修复—再测量"闭环继续</li>
+<li>先修工具参数错误，因为它修复起来最快</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>C</strong>。帕累托图几乎总会显示八成的失败集中在一两个类别——本例 72% 是检索/上下文失败，先修主因收益最大；修完重新评估，主因会漂移，迭代继续。这个"测量—归因—修复—再测量"闭环，比凭感觉调提示词高效一个数量级。选项 B 等于把考题答案发给考生（污染评估集），选项 D 按修复难度而非失败频次选优先级，选项 A 分散了有限的工程资源。</p>
+<p><strong>Concept Tested:</strong> Failure Mode Analysis</p>
+<p><strong>Bloom's Level:</strong> Apply</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="14-token">14. 成本归因发现某客服智能体六成的输入 Token 来自"每轮都全量重发对话历史"，而系统提示词前缀高度稳定。按本章的杠杆清单，首选的优化组合是什么？<a class="headerlink" href="#14-token" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>循环熔断加模型分级——设全局预算，简单步骤换小模型</li>
+<li>上下文瘦身配提示词缓存——压缩全量重发的历史，稳定前缀按折扣价计费</li>
+<li>换用单价更高的旗舰模型，以质量换成本</li>
+<li>砍掉多轮对话能力，只保留单轮问答</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>B</strong>。成本分析先归因再找杠杆：六成输入 Token 来自全量重发历史，对应"上下文瘦身"（历史压缩、检索裁剪，第 7 章的功夫）；系统提示词前缀稳定且请求量大，正合"提示词缓存"的适用前提。选项 A 的两根杠杆是真的，但不对本例的病灶；选项 C 方向相反；选项 D 是砍功能而非优化。最后别忘了把"单任务平均成本上限"纳入回归门禁——北极星指标旁边必须挂一块价格牌。</p>
+<p><strong>Concept Tested:</strong> Token Cost Analysis</p>
+<p><strong>Bloom's Level:</strong> Apply</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+<hr />
+<h4 id="15">15. 评估金字塔主张"用底层单元测试快速拦截低级错误，把昂贵的人工评估留给顶层结果级评估"。这一分层策略背后的依据是什么？<a class="headerlink" href="#15" title="Permanent link">&para;</a></h4>
+<div class="upper-alpha">
+<ol>
+<li>顶层评估最容易操作，适合交给最贵的人力</li>
+<li>人工评估看不懂中间步骤，只能评估最终结果</li>
+<li>越往上越接近用户价值、但测量成本也越高；底层单元级评估便宜快速先拦低级错误，昂贵的人工才花在刀刃上</li>
+<li>底层评估成本最高，必须用人工来摊薄</li>
+</ol>
+</div>
+<details class="question">
+<summary>查看答案</summary>
+<p>正确答案是 <strong>C</strong>。评估金字塔三层：单元级（每次工具调用的参数对不对）、轨迹级（整段执行过程是否合理）、结果级（最终产出是否达标）。越往上越接近用户价值，测量成本也越高——人工判定最可靠也最贵。成熟的团队三层都做，用底层测试快速拦截低级错误，把昂贵的人工评估留给顶层做校准与验收。选项 A、B、D 都把成本与价值的关系说反了。</p>
+<p><strong>Concept Tested:</strong> Agent Evaluation</p>
+<p><strong>Bloom's Level:</strong> Analyze</p>
+<p><strong>See:</strong> <a href="index.html">评估与可观测性 Evaluation &amp; Observability</a></p>
+</details>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="index.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Content">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Content
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="references.html" class="md-footer__link md-footer__link--next" aria-label="Next: Annotated References">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Annotated References
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 《智能体编程》编写组. Licensed under <a href="license/">CC BY-NC-SA 4.0</a> for non-commercial use.
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.action.edit", "navigation.expand", "navigation.path", "navigation.prune", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

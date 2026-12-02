@@ -1,0 +1,24 @@
+{
+  "title": "工作流模式拼装沙盒",
+  "description": "工作流模式拼装沙盒",
+  "creator": "智能体编程 Agentic Programming",
+  "author": "《智能体编程》编写组",
+  "date": "2026-08-04",
+  "subject": [
+    "智能体编程 Agentic Programming"
+  ],
+  "type": "Interactive Simulation",
+  "format": "text/html",
+  "language": "en",
+  "rights": "CC BY-NC-SA 4.0",
+  "identifier": "workflow-pattern-playground",
+  "library": "p5.js",
+  "bloomLevel": "TBD",
+  "bloomVerb": "TBD",
+  "completion_status": "scaffold",
+  "canvasHeight": 540,
+  "chapter_number": 10,
+  "chapter_title": "多智能体与工作流 Multi-Agent & Workflows",
+  "chapter_dir": "10-multi-agent-workflows",
+  "chapter_rel_dir": "chapters/10-multi-agent-workflows"
+}

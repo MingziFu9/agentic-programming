@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- CANVAS_HEIGHT: 520 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>失败模式帕累托分析图</title>
+    <script src="../lib/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+        }
+        #container {
+            width: 100%;
+            max-width: 860px;
+            height: 520px;
+            margin: 0 auto;
+            padding: 8px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        h1 { font-size: 18px; color: #3949ab; }
+        .subtitle { font-size: 12px; color: #6c757d; }
+        #round-btns { flex: none; display: flex; gap: 8px; align-items: center; }
+        #round-btns .lbl { font-size: 12.5px; color: #6c757d; margin-right: 2px; }
+        .rbtn {
+            border: 1px solid #c5cae9;
+            background: #eef1fb;
+            color: #3949ab;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 5px 18px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .rbtn:hover { background: #dfe4f7; }
+        .rbtn.active { background: #3949ab; color: #ffffff; border-color: #3949ab; }
+        #main-row {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            gap: 10px;
+        }
+        #chart-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #e3e6ee;
+            border-radius: 6px;
+            padding: 4px;
+        }
+        #insight {
+            flex: 0 0 250px;
+            border: 1px solid #e3e6ee;
+            border-radius: 6px;
+            background: #fafbfe;
+            padding: 8px 10px;
+            overflow-y: auto;
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+        #insight h2 { font-size: 13px; color: #343a40; margin-bottom: 4px; }
+        #insight .round-note {
+            background: #eef1fb;
+            border-left: 3px solid #3949ab;
+            border-radius: 4px;
+            padding: 5px 8px;
+            margin-bottom: 8px;
+            color: #343a40;
+        }
+        #insight .cat-head { font-weight: 700; font-size: 13px; margin-top: 6px; }
+        #insight .cat-stat { color: #495057; margin: 2px 0 4px 0; }
+        #insight .sec { margin-bottom: 6px; }
+        #insight .sec b { color: #343a40; }
+        #insight .fix {
+            background: #fff8ef;
+            border-left: 3px solid #fb8c00;
+            border-radius: 4px;
+            padding: 5px 8px;
+        }
+        #insight .hint { color: #6c757d; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div>
+            <h1>失败模式帕累托分析图</h1>
+            <div class="subtitle">对失败案例按类别计数并降序排列，折线为累计百分比——优先修复构成头部 80% 的少数类别（教学示意数据）。</div>
+        </div>
+        <div id="round-btns">
+            <span class="lbl">修复迭代：</span>
+            <button class="rbtn active" data-round="0">第 1 轮</button>
+            <button class="rbtn" data-round="1">第 2 轮</button>
+            <button class="rbtn" data-round="2">第 3 轮</button>
+        </div>
+        <div id="main-row">
+            <div id="chart-wrap"><canvas id="chart"></canvas></div>
+            <div id="insight"></div>
+        </div>
+    </div>
+
+    <script>
+    // CANVAS_HEIGHT: 520
+    const CANVAS_HEIGHT = 520;
+
+    // 类别元数据：配色取自学习图谱 13 色；修复方向对应正文失败模式分类表
+    const CATS = {
+        '工具失败':       { color: '#b8860b', fix: '重写工具描述（用途、参数、使用时机）；参数校验与错误码语义化；幂等重试与超时降级。' },
+        '检索/上下文失败': { color: '#1e90ff', fix: '优化 chunk 切分与召回 top-k；引入 rerank；关键约束放在上下文首末；压缩无关上下文。' },
+        '规划失败':       { color: '#9370db', fix: '显式规划-反思（Plan-and-Execute）；子目标分解校验；限制最大步数并设置降级路径。' },
+        '记忆失败':       { color: '#008080', fix: '记忆写入前结构化校验；定期整合与遗忘策略；检索时引入时间衰减。' },
+        '指令偏离':       { color: '#006400', fix: '系统提示词中硬约束前置；输出契约（Schema）校验；Few-shot 负例约束行为边界。' },
+        '输出格式失败':   { color: '#4682b4', fix: '结构化输出（JSON Schema / Function Calling）；解析失败自动修复并重试。' }
+    };
+
+    // 三轮迭代的失败案例统计（教学示意数据）
+    const ROUNDS = [
+        { label: '第 1 轮', total: 200,
+          note: '第 1 轮：工具失败独占 54%——优先修复工具描述与错误处理。',
+          data: {
+            '工具失败':       { count: 108, kase: '调用 get_order 时把 order_id 传成用户姓名，接口返回 404 后 Agent 反复重试 6 次。' },
+            '规划失败':       { count: 34,  kase: '任务只需 2 步，Agent 规划出 9 步，并在第 4 步丢失原始目标。' },
+            '检索/上下文失败': { count: 26,  kase: '相关条款在知识库中存在，但 chunk 切分把条件句切断，召回结果缺少前提。' },
+            '记忆失败':       { count: 14,  kase: '把上周已失效的临时价格写入长期记忆，本轮回答沿用旧价。' },
+            '指令偏离':       { count: 10,  kase: '系统提示词要求仅用中文回复，Agent 引用英文文档后整段切换为英文。' },
+            '输出格式失败':   { count: 8,   kase: '应输出 JSON，实际输出带 Markdown 代码围栏的文本，下游解析失败。' }
+          } },
+        { label: '第 2 轮', total: 160,
+          note: '第 2 轮：工具失败从 108 降至 30，检索/上下文失败成为新主因（36%）。',
+          data: {
+            '检索/上下文失败': { count: 58, kase: '问题需要跨 3 篇文档综合，top-k=3 只召回了其中 1 篇。' },
+            '工具失败':       { count: 30,  kase: '库存接口超时，Agent 未按约定降级，直接编造库存数字。' },
+            '规划失败':       { count: 28,  kase: '多步任务中重复执行已完成的检索步骤，浪费 4 次调用。' },
+            '输出格式失败':   { count: 18,  kase: 'JSON 字段名拼写错误（amount 写成 amout），下游校验拒绝。' },
+            '记忆失败':       { count: 14,  kase: '用户在会话中更正过地址，Agent 仍引用首轮记忆中的旧地址。' },
+            '指令偏离':       { count: 12,  kase: '忽略了“不得承诺退款时效”的约束，给出未授权承诺。' }
+          } },
+        { label: '第 3 轮', total: 140,
+          note: '第 3 轮：检索问题收敛，规划失败升至首位（30%）——主因持续漂移，迭代进入深水区。',
+          data: {
+            '规划失败':       { count: 42, kase: '面对模糊需求未澄清直接开工，第 5 步才发现方向错误需回滚。' },
+            '检索/上下文失败': { count: 30, kase: '检索结果正确，但被放在上下文中段，模型忽略了该条款（Lost in the Middle）。' },
+            '输出格式失败':   { count: 26, kase: '长输出被 max_tokens 截断，JSON 不完整。' },
+            '工具失败':       { count: 18, kase: '新版本接口字段改名，Agent 仍按旧描述传参。' },
+            '记忆失败':       { count: 14, kase: '相似历史任务记忆相互干扰，检索到错误案例。' },
+            '指令偏离':       { count: 10, kase: '为“显得有帮助”，主动添加了未被要求的推荐内容。' }
+          } }
+    ];
+
+    let roundIdx = 0;
+    let selectedCat = null;
+
+    // 排序 + 累计百分比（前端即时计算）
+    function sortedEntries() {
+        const d = ROUNDS[roundIdx].data;
+        return Object.keys(d).map(k => ({ cat: k, count: d[k].count, kase: d[k].kase }))
+            .sort((a, b) => b.count - a.count);
+    }
+    function cumulative(entries) {
+        const total = entries.reduce((s, e) => s + e.count, 0);
+        let run = 0;
+        return entries.map(e => { run += e.count; return Math.round(run / total * 1000) / 10; });
+    }
+
+    // 自定义插件：80% 参考虚线（afterDatasetsDraw，避免压住 tooltip）
+    const paretoLinePlugin = {
+        id: 'paretoRef',
+        afterDatasetsDraw: function(chart) {
+            const y1 = chart.scales.y1;
+            const area = chart.chartArea;
+            const y = y1.getPixelForValue(80);
+            const g = chart.ctx;
+            g.save();
+            g.strokeStyle = '#c62828';
+            g.setLineDash([6, 4]);
+            g.lineWidth = 1.5;
+            g.beginPath();
+            g.moveTo(area.left, y);
+            g.lineTo(area.right, y);
+            g.stroke();
+            g.setLineDash([]);
+            g.fillStyle = '#c62828';
+            g.font = '11px "Segoe UI", "Microsoft YaHei", sans-serif';
+            g.textAlign = 'right';
+            g.fillText('80% 参考线', area.right - 4, y - 5);
+            g.restore();
+        }
+    };
+
+    function borderWidths(entries) {
+        return entries.map(e => e.cat === selectedCat ? 2.5 : 1);
+    }
+    function borderColors(entries) {
+        return entries.map(e => e.cat === selectedCat ? '#212529' : 'rgba(0,0,0,0.25)');
+    }
+
+    const chart = new Chart(document.getElementById('chart').getContext('2d'), {
+        data: {
+            labels: [],
+            datasets: [
+                { type: 'bar', label: '失败频次', yAxisID: 'y', data: [],
+                  backgroundColor: [], borderColor: [], borderWidth: [], order: 2 },
+                { type: 'line', label: '累计百分比', yAxisID: 'y1', data: [],
+                  borderColor: '#fb8c00', backgroundColor: '#fb8c00',
+                  borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0.2, order: 1 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 300 },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11 }, maxRotation: 30, minRotation: 0 } },
+                y: {
+                    position: 'left', beginAtZero: true,
+                    title: { display: true, text: '失败频次（例）', font: { size: 12 } },
+                    grid: { color: 'rgba(0,0,0,0.06)' }
+                },
+                y1: {
+                    position: 'right', min: 0, max: 100,
+                    title: { display: true, text: '累计百分比（%）', font: { size: 12 } },
+                    ticks: { callback: v => v + '%' },
+                    grid: { drawOnChartArea: false }
+                }
+            },
+            plugins: {
+                legend: { position: 'top', labels: { boxWidth: 14, font: { size: 12 } } },
+                tooltip: {
+                    callbacks: {
+                        label: item => item.dataset.type === 'line'
+                            ? '累计百分比：' + item.parsed.y + '%'
+                            : '失败频次：' + item.parsed.y + ' 例',
+                        afterBody: items => {
+                            const e = sortedEntries()[items[0].dataIndex];
+                            return '典型案例：' + e.kase;
+                        }
+                    }
+                }
+            },
+            onClick: (e) => {
+                const pts = chart.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true);
+                if (pts.length > 0) {
+                    selectedCat = sortedEntries()[pts[0].index].cat;
+                    loadRound(false);
+                    renderInsight();
+                }
+            }
+        },
+        plugins: [paretoLinePlugin]
+    });
+
+    function loadRound(animate) {
+        const entries = sortedEntries();
+        chart.data.labels = entries.map(e => e.cat);
+        chart.data.datasets[0].data = entries.map(e => e.count);
+        chart.data.datasets[0].backgroundColor = entries.map(e => CATS[e.cat].color);
+        chart.data.datasets[0].borderColor = borderColors(entries);
+        chart.data.datasets[0].borderWidth = borderWidths(entries);
+        chart.data.datasets[1].data = cumulative(entries);
+        chart.options.animation.duration = animate === false ? 0 : 300;
+        chart.update();
+    }
+
+    function renderInsight() {
+        const r = ROUNDS[roundIdx];
+        let html = '<h2>洞察面板</h2><div class="round-note">' + r.note + '</div>';
+        if (selectedCat && r.data[selectedCat]) {
+            const d = r.data[selectedCat];
+            const share = Math.round(d.count / r.total * 1000) / 10;
+            html += '<div class="cat-head" style="color:' + CATS[selectedCat].color + '">' + selectedCat + '</div>' +
+                '<div class="cat-stat">本轮 ' + d.count + ' 例，占 ' + share + '%</div>' +
+                '<div class="sec"><b>典型案例：</b>' + d.kase + '</div>' +
+                '<div class="fix"><b>修复方向：</b>' + CATS[selectedCat].fix + '</div>';
+        } else {
+            html += '<div class="hint">点击任一柱子，查看该类别的典型案例与修复方向。</div>';
+        }
+        document.getElementById('insight').innerHTML = html;
+    }
+
+    document.querySelectorAll('.rbtn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.rbtn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            roundIdx = parseInt(btn.dataset.round, 10);
+            selectedCat = null;
+            loadRound(true);
+            renderInsight();
+        });
+    });
+
+    window.addEventListener('resize', () => chart.resize());
+
+    loadRound(true);
+    renderInsight();
+    </script>
+</body>
+</html>

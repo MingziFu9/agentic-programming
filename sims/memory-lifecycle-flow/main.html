@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- CANVAS_HEIGHT: 560 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记忆生命周期流转图</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+            background: #f8f9fa;
+            color: #212529;
+        }
+        #container {
+            width: 100%;
+            max-width: 880px;
+            height: 560px;
+            margin: 0 auto;
+            padding: 8px 14px 8px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 { font-size: 18px; color: #3949ab; margin-bottom: 2px; }
+        .subtitle { font-size: 12px; color: #6c757d; margin-bottom: 4px; }
+        #toolbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        button {
+            background: #3949ab;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        button:hover { background: #303f9f; }
+        button:disabled { background: #9fa8da; cursor: default; }
+        #toolbar .hint { font-size: 12px; color: #6c757d; }
+        #main { flex: 1; display: flex; gap: 10px; min-height: 0; }
+        #diagram {
+            flex: 1 1 auto;
+            min-width: 0;
+            background: #eef3fb;
+            border: 1px solid #dbe3f0;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #diagram svg { max-width: 100%; }
+        #panel {
+            flex: 0 0 300px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 12px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #334155;
+        }
+        #panel h3 { font-size: 14px; color: #3949ab; margin-bottom: 6px; }
+        #panel h4 { font-size: 13px; color: #3949ab; margin: 8px 0 3px; }
+        #panel ul { padding-left: 18px; margin: 3px 0 6px; }
+        #panel li { margin-bottom: 2px; }
+        #panel .chip {
+            display: inline-block;
+            background: #e0f2f1;
+            color: #00695c;
+            border-radius: 10px;
+            padding: 1px 8px;
+            font-size: 11.5px;
+            margin: 2px 4px 4px 0;
+        }
+        #panel .anti {
+            background: #ffebee;
+            border-left: 3px solid #c62828;
+            padding: 5px 8px;
+            border-radius: 3px;
+            margin: 4px 0 6px;
+        }
+        #panel .flow-note {
+            background: #e0f2f1;
+            border-left: 3px solid #008080;
+            padding: 5px 8px;
+            border-radius: 3px;
+            margin: 4px 0 6px;
+        }
+        #tooltip {
+            position: fixed;
+            pointer-events: none;
+            background: #263238;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-family: Arial, 'Microsoft YaHei', sans-serif;
+            font-size: 12px;
+            max-width: 270px;
+            line-height: 1.5;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 99;
+        }
+        .node { cursor: pointer; }
+        .edgePath, .edgeLabel { cursor: default; }
+        /* 点击节点：描边加粗 + 200ms 高亮动画 */
+        @keyframes pickpulse {
+            0% { stroke-width: 9px; }
+            100% { stroke-width: 4px; }
+        }
+        .node.picked rect, .node.picked polygon {
+            stroke: #fb8c00 !important;
+            animation: pickpulse 0.2s ease-out;
+            animation-iteration-count: 1;
+            stroke-width: 4px !important;
+        }
+        /* 数据流高亮 */
+        .edgePath.flow-hl path {
+            stroke: #008080 !important;
+            stroke-width: 4px !important;
+        }
+        .edgeLabel.flow-hl { font-weight: 700; }
+        .node.flow-hl rect, .node.flow-hl polygon {
+            stroke: #fb8c00 !important;
+            stroke-width: 4px !important;
+            filter: drop-shadow(0 0 5px rgba(251, 140, 0, 0.7));
+        }
+    </style>
+    <script>
+        // Mermaid click 指令的全局回调（须在渲染前存在于 window 上）
+        window.__simClick = function (id) { if (window.__simHandler) window.__simHandler(id); };
+    </script>
+</head>
+<body>
+    <div id="container">
+        <h1>记忆生命周期流转图</h1>
+        <div class="subtitle">写入、检索、巩固、遗忘不是四个孤立名词——点击节点看机制，悬停边看数据流，再把整条生命周期走一遍。</div>
+        <div id="toolbar">
+            <button id="btnFlow">高亮数据流：走一遍完整生命周期</button>
+            <span class="hint">点击节点查看定义与反模式；悬停任意边查看该数据流携带的内容</span>
+        </div>
+        <div id="main">
+            <div id="diagram"></div>
+            <div id="panel"></div>
+        </div>
+    </div>
+    <div id="tooltip"></div>
+
+    <script src="../lib/mermaid.min.js"></script>
+    <script type="module">
+        // CANVAS_HEIGHT: 560
+        const CANVAS_HEIGHT = 560;
+
+        const mermaid = window.mermaid;
+
+        const MERMAID_SRC = `flowchart TD
+    AL["Agent Loop<br/>每轮决策"]:::al
+    RT["检索 Retrieval<br/>决策前注入上下文"]:::rt
+    ST["短期记忆<br/>会话状态 Session State"]:::st
+    SE["会话结束"]:::se
+    CS["巩固 Consolidation"]:::cs
+    LT["长期记忆<br/>Memory Store"]:::lt
+    FG["遗忘 Forgetting<br/>TTL / 衰减 / LRU / 显式删除"]:::fg
+    AL -->|"发起检索"| RT
+    RT -->|"相似度查询"| LT
+    LT -->|"候选记忆条目（原子化、带重要性）"| RT
+    RT -->|"注入决策上下文"| AL
+    AL -->|"读取会话状态"| ST
+    ST -->|"每轮写回"| AL
+    AL -->|"会话结束"| SE
+    SE -->|"触发巩固"| CS
+    ST -->|"会话产物汇总"| CS
+    CS -->|"写入（提炼后落库）"| LT
+    LT -->|"比对（与既有条目对照）"| CS
+    LT -->|"TTL / 衰减 / LRU / 显式删除"| FG
+
+    classDef al fill:#3949AB,stroke:#28327a,stroke-width:2px,color:#fff,font-size:16px
+    classDef rt fill:#008080,stroke:#015b5b,stroke-width:2px,color:#fff,font-size:16px
+    classDef st fill:#26A69A,stroke:#178072,stroke-width:2px,color:#fff,font-size:16px
+    classDef se fill:#78909C,stroke:#54676f,stroke-width:2px,color:#fff,font-size:16px
+    classDef cs fill:#00796B,stroke:#015248,stroke-width:2px,color:#fff,font-size:16px
+    classDef lt fill:#004D40,stroke:#00261f,stroke-width:2px,color:#fff,font-size:16px
+    classDef fg fill:#B8860B,stroke:#8a6508,stroke-width:2px,color:#fff,font-size:16px
+
+    click AL call __simClick()
+    click RT call __simClick()
+    click ST call __simClick()
+    click SE call __simClick()
+    click CS call __simClick()
+    click LT call __simClick()
+    click FG call __simClick()
+
+    linkStyle default stroke:#999,stroke-width:2px,font-size:14px`;
+
+        // 节点详情：定义 / 常用机制 / 典型反模式 / 章节小节
+        const NODES = {
+            AL: {
+                name: 'Agent Loop（每轮决策）',
+                def: '智能体每轮的"感知 → 思考 → 行动"循环；记忆在决策前注入，决策结果在决策后写回。',
+                mech: 'ReAct / Plan-and-Execute 循环；上下文按 Token 预算拼装',
+                anti: '把全部历史无筛选塞回上下文——中段信息被遗忘（Lost in the Middle）',
+                chapter: '第 3 章 · Agent Loop；第 8 章 · 整合案例'
+            },
+            RT: {
+                name: '检索（Retrieval）',
+                def: '决策前从 Memory Store 取出相关条目，注入本轮上下文。',
+                mech: '向量相似度 + 元数据过滤 + 混合检索（Hybrid Search）；按重要性与时效重排',
+                anti: '只按相似度取 top-k，忽略时效与重要性——取出"最像但最旧"的条目',
+                chapter: '第 8 章 · 记忆检索（Memory Retrieval）'
+            },
+            ST: {
+                name: '短期记忆 / 会话状态（Session State）',
+                def: '当前会话内的工作状态与对话历史，随会话结束而失效。',
+                mech: '滚动窗口、摘要压缩、结构化 state 对象',
+                anti: '无限追加对话历史直到撑爆上下文窗口',
+                chapter: '第 8 章 · 短期记忆（Short-Term Memory）与会话状态（Session State）'
+            },
+            SE: {
+                name: '会话结束',
+                def: '生命周期事件：标志短期记忆告一段落，触发巩固与持久化的时机。',
+                mech: '显式结束信号、空闲超时、会话总结钩子',
+                anti: '进程退出即丢弃——经验无法跨会话累积，用户每周都要重新教一遍',
+                chapter: '第 8 章 · 记忆巩固（Memory Consolidation）'
+            },
+            CS: {
+                name: '巩固（Consolidation）',
+                def: '把会话产物提炼为可复用的长期条目，并与既有记忆比对合并。',
+                mech: '摘要、去重、重要性打分、冲突消解后写入 Memory Store',
+                anti: '原样囤积全部对话——噪声淹没信号，检索质量越来越差',
+                chapter: '第 8 章 · 记忆巩固（Memory Consolidation）'
+            },
+            LT: {
+                name: '长期记忆（Memory Store）',
+                def: '跨会话的持久存储，分语义、情景、程序三种形态。',
+                mech: '向量库 + 关系表 + 文件存储；条目原子化并携带重要性评分',
+                anti: '只存不评、永不过期——存储变成垃圾场',
+                chapter: '第 8 章 · 记忆存储（Memory Store）/ 长期记忆的三种形态'
+            },
+            FG: {
+                name: '遗忘（Forgetting）',
+                def: '有策略地移除低价值条目，保持检索质量并满足隐私合规。',
+                mech: 'TTL 到期、重要性随时间衰减、LRU 淘汰、用户显式删除',
+                anti: '从不遗忘——检索被陈旧条目污染，还埋下隐私风险',
+                chapter: '第 8 章 · 遗忘策略（Forgetting Strategies）/ 记忆隐私（Memory Privacy）'
+            }
+        };
+
+        // 边的悬停说明（与 Mermaid 源中边的定义顺序一致）
+        const EDGE_INFO = [
+            '<strong>发起检索</strong><br/>携带：当前任务描述 + 最近上下文摘要',
+            '<strong>相似度查询</strong><br/>携带：查询向量 + 元数据过滤条件',
+            '<strong>候选记忆条目</strong><br/>携带：候选记忆条目（原子化、带重要性评分）',
+            '<strong>注入决策上下文</strong><br/>携带：拼装后的上下文片段（控制在 Token 预算内）',
+            '<strong>读取会话状态</strong><br/>携带：当前任务状态与中间结果',
+            '<strong>每轮写回</strong><br/>携带：本轮观察、动作结果、更新后的状态',
+            '<strong>会话结束</strong><br/>携带：生命周期事件信号',
+            '<strong>触发巩固</strong><br/>携带：待处理的完整会话记录',
+            '<strong>会话产物汇总</strong><br/>携带：会话产物（对话、工具结果、产出物）',
+            '<strong>写入</strong><br/>携带：提炼后的长期条目（摘要、去重、重要性评分）',
+            '<strong>比对</strong><br/>携带：与既有条目的相似度比对 / 冲突检测结果',
+            '<strong>遗忘</strong><br/>携带：过期或低价值条目的删除指令'
+        ];
+
+        // 高亮数据流的分阶段定义
+        const PHASES = [
+            { name: '① 检索', edges: [0, 1, 2, 3], nodes: ['RT', 'LT'], text: '决策前：Agent Loop 发起检索，Memory Store 返回候选条目，注入本轮上下文。' },
+            { name: '② 决策', edges: [], nodes: ['AL'], text: '模型在注入记忆的上下文中完成本轮"思考 → 行动"。' },
+            { name: '③ 写回', edges: [4, 5], nodes: ['ST'], text: '本轮观察与结果写回短期记忆 / 会话状态，供下一轮决策使用。' },
+            { name: '④ 巩固', edges: [6, 7, 8, 9, 10], nodes: ['SE', 'CS'], text: '会话结束触发巩固：汇总会话产物，提炼后与长期记忆比对、写入。' },
+            { name: '⑤ 遗忘', edges: [11], nodes: ['FG'], text: '按 TTL / 衰减 / LRU / 显式删除清理低价值条目，保持检索质量与隐私合规。' }
+        ];
+
+        const diagramEl = document.getElementById('diagram');
+        const panel = document.getElementById('panel');
+        const tooltip = document.getElementById('tooltip');
+        const btnFlow = document.getElementById('btnFlow');
+        let pickedId = null;
+        let flowing = false;
+
+        mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: 'loose',
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                subGraphTitleMargin: { top: 10, bottom: 14 }
+            }
+        });
+
+        function showOverview() {
+            panel.innerHTML = `
+                <h3>四个环节，一条生命周期</h3>
+                <p>记忆系统不是四个孤立名词：<strong>检索</strong>让决策有依据，决策结果<strong>写回</strong>短期记忆，会话结束触发<strong>巩固</strong>入库存，<strong>遗忘</strong>保持库存干净。</p>
+                <ul>
+                    <li><strong>点击节点</strong>：一句话定义、常用机制、典型反模式、对应小节</li>
+                    <li><strong>悬停边</strong>：该数据流携带的内容</li>
+                    <li><strong>高亮数据流</strong>：按 检索 → 决策 → 写回 → 巩固 → 遗忘 依次高亮</li>
+                </ul>
+                <div class="flow-note">分析视角：每个环节的策略失误都会沿边传导——检索取错、写回失真、巩固囤积、遗忘缺失，症状都出现在下游。</div>`;
+        }
+
+        function showNode(id) {
+            const n = NODES[id];
+            if (!n) return;
+            pickedId = id;
+            panel.innerHTML = `
+                <h3>${n.name}</h3>
+                <span class="chip">${n.chapter}</span>
+                <h4>一句话定义</h4>
+                <p>${n.def}</p>
+                <h4>常用机制</h4>
+                <p>${n.mech}</p>
+                <h4>典型反模式</h4>
+                <div class="anti">${n.anti}</div>`;
+            applyPicked();
+        }
+
+        window.__simHandler = showNode;
+
+        function nodeEls(nodeId) {
+            const out = [];
+            diagramEl.querySelectorAll('.node').forEach(el => {
+                const m = /^flowchart-([A-Za-z0-9_]+)-\d+$/.exec(el.id || '');
+                if (m && m[1] === nodeId) out.push(el);
+            });
+            return out;
+        }
+        function applyPicked() {
+            diagramEl.querySelectorAll('.node.picked').forEach(el => el.classList.remove('picked'));
+            if (pickedId) nodeEls(pickedId).forEach(el => el.classList.add('picked'));
+        }
+        function clearFlow() {
+            diagramEl.querySelectorAll('.flow-hl').forEach(el => el.classList.remove('flow-hl'));
+        }
+
+        async function playFlow() {
+            if (flowing) return;
+            flowing = true;
+            btnFlow.disabled = true;
+            clearFlow();
+            for (const ph of PHASES) {
+                clearFlow();
+                ph.edges.forEach(i => {
+                    const ep = diagramEl.querySelectorAll('.edgePath')[i];
+                    const el = diagramEl.querySelectorAll('.edgeLabel')[i];
+                    if (ep) ep.classList.add('flow-hl');
+                    if (el) el.classList.add('flow-hl');
+                });
+                ph.nodes.forEach(id => nodeEls(id).forEach(el => el.classList.add('flow-hl')));
+                panel.innerHTML = `
+                    <h3>生命周期巡演 ${ph.name}</h3>
+                    <div class="flow-note">${ph.text}</div>
+                    <p style="font-size:12px;color:#6c757d">共 5 个阶段，依次自动推进；点击任意节点可随时查看该环节详情。</p>`;
+                await new Promise(r => setTimeout(r, 1100));
+            }
+            clearFlow();
+            applyPicked();
+            flowing = false;
+            btnFlow.disabled = false;
+        }
+
+        // 事件委托兜底（click 指令之外的保险）
+        diagramEl.addEventListener('click', (e) => {
+            const g = e.target.closest && e.target.closest('.node');
+            if (!g) return;
+            const m = /^flowchart-([A-Za-z0-9_]+)-\d+$/.exec(g.id || '');
+            if (m && NODES[m[1]]) showNode(m[1]);
+        });
+
+        function showTip(html, x, y) {
+            tooltip.innerHTML = html;
+            tooltip.style.opacity = '1';
+            const w = tooltip.offsetWidth, h = tooltip.offsetHeight;
+            tooltip.style.left = Math.min(x + 14, window.innerWidth - w - 10) + 'px';
+            tooltip.style.top = Math.min(y + 14, window.innerHeight - h - 10) + 'px';
+        }
+        function hideTip() { tooltip.style.opacity = '0'; }
+
+        function wireEdgeTooltips() {
+            const paths = Array.from(diagramEl.querySelectorAll('.edgePath'));
+            const labels = Array.from(diagramEl.querySelectorAll('.edgeLabel'));
+            const wire = (el, idx) => {
+                if (!el || !EDGE_INFO[idx]) return;
+                el.addEventListener('mouseenter', (e) => showTip(EDGE_INFO[idx], e.clientX, e.clientY));
+                el.addEventListener('mousemove', (e) => showTip(tooltip.innerHTML, e.clientX, e.clientY));
+                el.addEventListener('mouseleave', hideTip);
+            };
+            paths.forEach((el, i) => wire(el, i));
+            labels.forEach((el, i) => wire(el, i));
+        }
+
+        btnFlow.addEventListener('click', playFlow);
+
+        let renderSeq = 0;
+        async function renderGraph() {
+            const { svg } = await mermaid.render('memGraph' + (renderSeq++), MERMAID_SRC);
+            diagramEl.innerHTML = svg;
+            wireEdgeTooltips();
+            applyPicked();
+        }
+
+        renderGraph();
+        showOverview();
+
+        // 窗口缩放时重绘 Mermaid，保持响应式
+        let rsz;
+        window.addEventListener('resize', () => {
+            clearTimeout(rsz);
+            rsz = setTimeout(renderGraph, 250);
+        });
+    </script>
+</body>
+</html>

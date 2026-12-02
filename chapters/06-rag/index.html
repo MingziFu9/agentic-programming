@@ -1,0 +1,2468 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="嵌入与语义搜索、向量数据库、分块策略、混合检索与重排序、接地与引用追踪——为智能体接入私有知识">
+      
+      
+        <meta name="author" content="《智能体编程》编写组">
+      
+      
+        <link rel="canonical" href="https://mingzifu9.github.io/agentic-programming/chapters/06-rag/index.html">
+      
+      
+        <link rel="prev" href="../05-tool-use-mcp/references.html">
+      
+      
+        <link rel="next" href="quiz.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>检索增强生成 Retrieval-Augmented Generation - 智能体编程 Agentic Programming</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#retrieval-augmented-generation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-header__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            智能体编程 Agentic Programming
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              检索增强生成 Retrieval-Augmented Generation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="智能体编程 Agentic Programming" class="md-nav__button md-logo" aria-label="智能体编程 Agentic Programming" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    智能体编程 Agentic Programming
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mingzifu9/agentic-programming" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub Repo
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course-description.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course Description
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chapters
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Chapters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../01-agent-foundations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 智能体基础概念 Agent Foundations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../02-llm-core/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 大语言模型核心 LLM Core
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../03-prompt-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 提示词工程 Prompt Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../04-reasoning-planning/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 推理与规划 Reasoning & Planning
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../05-tool-use-mcp/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 工具使用与 MCP Tool Use & MCP
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. 检索增强生成 Retrieval-Augmented Generation
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link md-nav__link--active" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. 检索增强生成 Retrieval-Augmented Generation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quiz.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quiz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="references.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Annotated References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../07-context-engineering/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. 上下文工程 Context Engineering
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../08-memory-systems/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 记忆系统 Memory Systems
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../09-agent-architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 单智能体架构 Agent Architecture
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../10-multi-agent-workflows/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 多智能体与工作流 Multi-Agent & Workflows
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../11-evaluation-observability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 评估与可观测性 Evaluation & Observability
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../12-safety-operations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 安全与运维 Safety & Operations
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../13-capstone-project/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. 综合实战项目 Capstone Project
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../learning-graph/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learning Graph
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../sims/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MicroSims
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contact.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章概要
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章概念清单
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        先修要求
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一个答错报销政策的机器人
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        检索增强生成：先检索，再回答
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        嵌入：把语义变成几何
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="嵌入：把语义变成几何">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#similarity-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        相似度度量（Similarity Metrics）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        向量数据库：相似度搜索的工业实现
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        分块：检索粒度的艺术
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="分块：检索粒度的艺术">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chunk-size-tradeoffs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        分块大小权衡（Chunk Size Tradeoffs）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="分块大小权衡（Chunk Size Tradeoffs）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram: 分块大小对检索结果的影响实验
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        索引管道：把文档变成可检索的资产
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        查询侧三件套：改写、混合检索、重排序
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="查询侧三件套：改写、混合检索、重排序">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#query-rewriting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        查询改写（Query Rewriting）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hybrid-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        混合检索（Hybrid Search）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reranking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        重排序（Reranking）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="重排序（Reranking）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagram-rrf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram: 混合检索与 RRF 融合可视化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        检索评估：没有度量就没有调参
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        接地与引用追踪：让答案可信、可查、可纠正
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        把 RAG 装进智能体
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="把 RAG 装进智能体">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagram-rag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagram: RAG 双管道全景图
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        本章小结
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../index.html" class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Chapters
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="index.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    6. 检索增强生成 Retrieval-Augmented Generation
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/mingzifu9/agentic-programming/blob/main/docs/chapters/06-rag/index.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="retrieval-augmented-generation">检索增强生成 Retrieval-Augmented Generation<a class="headerlink" href="#retrieval-augmented-generation" title="Permanent link">&para;</a></h1>
+<h2 id="_1">本章概要<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>本章教你为智能体接入外部知识：嵌入（Embedding）与语义搜索、向量数据库、分块（Chunking）策略、混合检索与重排序，以及接地（Grounding）与引用追踪。你将能搭建一个基于私有知识库的问答智能体。</p>
+<h2 id="_2">本章概念清单<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>本章覆盖学习图谱中的以下 15 个概念：</p>
+<ol>
+<li>Retrieval-Augmented Generation</li>
+<li>Embedding</li>
+<li>Vector Database</li>
+<li>Semantic Search</li>
+<li>Chunking</li>
+<li>Chunk Size Tradeoffs</li>
+<li>Similarity Metrics</li>
+<li>Indexing Pipeline</li>
+<li>Query Rewriting</li>
+<li>Hybrid Search</li>
+<li>Reranking</li>
+<li>Retrieval Evaluation</li>
+<li>Grounding</li>
+<li>Citation Tracking</li>
+<li>Knowledge Base</li>
+</ol>
+<h2 id="_3">先修要求<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>本章建立在以下章节的概念之上：</p>
+<ul>
+<li><a href="../02-llm-core/index.html">Chapter 2: 大语言模型核心 LLM Core</a></li>
+<li><a href="../03-prompt-engineering/index.html">Chapter 3: 提示词工程 Prompt Engineering</a></li>
+</ul>
+<hr />
+<h2 id="_4">一个答错报销政策的机器人<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>你在一家两千人规模的公司负责内部工具。HR 团队找你诉苦：他们每天重复回答同样的问题——差旅住宿标准是多少、年假怎么折算、VPN 连不上找谁。你花两天搭了个问答机器人：员工在企业微信里 @ 它，背后调用一个旗舰大模型，系统提示词写着"你是公司内部服务台助手，请友好地回答员工问题"。</p>
+<p>上线第一天，有员工问："去北京出差，住宿标准是多少？"机器人秒回："每人每晚 650 元，凭发票实报实销。"回答干脆利落，格式漂亮，唯一的问题是——<strong>这个数字是它编的</strong>。公司真实标准是 550 元，写在内网一份 PDF 的第四章，而那份 PDF 模型从来没见过。这就是第 2 章讲过的幻觉（Hallucination）在企业场景中最危险的形态：不是胡言乱语，而是自信地编造一个"看起来很合理"的事实。</p>
+<p>复盘一下，这类企业知识有三个让纯模型方案无解的属性：</p>
+<ul>
+<li><strong>私有性</strong>：知识藏在公司内网，不在模型的预训练语料里，模型再强也没读过</li>
+<li><strong>时效性</strong>：报销政策去年改了两次，指望重新训练跟上变更不现实</li>
+<li><strong>可追责性</strong>：员工需要的不是一个答案，而是一个<strong>能查证的出处</strong>——"第几号文件、第几条"</li>
+</ul>
+<p>摆在工程师面前的有三条路。第一条是微调（Fine-tuning），把公司知识"烧"进模型权重——它在本书范围之外，而且每次政策更新都要重来一遍，也无法给出引用出处。第二条是把所有文档直接塞进上下文窗口（Context Window，见第 2 章）——知识库稍微上点规模就塞不下，即使塞得下，每次提问都烧掉几十万 Token，成本与延迟都无法接受（这正是第 7 章要批判的"上下文填充"做法）。第三条就是本章的主角。</p>
+<p>下表把三条路并排摆开。三条路的定义上面已经讲过，表格只做归纳对比。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>知识更新成本</th>
+<th>能否给出出处</th>
+<th>主要短板</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>微调进权重</td>
+<td>高（重新训练）</td>
+<td>不能</td>
+<td>更新慢、无法溯源、可能遗忘旧知识</td>
+</tr>
+<tr>
+<td>全部塞进上下文</td>
+<td>低（改文件即可）</td>
+<td>理论上可以</td>
+<td>规模受限、每次调用成本高、长上下文中信息易丢失</td>
+</tr>
+<tr>
+<td>检索增强生成</td>
+<td>低（更新索引即可）</td>
+<td>天然支持</td>
+<td>系统复杂度上升，检索质量成为新瓶颈</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_5">检索增强生成：先检索，再回答<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p><strong>检索增强生成（Retrieval-Augmented Generation, RAG）</strong>是一种"先检索、再生成"的架构模式：收到问题后，系统先从外部<strong>知识库（Knowledge Base）</strong>中检索出与问题最相关的若干片段，把这些片段连同问题一起交给 LLM，让模型基于检索到的材料组织答案。这里的知识库，就是被结构化整理、可供程序检索的文档集合——它可以是一堆 PDF、一个 Confluence 空间、一个工单系统的历史记录。</p>
+<p>一个贴切的类比是开卷考试与闭卷考试。纯模型回答是闭卷考试：只凭记忆，记不住的只能编。RAG 是开卷考试：允许翻书，但有两门新功夫决定了成绩——<strong>能不能快速翻到正确的页</strong>（检索质量），以及<strong>翻到之后能不能正确抄用</strong>（生成质量）。本章的大部分篇幅，就是在修炼这两门功夫。</p>
+<p>一个 RAG 系统由两条管道组成，时间上完全分离：</p>
+<ul>
+<li><strong>索引管道（离线）</strong>：文档更新的任何时候执行——加载文档、清洗、切分成块、计算嵌入向量、写入向量数据库。这条管道把"人读的文档"变成"机器可检索的索引"</li>
+<li><strong>查询管道（在线）</strong>：每次提问执行——改写查询、检索候选块、重排序、把命中的块组装进提示词、生成带引用的答案。这条管道必须快，它的延迟就是用户等待的时间</li>
+</ul>
+<p>两条管道的分界是理解 RAG 的关键：贵的、慢的、可以批处理的工作全部塞进离线索引管道；在线管道只做必须实时做的事。后面我们会逐一拆解这两条管道的每个环节。</p>
+<h2 id="_6">嵌入：把语义变成几何<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p>检索的第一个问题是：计算机怎么判断两段文字"意思相近"？关键词匹配显然不够——员工问"忘记登录口令怎么办"，制度原文写的是"密码重置流程"，两句话没有一个共同的关键词，但意思完全是一回事。</p>
+<p><strong>嵌入（Embedding）</strong>是解决这个问题的核心技术：用一个嵌入模型把任意文本映射成一个高维浮点向量（常见的是几百到几千维），使得<strong>语义相近的文本在向量空间中距离相近</strong>。嵌入模型是专门为这个任务训练的神经网络，与生成式 LLM 是两类模型——它不生成文字，只负责"读一句、吐一个向量"。截至 2026 年，主流选择包括 OpenAI 的 text-embedding 系列、开源的 BGE 与 E5 系列，以及通过 API 提供的 Cohere、Voyage 等；选型的关键变量是向量维度、支持的最大输入长度、多语言能力与价格，机制上它们做的事情完全一样。</p>
+<p>有了嵌入，<strong>语义搜索（Semantic Search）</strong>就水到渠成了：离线时把知识库里每个文档块都编码成向量存起来；在线时把用户的问题也编码成向量，然后在向量空间里找离它最近的那些块——"忘记登录口令"和"密码重置流程"的向量会很接近，关键词零重叠不再是障碍。这就是为什么语义搜索能处理同义表达、口语化提问甚至跨语言查询，而传统关键词搜索做不到。</p>
+<h3 id="similarity-metrics">相似度度量（Similarity Metrics）<a class="headerlink" href="#similarity-metrics" title="Permanent link">&para;</a></h3>
+<p>"距离相近"需要一个严格的数学定义，这就是<strong>相似度度量（Similarity Metrics）</strong>。工程上常用的有三种：</p>
+<ul>
+<li><strong>余弦相似度（Cosine Similarity）</strong>：度量两个向量<strong>方向</strong>的夹角，忽略长度。取值范围 -1 到 1，越接近 1 越相似。文本嵌入最常用它，因为句子的语义主要由向量的方向承载</li>
+<li><strong>点积（Dot Product）</strong>：不除模长的简化版。如果所有向量都预先归一化（长度为 1），点积与余弦相似度等价，计算还更省</li>
+<li><strong>欧氏距离（Euclidean Distance）</strong>：两个向量端点的直线距离。把长度差异也算进去，适合向量模长本身有意义的场景</li>
+</ul>
+<p>余弦相似度的公式如下，其中 <span class="arithmatex">\(A \cdot B\)</span> 是两个向量的点积，<span class="arithmatex">\(\|A\|\)</span> 是向量的模长：</p>
+<div class="arithmatex">\[ \cos(\theta) = \frac{A \cdot B}{\|A\| \times \|B\|} \]</div>
+<p>在展示代码之前先说明设计：下面这段纯 Python 代码不依赖任何第三方库，用手工构造的三维"玩具向量"演示余弦相似度的计算——真实嵌入是几百上千维，但算法一模一样。<code>doc_reset</code> 代表"密码重置流程"，<code>doc_vpn</code> 代表"VPN 申请指南"，<code>query</code> 代表"忘记登录口令"；数值是凭空捏造的示意值，唯一的作用是让你看到"语义相近的向量余弦值高"这一性质如何落到计算上。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">cosine_similarity</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="sd">"""计算两个向量的余弦相似度，返回 -1 到 1 之间的值。"""</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">dot</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">y</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>          <span class="c1"># 点积</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">norm_a</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span><span class="p">))</span>       <span class="c1"># A 的模长</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">norm_b</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">y</span> <span class="o">*</span> <span class="n">y</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">b</span><span class="p">))</span>       <span class="c1"># B 的模长</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="k">return</span> <span class="n">dot</span> <span class="o">/</span> <span class="p">(</span><span class="n">norm_a</span> <span class="o">*</span> <span class="n">norm_b</span><span class="p">)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">doc_reset</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]</span>   <span class="c1"># "密码重置流程"的玩具向量</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">doc_vpn</span>   <span class="o">=</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">]</span>   <span class="c1"># "VPN 申请指南"的玩具向量</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">query</span>     <span class="o">=</span> <span class="p">[</span><span class="mf">0.85</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">]</span> <span class="c1"># "忘记登录口令"的玩具向量</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"query vs 密码重置: </span><span class="si">{</span><span class="n">cosine_similarity</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="n">doc_reset</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"query vs VPN申请: </span><span class="si">{</span><span class="n">cosine_similarity</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="n">doc_vpn</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>运行结果是 0.999 对 0.349：查询与"密码重置"几乎同向，与"VPN 申请"相去甚远——检索系统据此把前者排在前面。真实系统里，嵌入模型负责保证这种几何关系与语义关系一致；相似度度量本身只是高中数学。</p>
+<p>经验法则：除非你有明确理由，<strong>默认用余弦相似度（或归一化 + 点积）</strong>。度量选错是新手常犯的隐蔽错误——用欧氏距离度量未归一化的嵌入向量，模长差异会淹没语义差异，检索结果莫名其妙地差，排查半天才发现是度量不对。</p>
+<h2 id="_7">向量数据库：相似度搜索的工业实现<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>概念上讲，检索就是"算一遍所有文档与查询的相似度，取前 k 个"。几千个文档块时，用 NumPy 暴力计算完全没问题。但文档块涨到几十万、几百万之后，暴力扫描的延迟就不可接受了，而且生产系统还需要持久化、并发查询、增量更新——这就是<strong>向量数据库（Vector Database）</strong>存在的意义。</p>
+<p>向量数据库在传统数据库的增删改查之上，提供了三件关键能力：</p>
+<ul>
+<li><strong>近似最近邻索引（ANN, Approximate Nearest Neighbor）</strong>：以 HNSW 为代表的图索引结构，用"牺牲一点点召回率"换取"几个数量级的加速"。它不把查询向量与全库逐一比较，而是沿着预建好的图结构快速逼近最近邻——这就是"近似"二字的含义</li>
+<li><strong>元数据过滤（Metadata Filtering）</strong>：每个向量可以携带结构化字段（文档来源、部门、更新时间），检索时先按条件过滤再做相似度搜索——"只在 2025 年之后的人事制度里查"这类需求靠它实现</li>
+<li><strong>工程能力</strong>：持久化、备份、水平扩展、权限控制，与普通数据库的运维逻辑一致</li>
+</ul>
+<p>截至 2026 年，常见的选择包括：PostgreSQL 的 pgvector 扩展（复用现有数据库，适合中小规模）、Qdrant 与 Milvus（专用向量数据库，适合大规模与高并发）、Chroma（轻量、嵌入式，适合原型）、以及 Pinecone 等托管服务（免去运维，代价是数据出域与持续付费）。这些产品的 API 细节年年在变，但上面三件能力是它们的公约数。</p>
+<p>下表按三个典型场景归纳选型思路。规模、过滤需求、运维成本三个维度在前文已经展开，表格只是把它们落到实处。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>合理选择</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内部工具原型，几千个文档块</td>
+<td>Chroma 或 pgvector</td>
+<td>嵌入式零运维，或与现有 PostgreSQL 共用一套基础设施</td>
+</tr>
+<tr>
+<td>生产级知识库，百万级块，多团队并发</td>
+<td>Qdrant / Milvus</td>
+<td>专用 ANN 索引与集群能力，过滤性能好</td>
+</tr>
+<tr>
+<td>强合规要求，数据不能出域</td>
+<td>自托管任意一款</td>
+<td>托管服务在合规上不可接受时，运维成本是必须付的代价</td>
+</tr>
+</tbody>
+</table>
+<p>一个容易踩的坑：把向量数据库当成"知识库本身"。向量数据库存的是<strong>嵌入向量加原文块加元数据</strong>，它是检索引擎，不是文档管理系统——文档的权威版本、版本历史、权限模型，应该在它上游的文档系统里维护，向量库只是那份内容的"可检索投影"。这个投影必须能随时重建：嵌入模型一换，所有旧向量全部作废，只能重新跑索引管道。</p>
+<h2 id="_8">分块：检索粒度的艺术<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<p>文档不能整个丢给嵌入模型。一篇五十页的员工手册如果只编码成一个向量，这个向量就是所有主题的"平均值"，任何具体问题都匹配不准；而且嵌入模型本身也有输入长度上限。所以索引之前必须先做<strong>分块（Chunking）</strong>：把长文档切成较小的片段（chunk），以块为单位嵌入和检索。</p>
+<p>分块策略主要有三类，由粗到细：</p>
+<ul>
+<li><strong>定长切分加重叠</strong>：按固定 Token 数（比如 512）切，相邻块之间保留 10%–15% 的重叠。重叠是为了不让一句话被拦腰切断后两边都丢了语境。实现简单、行为可预期，是最常用的起点</li>
+<li><strong>结构感知切分</strong>：利用文档自身的结构边界——Markdown 按标题层级切、PDF 按段落切、代码按函数切。切出来的块语义完整，但大小不均匀</li>
+<li><strong>语义切分</strong>：先小粒度切，再用嵌入相似度把语义连贯的相邻小段合并。最精致也最贵，通常在评估证明前两类不够用之后才考虑</li>
+</ul>
+<p>工程上的务实路线是：结构感知优先（有结构就用结构），没有结构就退回到定长加重叠。Markdown 格式的制度文档天然带标题层级，按 "## 差旅管理" 这样的二级标题切分，得到的块几乎总是语义完整的。</p>
+<p>在展示代码之前先说明：下面的 <code>chunk_text</code> 实现最常用的"定长加重叠"策略。<code>chunk_size</code> 与 <code>overlap</code> 都以字符数计（真实系统中通常按 Token 数计，换成分词器计数即可）；函数返回一个块列表，供后续嵌入使用。注意倒数第二行的去重判断——结尾处可能产生与最后一块完全重复的尾巴，要剪掉。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">chunk_text</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">chunk_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span> <span class="n">overlap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">"""定长加重叠分块：每块 chunk_size 字符，相邻块共享 overlap 字符。"""</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="k">if</span> <span class="n">overlap</span> <span class="o">&gt;=</span> <span class="n">chunk_size</span><span class="p">:</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"overlap 必须小于 chunk_size"</span><span class="p">)</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">chunks</span><span class="p">,</span> <span class="n">start</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="k">while</span> <span class="n">start</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="n">end</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">chunk_size</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">chunks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">start</span> <span class="o">=</span> <span class="n">end</span> <span class="o">-</span> <span class="n">overlap</span>      <span class="c1"># 回退 overlap，形成重叠区</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="c1"># 结尾可能产生与最后一块重复的短尾巴，去掉</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">chunks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]:</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="n">chunks</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">return</span> <span class="n">chunks</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">policy</span> <span class="o">=</span> <span class="s2">"差旅住宿标准：一线城市每人每晚550元。"</span> <span class="o">*</span> <span class="mi">30</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">chunk_text</span><span class="p">(</span><span class="n">policy</span><span class="p">)):</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[chunk </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">] 长度=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="si">}</span><span class="s2"> 开头=</span><span class="si">{</span><span class="n">c</span><span class="p">[:</span><span class="mi">12</span><span class="p">]</span><span class="si">}</span><span class="s2">..."</span><span class="p">)</span>
+</span></code></pre></div>
+<h3 id="chunk-size-tradeoffs">分块大小权衡（Chunk Size Tradeoffs）<a class="headerlink" href="#chunk-size-tradeoffs" title="Permanent link">&para;</a></h3>
+<p><code>chunk_size</code> 设多大？这是 RAG 调参的第一个旋钮，而且没有普适答案——<strong>分块大小权衡（Chunk Size Tradeoffs）</strong>的本质，是"上下文完整性"与"检索精确性"的此消彼长：</p>
+<ul>
+<li><strong>块太大</strong>：单个块嵌入的是多个主题的混合，向量被"稀释"，具体问题匹配不准；即使检索命中，塞进上下文的内容里噪声占比高，浪费 Token，还容易让模型抓不住重点</li>
+<li><strong>块太小</strong>：向量精确，但块可能丢失必要的上下文——一个写着"标准为 550 元"的块，如果切掉了前半句"北京出差住宿"，检索到时根本不知道它在说哪个城市哪项费用</li>
+</ul>
+<p>一个真实的失败案例最能说明问题。某团队的制度 PDF 里，"出差住宿标准"是一张四行的表格：城市等级、标准、备注、生效日期。定长切分把表格从中间劈开，"550 元"落在下一块里，与"北京"所在的第一块分离。员工问北京标准时，检索命中了只有数字没有城市的那一块，模型只好猜——又是一次"自信的错误"。修法很直接：对表格、列表这类结构，要么整块保留不切，要么在每个块前面补上标题路径作为上下文前缀（"contextual prefix"，如"员工手册 &gt; 差旅管理 &gt; 住宿标准："）。</p>
+<p>下表归纳上述权衡，三个行维度的分析都已在上面展开。</p>
+<table>
+<thead>
+<tr>
+<th>块大小倾向</th>
+<th>检索精确性</th>
+<th>上下文完整性</th>
+<th>典型后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>偏小（如 128 Token）</td>
+<td>高</td>
+<td>差，易断章取义</td>
+<td>命中了但模型读不懂语境</td>
+</tr>
+<tr>
+<td>适中（如 256–512 Token）</td>
+<td>较高</td>
+<td>较好</td>
+<td>多数知识库的默认起点</td>
+</tr>
+<tr>
+<td>偏大（如 1024+ Token）</td>
+<td>低，向量被稀释</td>
+<td>好</td>
+<td>检索不准、上下文浪费</td>
+</tr>
+</tbody>
+</table>
+<p>经验法则：从 256–512 Token、10%–15% 重叠起步，用检索评估（后文详述）驱动调整；表格与 FAQ 这类结构化内容按条目整块保留。永远不要只凭直觉拍一个数字上线。</p>
+<p>分块大小与检索质量的关系不是看看书就能建立直觉的，下面这个交互实验让你亲手转动这个旋钮。</p>
+<h4 id="diagram">Diagram: 分块大小对检索结果的影响实验<a class="headerlink" href="#diagram" title="Permanent link">&para;</a></h4>
+<iframe src="../../sims/chunk-size-lab/main.html" width="100%" height="542px" scrolling="no"></iframe>
+
+<p><a class="md-button" href="../../sims/chunk-size-lab/main.html">全屏运行：分块大小对检索结果的影响实验</a></p>
+<p><a class="md-button md-button--primary" href="../../sims/chunk-size-lab/index.html">查看本模拟的教学规格</a></p>
+<h2 id="_9">索引管道：把文档变成可检索的资产<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<p>分块只是<strong>索引管道（Indexing Pipeline）</strong>的一环。完整的索引管道是把原始文档变成向量数据库里可检索内容的离线流程，标准五步：</p>
+<ol>
+<li><strong>加载（Load）</strong>：从 PDF、Confluence、工单系统等来源拉取原文</li>
+<li><strong>清洗（Clean）</strong>：去掉页眉页脚、导航栏、乱码；PDF 提取的断行要修复</li>
+<li><strong>分块（Chunk）</strong>：上一节的策略在这里落地</li>
+<li><strong>嵌入（Embed）</strong>：批量调用嵌入模型，把每个块编码成向量</li>
+<li><strong>写入（Upsert）</strong>：向量连同原文、元数据一起写入向量数据库</li>
+</ol>
+<p>五步听起来直白，魔鬼在工程细节里。三条经验，每条都来自真实的线上事故：</p>
+<ul>
+<li><strong>幂等与增量更新</strong>：文档每天都在变，每次全量重建既慢又贵。做法是给每个文档算内容哈希，只处理哈希变了的文档；同一个块重复索引必须产生同一条记录而不是重复插入——这就是第 5 章讲过的幂等性（Idempotency）在索引场景的应用</li>
+<li><strong>元数据是后期一切的伏笔</strong>：写入时随手带上来源 URL、文档标题、更新时间、部门归属，后面的引用追踪、权限过滤、过期内容清理全都依赖它。索引时省掉的元数据，上线后都要加倍补回来</li>
+<li><strong>嵌入模型版本必须记录</strong>：不同嵌入模型产出的向量空间互不兼容，混在同一个索引里检索等于比错答案。换模型意味着全量重建索引——把模型名写进每条向量的元数据，或者干脆按模型分集合（collection）存放</li>
+</ul>
+<p>在展示代码之前先说明设计：下面的代码实现一条最小但完整的索引管道，可以直接运行。为了让代码不依赖 API Key，<code>fake_embed</code> 用哈希把文本映射成伪随机向量——<strong>它是教学占位符，不具备任何语义</strong>，真实系统中把它替换成嵌入模型 API（代码注释中标出了替换点）；管道的其余结构（哈希去重、元数据、Upsert 语义）与生产实现一致。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">fake_embed</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="sd">"""教学用伪嵌入：哈希驱动的随机向量。生产替换点：调用嵌入模型 API。"""</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">seed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span> <span class="mi">16</span><span class="p">)</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">rng</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dim</span><span class="p">)]</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">IndexingPipeline</span><span class="p">:</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="sd">"""最小索引管道：清洗 -&gt; 分块 -&gt; 嵌入 -&gt; Upsert（内容哈希保证幂等）。"""</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">chunk_fn</span><span class="p">):</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">chunk_fn</span> <span class="o">=</span> <span class="n">chunk_fn</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">store</span> <span class="o">=</span> <span class="p">{}</span>          <span class="c1"># 模拟向量数据库：键为块哈希</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">index_document</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">doc_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">clean</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>          <span class="c1"># 最简清洗：压平空白</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunk_fn</span><span class="p">(</span><span class="n">clean</span><span class="p">):</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>            <span class="n">key</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>                 <span class="c1"># 同键覆盖 =&gt; 幂等</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>                <span class="s2">"text"</span><span class="p">:</span> <span class="n">chunk</span><span class="p">,</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>                <span class="s2">"vector"</span><span class="p">:</span> <span class="n">fake_embed</span><span class="p">(</span><span class="n">chunk</span><span class="p">),</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>                <span class="s2">"meta"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"doc_id"</span><span class="p">:</span> <span class="n">doc_id</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">:</span> <span class="n">source</span><span class="p">},</span>
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>            <span class="p">}</span>
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">)</span>
+</span></code></pre></div>
+<p>用上一节的 <code>chunk_text</code> 初始化这条管道，对同一篇文档重复执行 <code>index_document</code>，<code>store</code> 的大小不会增长——幂等性就体现在这一行行为里。生产中 <code>store</code> 换成 Qdrant 的 <code>upsert</code> 或 pgvector 的 <code>INSERT ... ON CONFLICT</code>，语义相同。</p>
+<h2 id="_10">查询侧三件套：改写、混合检索、重排序<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
+<p>索引管道建好之后，镜头转到在线。用户敲出的问题，往往不是检索系统想要的查询——查询侧的三个环节就是用来弥合这个落差。</p>
+<h3 id="query-rewriting">查询改写（Query Rewriting）<a class="headerlink" href="#query-rewriting" title="Permanent link">&para;</a></h3>
+<p><strong>查询改写（Query Rewriting）</strong>是在检索之前，先用 LLM 把用户的原始输入改写成更适合检索的形式。三类典型问题对应三种改写：</p>
+<ul>
+<li><strong>指代与省略</strong>：多轮对话里用户说"那上海呢？"，单独嵌入这句话毫无意义。改写法：结合对话历史补全为"上海出差住宿标准是多少？"</li>
+<li><strong>口语与术语错位</strong>：用户说"打卡机坏了找谁"，制度里写的是"考勤设备故障报修流程"。改写法：生成多个措辞变体（Multi-Query），每个变体独立检索再合并结果</li>
+<li><strong>问题太短、特征太少</strong>：短查询的向量位于语义空间的"荒原"。改写法：HyDE（Hypothetical Document Embeddings）——先让 LLM 虚构一段"理想答案"，用这段虚构答案的向量去检索。虚构内容可能与事实有出入，但它在向量空间里离真实文档更近，这是截至 2026 年仍在广泛使用的技巧</li>
+</ul>
+<p>查询改写是性价比极高的优化：一次额外的模型调用，往往能把"检索不到"变成"检索得到"。但它也可能改坏——把用户的真实意图"润色"没了。所以改写策略和提示词一样要纳入版本管理（见第 3 章的提示词版本化），并纳入评估。</p>
+<h3 id="hybrid-search">混合检索（Hybrid Search）<a class="headerlink" href="#hybrid-search" title="Permanent link">&para;</a></h3>
+<p>纯向量检索有一个著名的盲区：<strong>精确字符串</strong>。错误码 <code>ERR-4521</code>、订单号 <code>PO-2026-0817</code>、产品型号 <code>X3000 Pro</code>——这些词的意义完全由字面决定，嵌入向量对它们的区分度很差。而关键词检索（以 BM25 算法为代表，Elasticsearch 与 PostgreSQL 全文检索都用它）恰恰擅长字面匹配，却对同义表达无能为力。</p>
+<p><strong>混合检索（Hybrid Search）</strong>让两路各干各的强项，再合并结果：向量路召回语义相关，关键词路召回字面精确。合并的常用算法是倒数排名融合（Reciprocal Rank Fusion, RRF）：不看两路的原始分数（它们量纲不同，没法直接比），只看每个文档在两路结果里的<strong>排名</strong>，排名越靠前贡献越大。文档 <span class="arithmatex">\(d\)</span> 的 RRF 得分定义如下，其中 <span class="arithmatex">\(r_i(d)\)</span> 是它在第 <span class="arithmatex">\(i\)</span> 路结果中的名次（从 1 开始），<span class="arithmatex">\(k\)</span> 是平滑常数，通常取 60：</p>
+<div class="arithmatex">\[ \mathrm{RRF}(d) = \sum_{i} \frac{1}{k + r_i(d)} \]</div>
+<p>在展示代码之前先说明：下面的 <code>rrf_fuse</code> 实现 RRF 融合，输入是若干路检索结果（每路是按相关性排好序的文档 ID 列表），输出是融合后的排序。例子故意构造了一个分裂场景：<code>doc_error</code> 在关键词路排第一（含错误码）但在向量路排第四，<code>doc_policy</code> 则相反——融合后两者如何排，跑一下就知道。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">rrf_fuse</span><span class="p">(</span><span class="n">result_lists</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">60</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="sd">"""RRF 融合多路检索结果，返回按融合得分降序的 (doc_id, score) 列表。"""</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">scores</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="k">for</span> <span class="n">ranked</span> <span class="ow">in</span> <span class="n">result_lists</span><span class="p">:</span>                 <span class="c1"># 每路：按相关性排序的 doc_id 列表</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">doc_id</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ranked</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>            <span class="n">scores</span><span class="p">[</span><span class="n">doc_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">doc_id</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="n">rank</span><span class="p">)</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">kv</span><span class="p">:</span> <span class="n">kv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">vector_hits</span>  <span class="o">=</span> <span class="p">[</span><span class="s2">"doc_policy"</span><span class="p">,</span> <span class="s2">"doc_faq"</span><span class="p">,</span> <span class="s2">"doc_news"</span><span class="p">,</span> <span class="s2">"doc_error"</span><span class="p">]</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">keyword_hits</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"doc_error"</span><span class="p">,</span> <span class="s2">"doc_policy"</span><span class="p">,</span> <span class="s2">"doc_archive"</span><span class="p">]</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="k">for</span> <span class="n">doc_id</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">rrf_fuse</span><span class="p">([</span><span class="n">vector_hits</span><span class="p">,</span> <span class="n">keyword_hits</span><span class="p">]):</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">doc_id</span><span class="si">:</span><span class="s2">12s</span><span class="si">}</span><span class="s2"> RRF=</span><span class="si">{</span><span class="n">score</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span></code></pre></div>
+<h3 id="reranking">重排序（Reranking）<a class="headerlink" href="#reranking" title="Permanent link">&para;</a></h3>
+<p>融合之后的列表，还可以再做一道精加工。<strong>重排序（Reranking）</strong>是用一个更精细但更慢的模型，对初检结果的前几十名重新打分排序。为什么需要两级？因为两阶段模型的结构不同：</p>
+<ul>
+<li><strong>初检（双编码器）</strong>：查询与文档各自独立编码成向量。快——文档向量可以离线预计算，在线只算一次查询向量；但查询与文档在计算时"没见过面"，相关性判断粗糙</li>
+<li><strong>重排（交叉编码器，Cross-Encoder）</strong>：把查询和候选文档拼在一起喂进模型联合编码。准得多——模型能看到两者的逐词交互；但每对都要单独算一次，无法预计算，所以只能处理几十个小名单</li>
+</ul>
+<p>这正是"快而粗筛、慢而精排"的经典工程分层：向量检索与 BM25 从百万块里捞出 top 50，交叉编码器把 50 精排成 top 5，只有 top 5 进入提示词。截至 2026 年，常用的重排手段包括 Cohere Rerank、开源的 bge-reranker 系列，以及直接让 LLM 打分（最贵但最灵活）。</p>
+<p>混合检索两路排名如何被 RRF 揉成一个列表，光看公式不够直观。下面的交互图把每一步的排名变化画给你看。</p>
+<h4 id="diagram-rrf">Diagram: 混合检索与 RRF 融合可视化<a class="headerlink" href="#diagram-rrf" title="Permanent link">&para;</a></h4>
+<iframe src="../../sims/hybrid-search-fusion/main.html" width="100%" height="522px" scrolling="no"></iframe>
+
+<p><a class="md-button" href="../../sims/hybrid-search-fusion/main.html">全屏运行：混合检索与 RRF 融合可视化</a></p>
+<p><a class="md-button md-button--primary" href="../../sims/hybrid-search-fusion/index.html">查看本模拟的教学规格</a></p>
+<h2 id="_11">检索评估：没有度量就没有调参<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
+<p>到这里，分块大小、改写策略、混合权重、重排开关——每个环节都有旋钮。没有评估，调这些旋钮就是蒙眼调音。<strong>检索评估（Retrieval Evaluation）</strong>的做法分两步：先造一个<strong>黄金测试集</strong>，再用固定指标衡量系统在它上面的表现。</p>
+<p>黄金测试集是几十到几百条"问题 + 应命中的文档块"配对。来源最好是真实的提问日志——HR 团队把上周被问到的 50 个问题和对应的制度条目整理出来，就是一份极佳的测试集。有了它，就可以定义指标：</p>
+<ul>
+<li><strong>召回率 Recall@k</strong>：前 k 条结果里，是否包含了应命中的块。RAG 最看重的指标——检索阶段漏掉的材料，生成阶段再强也救不回来</li>
+<li><strong>命中率 Hit Rate</strong>：在所有测试问题中，有多大比例的问题前 k 条里至少命中了一个正确块。与 Recall@k 互补，更贴近"用户一次提问的体验"</li>
+<li><strong>平均倒数排名 MRR（Mean Reciprocal Rank）</strong>：第一个正确结果排第几的倒数平均。第一名命中得 1 分，第二名得 1/2，越靠前越好——它衡量"正确答案被埋得多深"</li>
+</ul>
+<p>有了指标，调参就从玄学变成实验：把块大小从 512 改成 256，跑一遍黄金集，Recall@5 掉了四个点，改回去；打开 HyDE 改写，Hit Rate 涨了一截，保留。检索评估还可以独立定位故障层——端到端答案不对时，先看检索命中没有：没命中是索引、分块或改写的问题；命中了但答案错，是提示词与生成的问题；命中了、生成也忠实，但文档本身写错了，那是知识库的治理问题，RAG 不该背锅。</p>
+<p>下表归纳这个故障定位逻辑，三种症状与对应环节均已在上文展开。</p>
+<table>
+<thead>
+<tr>
+<th>症状</th>
+<th>故障层</th>
+<th>排查方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>检索结果里没有正确块</td>
+<td>检索层</td>
+<td>分块是否切碎关键结构、查询改写是否改坏意图、嵌入模型是否适配语种</td>
+</tr>
+<tr>
+<td>检索命中但答案没用对</td>
+<td>生成层</td>
+<td>提示词是否明确要求基于材料作答、上下文是否太长导致重点被淹没</td>
+</tr>
+<tr>
+<td>答案与检索内容一致但事实错误</td>
+<td>知识层</td>
+<td>文档过期、内容冲突、权威来源缺失——需要知识库治理而非调参</td>
+</tr>
+</tbody>
+</table>
+<p>截至 2026 年，RAGAS 等开源框架把这类评估部分自动化（包括用 LLM 生成测试问题、度量"答案对检索材料的忠实度"），但黄金集的人工整理无法省略——它锚定了你业务里"什么算对"。</p>
+<h2 id="_12">接地与引用追踪：让答案可信、可查、可纠正<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h2>
+<p>检索管道把正确的材料送到了模型面前，最后一环是确保模型<strong>老老实实基于材料说话</strong>。</p>
+<p><strong>接地（Grounding）</strong>指把模型的生成锚定在检索到的证据上，而不是它的参数化记忆上。落地手段是提示词工程（第 3 章）：在提示词中给出编号后的检索片段，明确要求"仅根据以下资料回答；资料中没有的信息，明确说明不知道，不得推测"。这句"允许说不知道"的指令至关重要——没有它，模型面对检索失败会本能地编造，RAG 系统的可信度就毁在这里。</p>
+<p><strong>引用追踪（Citation Tracking）</strong>是接地的孪生机制：要求模型在答案中为关键论断标注引用编号（如 [1][3]），系统再把编号映射回块携带的元数据（文档名、章节、URL），渲染成可点击的出处。员工看到的就不再是"住宿标准 550 元"，而是"住宿标准 550 元（来源：《差旅管理制度》2025 修订版，第 4.2 条）"——可追责性由此而来。</p>
+<p>引用追踪有一个必须工程化处理的坑：<strong>引用幻觉</strong>。模型可能引用了不存在的编号，或者引用了 [2] 但论断其实出自 [1]。防线是在生成之后加一道程序化校验：引用编号必须在本轮检索结果中存在；引用编号对应的块里，必须能找到与论断相关的关键词。校验不过的引用要么修正要么剔除——这一步是纯代码，不需要模型参与，便宜且确定。</p>
+<p>在展示代码之前先说明：下面两个函数演示接地提示词的组装与引用校验。<code>build_grounded_prompt</code> 把检索到的块编号后拼进提示词模板（模板思想见第 3 章）；<code>validate_citations</code> 用正则提取答案中的引用编号，逐一核对存在性，返回干净答案与非法引用列表。两者都是纯 Python，可直接运行。</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">build_grounded_prompt</span><span class="p">(</span><span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">chunks</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="sd">"""把检索块编号拼入接地提示词。chunks: [{"text":..., "meta":...}]"""</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">evidence</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'text'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">chunks</span><span class="p">))</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="k">return</span> <span class="p">(</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>        <span class="s2">"仅根据以下编号资料回答问题；资料不足时明确说明不知道。"</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        <span class="s2">"关键论断后用 [编号] 标注出处。</span><span class="se">\n\n</span><span class="s2">"</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">evidence</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">问题：</span><span class="si">{</span><span class="n">question</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="p">)</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="k">def</span><span class="w"> </span><span class="nf">validate_citations</span><span class="p">(</span><span class="n">answer</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">chunks</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">    </span><span class="sd">"""校验答案中的引用编号：必须存在于本轮检索结果中。"""</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="n">cited</span> <span class="o">=</span> <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\[(\d+)\]"</span><span class="p">,</span> <span class="n">answer</span><span class="p">)}</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="n">valid</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="n">hallucinated</span> <span class="o">=</span> <span class="n">cited</span> <span class="o">-</span> <span class="n">valid</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="k">return</span> <span class="n">answer</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">hallucinated</span><span class="p">)</span>
+</span></code></pre></div>
+<p>真实的校验还会做第二步：检查被引用块的文本与论断的关键词重叠度，防止"引对了编号、说错了内容"。这两道校验都不完美，但它们把引用错误从"无声的风险"变成"可度量的指标"——错误率可以监控、可以告警，这就是工程化与祈祷的区别。</p>
+<details class="microvideo">
+<summary>思维工具微课｜回答后面附了出处，点开却没有这句话　2 分 09 秒</summary>
+<p><video class="mv-video" controls preload="none" playsinline poster="../../assets/video/z3.jpg">
+  <source src="../../assets/video/z3.mp4" type="video/mp4">
+</video></p>
+<p><strong>这一集的思维工具：AI 起草、我来验证。</strong> 什么时候用：AI 的回答附了出处。怎么用：点开出处，一句一句对。局限：很花时间，先抽查要紧的。</p>
+<p><strong>看完选两件做：</strong></p>
+<ul>
+<li>玩一玩：给你的问答助手加一条：手册里没写，就说没写。</li>
+<li>审一审 AI：找一个带出处的 AI 回答，点开三个出处，看能对上几个。</li>
+<li>想一想自己：你转发过的“有出处”的话，点开看过吗。</li>
+</ul>
+<p><p class="mv-note">本片配音和部分画面由 AI 生成。</p></p>
+</details>
+<h2 id="rag">把 RAG 装进智能体<a class="headerlink" href="#rag" title="Permanent link">&para;</a></h2>
+<p>RAG 不是只能做问答机器人。放进第 1 章的智能体组件模型里，检索是最常见的<strong>工具</strong>之一：以函数调用或 MCP 工具的形式暴露"知识库检索"，智能体在 Agent Loop 中按需调用——需要制度依据时查一下，需要产品参数时再查一下。相比"每轮固定检索"的传统 RAG 流水线，智能体化的 RAG 有两个新特征：检索次数与时机由模型根据任务进展自主决定（这正是第 7 章"即时上下文"的思想）；检索结果作为工具输出进入对话历史，参与后续所有决策。</p>
+<p>这也带来新的工程约束：工具描述要写得像 API 文档（第 5 章），明确说明知识库覆盖什么、不覆盖什么，否则模型会对空结果做错误推断；检索结果要控制长度再进上下文，一次塞回上万 Token 的工具输出是上下文灾难的开端——这正是下一章的主题。</p>
+<p>下面这张全景图把本章的两条管道连成一张可点击的地图，方便你回顾每个环节的位置与输入输出。</p>
+<h4 id="diagram-rag">Diagram: RAG 双管道全景图<a class="headerlink" href="#diagram-rag" title="Permanent link">&para;</a></h4>
+<iframe src="../../sims/rag-pipeline-map/main.html" width="100%" height="542px" scrolling="no"></iframe>
+
+<p><a class="md-button" href="../../sims/rag-pipeline-map/main.html">全屏运行：RAG 双管道全景图</a></p>
+<p><a class="md-button md-button--primary" href="../../sims/rag-pipeline-map/index.html">查看本模拟的教学规格</a></p>
+<h2 id="_13">本章小结<a class="headerlink" href="#_13" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>检索增强生成（RAG）</strong>用"先检索、再生成"解决私有、时效、可追责三类知识问题，系统分为离线索引与在线查询两条管道</li>
+<li><strong>嵌入（Embedding）</strong>把语义编码为向量几何关系，<strong>语义搜索</strong>借此跨越关键词字面匹配；<strong>相似度度量</strong>默认选余弦相似度</li>
+<li><strong>向量数据库</strong>提供近似最近邻索引、元数据过滤与工程化能力；它是检索引擎，不是知识库的权威存储</li>
+<li><strong>分块</strong>决定检索粒度，<strong>分块大小权衡</strong>是精确性与语境完整性的此消彼长；从 256–512 Token 加 10%–15% 重叠起步，结构化内容整块保留</li>
+<li><strong>索引管道</strong>的工程要点是幂等增量更新、元数据伏笔与嵌入模型版本管理</li>
+<li>查询侧三件套——<strong>查询改写</strong>弥合表达落差，<strong>混合检索</strong>结合向量与 BM25 并用 RRF 融合，<strong>重排序</strong>用交叉编码器精排 top 候选</li>
+<li><strong>检索评估</strong>用黄金测试集加 Recall@k、Hit Rate、MRR 驱动调参，并按"检索层/生成层/知识层"定位故障</li>
+<li><strong>接地</strong>要求模型只基于证据作答并允许说不知道，<strong>引用追踪</strong>让每个论断可溯源，且必须用程序化校验防引用幻觉</li>
+<li>RAG 作为工具进入 Agent Loop 后，检索时机由智能体自主决定，这为下一章埋下了线索</li>
+</ul>
+<p>检索解决了"给智能体找对材料"的问题，但材料找到之后，怎么把它们和指令、历史、工具输出一起塞进有限的上下文窗口，是另一门学问——第 7 章上下文工程，我们就来管理这块智能体最稀缺的资源。</p>
+<hr />
+<p><strong>延伸阅读：</strong> <a href="references.html">精选参考文献</a></p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../05-tool-use-mcp/references.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Annotated References">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Annotated References
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="quiz.html" class="md-footer__link md-footer__link--next" aria-label="Next: Quiz">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Quiz
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 《智能体编程》编写组. Licensed under <a href="license/">CC BY-NC-SA 4.0</a> for non-commercial use.
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.action.edit", "navigation.expand", "navigation.path", "navigation.prune", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

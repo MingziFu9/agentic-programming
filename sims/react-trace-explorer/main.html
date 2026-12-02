@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReAct 循环轨迹回放器 MicroSim (p5.js)</title>
+    <script src="../lib/p5.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif; background: #f8f9fa; }
+        main { position: relative; }
+        main button {
+            background: #3F51B5; color: white; border: none; border-radius: 4px;
+            padding: 4px 12px; font-size: 14px; cursor: pointer;
+        }
+        main button:hover { background: #303F9F; }
+        main select { font-size: 14px; padding: 3px 4px; }
+        main label { font-size: 14px; }
+    </style>
+</head>
+<body>
+    <main></main>
+<script>
+// ReAct 循环轨迹回放器 react-trace-explorer
+// 画布总高度（供 iframe 高度同步脚本读取）
+const CANVAS_HEIGHT = 520;
+const CONTROL_HEIGHT = 46;
+
+let canvasWidth = 400;
+let drawHeight = CANVAS_HEIGHT - CONTROL_HEIGHT; // 474
+let canvasHeight = CANVAS_HEIGHT;
+let margin = 10;
+let defaultTextSize = 14;
+
+const INDIGO = '#3F51B5';
+const INDIGO_DARK = '#303F9F';
+const ORANGE = '#FF9800';
+const GREEN = '#2E7D32';
+const OBS_GREEN = '#2E8B57';
+
+const PHASE_COLOR = { Thought: INDIGO, Action: ORANGE, Observation: OBS_GREEN };
+const PHASE_CN = { Thought: '思考', Action: '行动', Observation: '观察' };
+const TRANS_DUR = 250; // 阶段颜色过渡 250ms
+
+// 场景：用户问「我的订单 1024 什么时候到？」
+const TASK_TEXT = '用户问题：我的订单 1024 什么时候到？';
+
+// 环境：模拟数据库（仅在被查询后揭示）
+const ENV_TABLES = {
+  orders:    { title: 'orders 表',    cols: 'id ｜ item ｜ status',            row: '1024 ｜ 《智能体编程》教材 ｜ 已发货' },
+  shipments: { title: 'shipments 表', cols: 'order_id ｜ carrier ｜ state ｜ eta', row: '1024 ｜ 顺丰 ｜ 运输中 ｜ 8月6日' }
+};
+
+// 内置轨迹：每拍含 阶段、文本、引用的历史条目 id
+const BEATS = [
+  { id: 'T1', phase: 'Thought',     text: '用户问订单 1024 的到货时间，需要先在 orders 表确认该订单的状态。', refs: [] },
+  { id: 'A1', phase: 'Action',      text: 'query(orders, id=1024)', refs: [], env: 'orders' },
+  { id: 'O1', phase: 'Observation', text: 'orders 表返回：{ item: "《智能体编程》教材", status: "已发货" }', refs: [], reveals: 'orders' },
+  { id: 'T2', phase: 'Thought',     text: '订单已发货，但还缺少物流详情，需要查询 shipments 表。', refs: ['O1'] },
+  { id: 'A2', phase: 'Action',      text: 'query(shipments, order_id=1024)', refs: [], env: 'shipments' },
+  { id: 'O2', phase: 'Observation', text: 'shipments 表返回：{ carrier: "顺丰", state: "运输中", eta: "8月6日" }', refs: [], reveals: 'shipments' },
+  { id: 'T3', phase: 'Thought',     text: '已拿到订单状态（O1）与物流时效（O2），信息齐备，可以组织最终答复。', refs: ['O1', 'O2'] },
+  { id: 'A3', phase: 'Action',      text: 'finish("订单 1024 已由顺丰发货，预计 8 月 6 日送达。")', refs: [] },
+  { id: 'O3', phase: 'Observation', text: '任务完成：答复已返回给用户。', refs: [], final: true }
+];
+
+// 回放状态
+let beatIndex = 0;         // 已推进拍数
+let lastBeatT = 0;         // 最近一拍时间戳
+let lastPhase = -1;        // 当前高亮阶段 0=T 1=A 2=O，-1 未开始
+let finished = false;
+let autoPlay = false;
+let lastAutoT = 0;
+let hideThought = false;
+let ctxEntries = [];       // 上下文面板条目 [{id,kind,text,revealT}]
+let ctxScroll = 0;
+let ctxView = null;
+let traceScroll = 0;
+let traceView = null;
+let traceLines = [];       // [{id,text,phase}]
+let envState = {};         // key -> {state:'hidden'|'flashing'|'revealed'}
+let hoverThought = null;
+let mouseOverCanvas = false;
+let flashPhase = 0;
+
+let nextBtn, autoBtn, resetBtn, hideThoughtChk;
+
+function setup() {
+  updateCanvasSize();
+  const canvas = createCanvas(canvasWidth, canvasHeight);
+  canvas.parent(document.querySelector('main'));
+  canvas.mouseOver(() => mouseOverCanvas = true);
+  canvas.mouseOut(() => mouseOverCanvas = false);
+  textFont('Segoe UI, Microsoft YaHei, sans-serif');
+
+  const cy = drawHeight + 8;
+  nextBtn = createButton('下一拍');
+  nextBtn.position(10, cy);
+  nextBtn.parent(document.querySelector('main'));
+  nextBtn.mousePressed(() => { autoPlay = false; autoBtn.html('自动播放'); advanceBeat(); });
+
+  autoBtn = createButton('自动播放');
+  autoBtn.position(88, cy);
+  autoBtn.parent(document.querySelector('main'));
+  autoBtn.mousePressed(toggleAuto);
+
+  resetBtn = createButton('重置');
+  resetBtn.position(174, cy);
+  resetBtn.parent(document.querySelector('main'));
+  resetBtn.mousePressed(resetAll);
+
+  hideThoughtChk = createCheckbox(' 隐藏 Thought（演示轨迹可读性损失）', false);
+  hideThoughtChk.position(240, cy + 3);
+  hideThoughtChk.parent(document.querySelector('main'));
+  hideThoughtChk.changed(() => { hideThought = hideThoughtChk.checked(); });
+
+  resetAll();
+  describe('ReAct 循环轨迹回放器：按 Thought、Action、Observation 三元组逐拍回放一次工具查询任务。上下文面板显示模型可见历史，环境面板中的数据库仅在被查询时揭示；思考气泡通过贝塞尔连线标出引用的观察。可切换隐藏 Thought 演示轨迹可读性损失。', LABEL);
+}
+
+function resetAll() {
+  beatIndex = 0; lastPhase = -1; finished = false;
+  autoPlay = false; autoBtn.html('自动播放');
+  ctxEntries = [{ id: 'Q', kind: 'task', text: TASK_TEXT, revealT: millis() }];
+  ctxScroll = 0; traceScroll = 0;
+  traceLines = [];
+  envState = { orders: { state: 'hidden' }, shipments: { state: 'hidden' } };
+  hoverThought = null;
+}
+
+function toggleAuto() {
+  if (finished) return;
+  autoPlay = !autoPlay;
+  autoBtn.html(autoPlay ? '暂停' : '自动播放');
+  lastAutoT = millis();
+}
+
+// 推进一拍（Thought → Action → Observation 循环）
+function advanceBeat() {
+  if (finished || beatIndex >= BEATS.length) return;
+  const beat = BEATS[beatIndex];
+  beatIndex++;
+  lastBeatT = millis();
+  lastPhase = beat.phase === 'Thought' ? 0 : beat.phase === 'Action' ? 1 : 2;
+
+  if (beat.phase === 'Thought') {
+    ctxEntries.push({ id: beat.id, kind: 'thought', text: beat.text, revealT: millis(), refs: beat.refs });
+  } else if (beat.phase === 'Action') {
+    ctxEntries.push({ id: beat.id, kind: 'action', text: beat.text, revealT: millis() });
+    if (beat.env) envState[beat.env].state = 'flashing'; // 环境数据行闪烁
+  } else { // Observation
+    ctxEntries.push({ id: beat.id, kind: 'obs', text: beat.text, revealT: millis() });
+    if (beat.reveals) envState[beat.reveals].state = 'revealed'; // 数据被取回
+  }
+  traceLines.push({ id: beat.id, text: '[' + beat.id + '] ' + beat.phase + ' ｜ ' + beat.text, phase: beat.phase });
+  ctxScroll = 0; traceScroll = 0;
+
+  if (beat.final || beatIndex >= BEATS.length) {
+    finished = true;
+    autoPlay = false; autoBtn.html('自动播放');
+  }
+}
+
+function draw() {
+  syncCanvasSize();
+
+  fill('aliceblue'); stroke('silver'); strokeWeight(1);
+  rect(0, 0, canvasWidth, drawHeight);
+  fill('white'); rect(0, drawHeight, canvasWidth, CONTROL_HEIGHT);
+
+  noStroke(); fill('black');
+  textAlign(CENTER, TOP); textSize(20); textStyle(BOLD);
+  text('ReAct 循环轨迹回放器', canvasWidth / 2, 6);
+  textStyle(NORMAL);
+
+  // 自动播放：每拍 800ms
+  if (autoPlay && !finished && millis() - lastAutoT >= 800) {
+    advanceBeat();
+    lastAutoT = millis();
+  }
+  if (mouseOverCanvas) flashPhase += 0.15;
+
+  drawTripletIndicator(canvasWidth / 2, 66);
+
+  const panelY = 106, panelH = 190;
+  const ctxW = canvasWidth * 0.55 - 15;
+  drawContextPanel(margin, panelY, ctxW, panelH);
+  drawEnvPanel(margin + ctxW + 10, panelY, canvasWidth - ctxW - margin * 2 - 10, panelH);
+
+  drawTraceArea(margin, panelY + panelH + 6, canvasWidth - margin * 2, drawHeight - (panelY + panelH + 6) - 6);
+
+  // 控制区状态
+  noStroke(); fill('#666666'); textAlign(RIGHT, CENTER); textSize(13);
+  const st = finished ? '任务完成（' + beatIndex + '/' + BEATS.length + ' 拍）' : '第 ' + beatIndex + '/' + BEATS.length + ' 拍';
+  text(st, canvasWidth - 10, drawHeight + CONTROL_HEIGHT / 2);
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+
+  if (hoverThought) drawThoughtTooltip(hoverThought);
+}
+
+// ---------------- 三元组环形指示器 ----------------
+function drawTripletIndicator(cx, cy) {
+  const gapX = Math.min(130, canvasWidth * 0.16);
+  const xs = [cx - gapX, cx, cx + gapX];
+  const names = ['Thought', 'Action', 'Observation'];
+  const t = Math.min(1, (millis() - lastBeatT) / TRANS_DUR);
+
+  // 节点间箭头 T→A→O
+  stroke('#AAAAAA'); strokeWeight(2);
+  drawArrow(xs[0] + 26, cy, xs[1] - 26, cy);
+  drawArrow(xs[1] + 26, cy, xs[2] - 26, cy);
+  // 首尾相接：O 回到 T 的下方弧线
+  noFill(); stroke('#AAAAAA');
+  bezier(xs[2], cy + 24, xs[2], cy + 46, xs[0], cy + 46, xs[0], cy + 24);
+  // 弧线箭头头（指向 T）
+  const ha = bezierPoint(xs[2], xs[2], xs[0], xs[0], 0.97);
+  const hb = bezierPoint(cy + 24, cy + 46, cy + 46, cy + 24, 0.97);
+  const ta = bezierTangent(xs[2], xs[2], xs[0], xs[0], 0.97);
+  const tb = bezierTangent(cy + 24, cy + 46, cy + 46, cy + 24, 0.97);
+  const ang = atan2(tb, ta);
+  push(); translate(ha, hb); rotate(ang);
+  fill('#AAAAAA'); noStroke();
+  triangle(6, 0, -4, -4, -4, 4);
+  pop();
+
+  for (let i = 0; i < 3; i++) {
+    const active = finished || i === lastPhase;
+    const r = (i === lastPhase && !finished) ? lerp(20, 27, t) : 20;
+    let base = color('white'), border = color('#BBBBBB');
+    if (finished) { base = color(GREEN); border = color(GREEN); }
+    else if (i === lastPhase) {
+      base = lerpColor(color('white'), color(PHASE_COLOR[names[i]]), t);
+      border = color(PHASE_COLOR[names[i]]);
+    }
+    fill(base); stroke(border); strokeWeight(active ? 3 : 1.5);
+    circle(xs[i], cy, r * 2);
+    noStroke(); fill(active && (finished || t > 0.5) ? 'white' : '#666666');
+    textAlign(CENTER, CENTER); textSize(12); textStyle(BOLD);
+    text(PHASE_CN[names[i]], xs[i], cy);
+    textStyle(NORMAL);
+    fill(active ? border : color('#555555')); textSize(13);
+    text(names[i], xs[i], cy - r - 12);
+  }
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+function drawArrow(x1, y1, x2, y2) {
+  line(x1, y1, x2, y2);
+  const ang = atan2(y2 - y1, x2 - x1);
+  push(); translate(x2, y2); rotate(ang);
+  fill('#AAAAAA'); noStroke();
+  triangle(6, 0, -4, -4, -4, 4);
+  pop();
+}
+
+// ---------------- 上下文面板 ----------------
+function drawContextPanel(px, py, pw, ph) {
+  fill('white'); stroke('silver'); strokeWeight(1);
+  rect(px, py, pw, ph, 8);
+  noStroke(); fill(INDIGO_DARK); textAlign(LEFT, TOP); textSize(14); textStyle(BOLD);
+  text('上下文面板 Context（模型可见历史）', px + 10, py + 6);
+  textStyle(NORMAL);
+
+  const gutterX = px + 16;          // 连线走线槽
+  const ex = px + 24, ew = pw - 34; // 条目区
+  const ay = py + 26, ah = ph - 32;
+
+  // 计算条目布局（自动换行，最多 2 行）
+  textSize(12);
+  const chipW = 30;
+  let items = [];
+  let totalH = 0;
+  for (const e of ctxEntries) {
+    if (e.kind === 'thought' && hideThought) continue;
+    const lines = wrapLines(e.text, ew - chipW - 14).slice(0, 2);
+    const h = 10 + lines.length * 15 + 6;
+    items.push({ e: e, lines: lines, h: h, y: totalH });
+    totalH += h + 6;
+  }
+  const maxScroll = Math.max(0, totalH - ah);
+  ctxScroll = constrain(ctxScroll, 0, maxScroll);
+  const offsetY = totalH - ah - ctxScroll;
+
+  // 先记录各条目中心 y（供连线使用）
+  let centers = {};
+  for (const it of items) centers[it.e.id] = { cy: ay + it.y - offsetY + it.h / 2, entry: it.e };
+
+  // 画引用连线（贝塞尔曲线，思考揭示时逐渐生长）
+  for (const it of items) {
+    if (it.e.kind !== 'thought' || !it.e.refs) continue;
+    const t = Math.min(1, (millis() - it.e.revealT) / 400);
+    const c1 = centers[it.e.id];
+    for (const refId of it.e.refs) {
+      if (!centers[refId]) continue;
+      const c0 = centers[refId];
+      const emphasized = hoverThought === it.e;
+      stroke(INDIGO); strokeWeight(emphasized ? 3 : 1.5);
+      noFill();
+      // 采样部分贝塞尔曲线实现生长动画
+      const steps = 24;
+      let prevX = ex, prevY = c1.cy;
+      for (let s = 1; s <= Math.max(1, Math.floor(steps * t)); s++) {
+        const tt = s / steps;
+        const bx = bezierPoint(ex, gutterX, gutterX, ex, tt);
+        const by = bezierPoint(c1.cy, c1.cy, c0.cy, c0.cy, tt);
+        line(prevX, prevY, bx, by);
+        prevX = bx; prevY = by;
+      }
+    }
+  }
+
+  // 画条目
+  hoverThought = null;
+  for (const it of items) {
+    const y = ay + it.y - offsetY;
+    if (y + it.h < ay || y > ay + ah) continue;
+    const e = it.e;
+    let bg, border, chip;
+    if (e.kind === 'task')   { bg = '#FFFFFF'; border = '#90A4AE'; chip = '#607D8B'; }
+    if (e.kind === 'thought'){ bg = '#E8EAF6'; border = INDIGO;    chip = INDIGO; }
+    if (e.kind === 'action') { bg = '#F5F5F5'; border = '#9E9E9E'; chip = '#757575'; }
+    if (e.kind === 'obs')    { bg = '#FFF3E0'; border = ORANGE;    chip = ORANGE; }
+    const hovered = e.kind === 'thought' && mouseX > ex && mouseX < ex + ew && mouseY > y && mouseY < y + it.h;
+    if (hovered) hoverThought = e;
+    fill(bg); stroke(border); strokeWeight(hovered ? 2.5 : 1);
+    rect(ex, y, ew, it.h, 6);
+    // 编号 chip
+    fill(chip); noStroke();
+    rect(ex + 4, y + 4, chipW, 16, 4);
+    fill('white'); textAlign(CENTER, CENTER); textSize(11); textStyle(BOLD);
+    text(e.id, ex + 4 + chipW / 2, y + 12);
+    textStyle(NORMAL);
+    noStroke(); fill('#333333'); textAlign(LEFT, TOP); textSize(12);
+    for (let i = 0; i < it.lines.length; i++) text(it.lines[i], ex + chipW + 12, y + 5 + i * 15);
+  }
+  ctxView = { x: px, y: ay, w: pw, h: ah, totalH: totalH };
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+// ---------------- 环境面板 ----------------
+function drawEnvPanel(px, py, pw, ph) {
+  fill('white'); stroke('silver'); strokeWeight(1);
+  rect(px, py, pw, ph, 8);
+  noStroke(); fill(INDIGO_DARK); textAlign(LEFT, TOP); textSize(14); textStyle(BOLD);
+  text('环境面板 Environment（模拟数据库）', px + 10, py + 6);
+  textStyle(NORMAL); textSize(12); fill('#888888');
+  text('数据仅在被 Action 查询后才揭示', px + 10, py + 24);
+
+  let y = py + 46;
+  for (const key of Object.keys(ENV_TABLES)) {
+    const tb = ENV_TABLES[key];
+    const st = envState[key].state;
+    // 表卡片
+    fill('#FAFAFA'); stroke('#DDDDDD');
+    rect(px + 10, y, pw - 20, 58, 6);
+    noStroke(); fill('#555555'); textSize(13); textStyle(BOLD);
+    text(tb.title, px + 18, y + 6);
+    textStyle(NORMAL); textSize(11); fill('#999999');
+    text(tb.cols, px + 18, y + 24);
+    // 数据行
+    const rowY = y + 40;
+    if (st === 'hidden') {
+      fill('#EEEEEE'); stroke('#CCCCCC');
+      rect(px + 18, rowY, pw - 36, 14, 3);
+      noStroke(); fill('#AAAAAA'); textSize(11);
+      text('—— 未查询 ——', px + 24, rowY + 1);
+    } else {
+      const flashing = st === 'flashing';
+      const a = flashing ? 120 + 100 * sin(flashPhase) : 255;
+      fill(255, 243, 224, a); stroke(ORANGE);
+      strokeWeight(flashing ? 2 : 1);
+      rect(px + 18, rowY, pw - 36, 14, 3);
+      noStroke(); fill(51, 51, 51, a); textSize(11);
+      text(ellipsize(tb.row, pw - 48), px + 24, rowY + 1);
+    }
+    y += 68;
+  }
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+// ---------------- 底部轨迹区 ----------------
+function drawTraceArea(px, py, pw, ph) {
+  if (ph < 50) return;
+  noStroke(); fill(INDIGO_DARK); textAlign(LEFT, TOP); textSize(14); textStyle(BOLD);
+  text('轨迹 Trace' + (hideThought ? '（已隐藏 Thought：只剩动作与结果，推理依据丢失）' : ''), px + 2, py);
+  textStyle(NORMAL);
+  const ay = py + 20, ah = ph - 20;
+  fill('#FAFAFA'); stroke('#DDDDDD');
+  rect(px, ay, pw, ah, 4);
+
+  textSize(12);
+  const lineH = 16, pad = 8;
+  let rows = [];
+  for (const ln of traceLines) {
+    if (ln.phase === 'Thought' && hideThought) continue;
+    const wrapped = wrapLines(ln.text, pw - pad * 2);
+    for (const r of wrapped) rows.push({ text: r, phase: ln.phase });
+  }
+  const totalH = rows.length * lineH;
+  const maxScroll = Math.max(0, totalH - ah);
+  traceScroll = constrain(traceScroll, 0, maxScroll);
+  const offsetY = totalH - ah - traceScroll;
+
+  let y = ay + pad - offsetY;
+  for (const r of rows) {
+    if (y > ay - lineH && y < ay + ah) {
+      noStroke(); fill(PHASE_COLOR[r.phase]);
+      textAlign(LEFT, TOP); textSize(12);
+      text(r.text, px + pad, y);
+    }
+    y += lineH;
+  }
+  traceView = { x: px, y: ay, w: pw, h: ah, totalH: totalH };
+  if (traceLines.length === 0) {
+    noStroke(); fill('#999999'); textAlign(CENTER, CENTER); textSize(13);
+    text('点击「下一拍」开始回放', px + pw / 2, ay + ah / 2);
+  }
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+function drawThoughtTooltip(e) {
+  const refsText = (!e.refs || e.refs.length === 0)
+    ? '本思考未引用任何 Observation（首轮思考基于任务本身）。'
+    : '本思考引用了：' + e.refs.join('、') + '（见面板左侧连线）。';
+  const tw = Math.min(320, canvasWidth * 0.45);
+  textSize(12);
+  const lines = wrapLines(refsText, tw - 16);
+  const th = lines.length * 16 + 14;
+  let tx = mouseX + 14, ty = mouseY + 12;
+  if (tx + tw > canvasWidth - 4) tx = canvasWidth - tw - 4;
+  if (ty + th > drawHeight - 4) ty = mouseY - th - 10;
+  fill(255, 255, 255, 245); stroke(INDIGO); strokeWeight(1);
+  rect(tx, ty, tw, th, 6);
+  noStroke(); fill('#333333'); textAlign(LEFT, TOP); textSize(12);
+  for (let i = 0; i < lines.length; i++) text(lines[i], tx + 8, ty + 7 + i * 16);
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+function mouseWheel(event) {
+  if (ctxView && mouseX > ctxView.x && mouseX < ctxView.x + ctxView.w &&
+      mouseY > ctxView.y && mouseY < ctxView.y + ctxView.h) {
+    ctxScroll += event.deltaY * 0.5;
+    return false;
+  }
+  if (traceView && mouseX > traceView.x && mouseX < traceView.x + traceView.w &&
+      mouseY > traceView.y && mouseY < traceView.y + traceView.h) {
+    traceScroll += event.deltaY * 0.5;
+    return false;
+  }
+}
+
+// ---------------- 工具函数 ----------------
+function wrapLines(s, maxW) {
+  const lines = []; let cur = '';
+  for (const ch of s) {
+    if (textWidth(cur + ch) > maxW && cur.length > 0) { lines.push(cur); cur = ch; }
+    else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function ellipsize(s, maxW) {
+  if (textWidth(s) <= maxW) return s;
+  while (s.length > 1 && textWidth(s + '…') > maxW) s = s.slice(0, -1);
+  return s + '…';
+}
+
+function syncCanvasSize() {
+  const w = Math.floor(document.querySelector('main').getBoundingClientRect().width);
+  if (w > 0 && w !== canvasWidth) {
+    canvasWidth = w;
+    resizeCanvas(canvasWidth, canvasHeight);
+  }
+}
+
+function updateCanvasSize() {
+  const w = Math.floor(document.querySelector('main').getBoundingClientRect().width);
+  if (w > 0) canvasWidth = w;
+}
+
+function windowResized() {
+  updateCanvasSize();
+  resizeCanvas(canvasWidth, canvasHeight);
+}
+</script>
+</body>
+</html>

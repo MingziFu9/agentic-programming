@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>子代理上下文隔离模拟</title>
+    <script src="../lib/p5.min.js"></script>
+    <style>
+        body {
+            margin: 0px;
+            padding: 0px;
+            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+        }
+        main { width: 100%; }
+        button { font-size: 14px; padding: 4px 12px; cursor: pointer; }
+        label { font-size: 14px; }
+    </style>
+</head>
+<body>
+    <main></main>
+    <script>
+// =====================================================================
+// 子代理上下文隔离模拟 subagent-context-isolation
+// 第 9 章 单智能体架构 Agent Architecture
+// 学习目标：分析宽探索子任务对主智能体上下文窗口的消耗（Analyzing），
+//          评估子代理模式在上下文预算上的收益与代价（Evaluating）。
+// =====================================================================
+
+// ---- 画布尺寸（canvasHeight 同步写入 metadata.json）----
+const CANVAS_HEIGHT = 520;
+let canvasWidth = 900;              // 响应式宽度
+let drawHeight = 435;               // 绘图区
+let controlHeight = 85;             // 控制区（2 排）
+let margin = 25;
+let defaultTextSize = 16;
+
+// ---- 模拟常量（教学示意数值）----
+const TOTAL_FILES = 20;             // 预置脚本：20 步文件搜索
+const BLOCK_TOKENS = 270;           // 每步中间输出长度（固定）
+const MAIN_CAP = 3500;              // 主上下文 Token 预算
+const SUB_CAP = 8000;               // 子代理上下文 Token 预算
+const SYS_TOKENS = 500;             // 主窗口初始系统提示
+const COMPRESS_TOKENS = 400;        // 压缩摘要占用
+const CONCLUSION_TOKENS = 60;       // 子代理返回结论占用
+const FOUND_FILES = [3, 11, 17];    // 命中目标函数的文件编号
+
+// ---- 状态 ----
+let mode = 'solo';                  // 'solo' 亲自执行 | 'sub' 派生子代理
+let step = 0;                       // 已搜索文件数
+let mainBlocks = [];                // 主窗口堆叠块 {tokens,label,col,flash}
+let subBlocks = [];                 // 子代理堆叠块
+let subAlpha = 0;                   // 子代理窗口透明度（300ms 过渡）
+let subVisible = false;
+let subClosing = false;
+let message = '';                   // 中央提示
+let messageUntil = 0;
+let compressFlashUntil = 0;         // 触顶红色闪烁
+let runDone = false;
+let conclusionAdded = false;
+let mouseOverCanvas = false;
+// 两种模式完成后的对比数据
+let soloResult = null;              // 亲自执行：主窗口峰值/是否压缩
+let subResult = null;               // 子代理模式：主窗口消耗
+
+// 控件
+let btnSolo, btnSub, btnStep, btnReset, chkTokens;
+
+function setup() {
+  updateCanvasSize();
+  const canvas = createCanvas(canvasWidth, CANVAS_HEIGHT);
+  canvas.parent(document.querySelector('main'));
+  canvas.mouseOver(() => mouseOverCanvas = true);
+  canvas.mouseOut(() => mouseOverCanvas = false);
+
+  const mainEl = document.querySelector('main');
+  btnSolo = createButton('亲自执行');
+  btnSolo.parent(mainEl); btnSolo.position(10, drawHeight + 8);
+  btnSolo.mousePressed(() => setMode('solo'));
+  btnSub = createButton('派生子代理');
+  btnSub.parent(mainEl); btnSub.position(100, drawHeight + 8);
+  btnSub.mousePressed(() => setMode('sub'));
+  btnStep = createButton('单步');
+  btnStep.parent(mainEl); btnStep.position(205, drawHeight + 8);
+  btnStep.mousePressed(doStep);
+  btnReset = createButton('重置');
+  btnReset.parent(mainEl); btnReset.position(270, drawHeight + 8);
+  btnReset.mousePressed(resetRun);
+  chkTokens = createCheckbox('显示 Token 计数', true);
+  chkTokens.parent(mainEl); chkTokens.position(canvasWidth - 170, drawHeight + 12);
+
+  resetRun();
+  describe('对比亲自执行与派生子代理两种模式下，20 次文件搜索的中间输出对主智能体上下文窗口的消耗。', LABEL);
+}
+
+function updateCanvasSize() {
+  const container = document.querySelector('main');
+  if (container) canvasWidth = container.offsetWidth;
+}
+function windowResized() {
+  updateCanvasSize();
+  resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+  chkTokens.position(canvasWidth - 170, drawHeight + 12);
+}
+
+function mainTotal() {
+  return mainBlocks.reduce((s, b) => s + b.tokens, 0);
+}
+function subTotal() {
+  return subBlocks.reduce((s, b) => s + b.tokens, 0);
+}
+
+function setMode(m) {
+  if (m === mode) return;
+  if (step > 0) resetRun();   // 运行中切换模式先重置
+  mode = m;
+}
+
+function resetRun() {
+  step = 0;
+  mainBlocks = [{ tokens: SYS_TOKENS, label: 'sys', col: '#9e9e9e', flash: 0 }];
+  subBlocks = [];
+  subAlpha = 0; subVisible = false; subClosing = false;
+  message = ''; messageUntil = 0; compressFlashUntil = 0;
+  runDone = false; conclusionAdded = false;
+  updateModeButtons();
+}
+function updateModeButtons() {
+  const active = 'background:#3f51b5;color:white;border:1px solid #3f51b5;border-radius:4px;';
+  const idle = 'background:white;color:#333;border:1px solid #999;border-radius:4px;';
+  btnSolo.elt.style.cssText = (mode === 'solo' ? active : idle);
+  btnSub.elt.style.cssText = (mode === 'sub' ? active : idle);
+}
+
+function showMessage(txt, ms) {
+  message = txt;
+  messageUntil = millis() + (ms || 1800);
+}
+
+function doStep() {
+  if (runDone) return;
+  if (mode === 'solo' && step >= TOTAL_FILES) return;
+  if (mode === 'sub' && step >= TOTAL_FILES) return;
+  step++;
+  const hit = FOUND_FILES.includes(step);
+
+  if (mode === 'solo') {
+    // 中间输出堆进主上下文，触顶则触发压缩
+    if (mainTotal() + BLOCK_TOKENS > MAIN_CAP) {
+      compressFlashUntil = millis() + 500;
+      showMessage('窗口耗尽，触发压缩（第 7 章）', 2600);
+      mainBlocks = [
+        { tokens: SYS_TOKENS, label: 'sys', col: '#9e9e9e', flash: 0 },
+        { tokens: COMPRESS_TOKENS, label: '压缩摘要', col: '#ff9800', flash: 0 }
+      ];
+    }
+    mainBlocks.push({
+      tokens: BLOCK_TOKENS,
+      label: 'f' + nf(step, 2),
+      col: hit ? '#388e3c' : '#5c6bc0',
+      flash: millis() + 600
+    });
+    if (hit) showMessage('命中！file_' + nf(step, 2) + ' 包含目标函数', 1500);
+    if (step === TOTAL_FILES) {
+      runDone = true;
+      const compressed = mainBlocks.some(b => b.label === '压缩摘要');
+      soloResult = { tokens: mainTotal(), compressed: compressed };
+      showMessage('搜索完成：主窗口被中间输出塞满，经历了压缩', 3200);
+    }
+  } else {
+    // 子代理模式：中间输出全部进子代理窗口
+    if (!subVisible && !subClosing) { subVisible = true; }
+    subBlocks.push({
+      tokens: BLOCK_TOKENS,
+      label: 'f' + nf(step, 2),
+      col: hit ? '#388e3c' : '#26a69a',
+      flash: millis() + 600
+    });
+    if (hit) showMessage('子代理命中 file_' + nf(step, 2), 1500);
+    if (step === TOTAL_FILES) {
+      // 搜索完成：子代理窗口淡出，主窗口只新增结论小块
+      subClosing = true;
+      showMessage('子代理返回结论：目标在 3 个文件中', 3200);
+      mainBlocks.push({
+        tokens: CONCLUSION_TOKENS,
+        label: '结论',
+        col: '#3f51b5',
+        flash: millis() + 1200
+      });
+      conclusionAdded = true;
+      runDone = true;
+      subResult = { tokens: mainTotal() };
+    }
+  }
+}
+
+// ---- 布局 ----
+function barGeom() {
+  const barW = 110, barH = 230, barY = 150;
+  return {
+    mainX: canvasWidth * 0.22 - barW / 2,
+    subX: canvasWidth * 0.78 - barW / 2,
+    barW: barW, barH: barH, barY: barY
+  };
+}
+
+// ---- 绘制 ----
+function draw() {
+  updateCanvasSize();
+  fill('aliceblue'); stroke('silver');
+  rect(0, 0, canvasWidth, drawHeight);
+  fill('white');
+  rect(0, drawHeight, canvasWidth, controlHeight);
+
+  // 子代理窗口透明度 300ms 过渡
+  if (mouseOverCanvas || true) {
+    const dt = deltaTime / 300;
+    if (subVisible && !subClosing) subAlpha = Math.min(1, subAlpha + dt);
+    else if (subClosing) subAlpha = Math.max(0, subAlpha - dt);
+  }
+
+  // 标题
+  noStroke(); fill('#1a3a6c');
+  textSize(22); textAlign(CENTER, TOP); textStyle(BOLD);
+  text('子代理上下文隔离模拟', canvasWidth / 2, 8);
+  textStyle(NORMAL); textSize(defaultTextSize);
+
+  // 任务面板
+  const px = margin, pw = canvasWidth - 2 * margin;
+  stroke('#c5cae9'); fill('white');
+  rect(px, 40, pw, 56, 8);
+  noStroke(); fill('#212529'); textSize(15); textAlign(LEFT, CENTER);
+  text('任务：在 20 个文件中搜索目标函数（每次搜索产生约 ' + BLOCK_TOKENS + ' tokens 中间输出）',
+       px + 14, 58);
+  fill('#555555'); textSize(14);
+  const modeTxt = mode === 'solo' ? '当前模式：亲自执行（中间输出堆进主上下文）'
+                                  : '当前模式：派生子代理（中间输出隔离在子代理窗口）';
+  text(modeTxt + '    进度：' + step + ' / ' + TOTAL_FILES, px + 14, 80);
+
+  drawCapacityBars();
+  drawCenterMessage();
+  drawCompareLine();
+
+  // 控制区标签
+  noStroke(); fill('#666666'); textSize(13); textAlign(LEFT, CENTER);
+  text('提示：先用「亲自执行」单步 20 次观察压缩，再「重置」后用「派生子代理」对比。',
+       240, drawHeight + 58);
+}
+
+function drawCapacityBars() {
+  const g = barGeom();
+  drawBar(g.mainX, g.barY, g.barW, g.barH, MAIN_CAP, mainBlocks,
+          '主智能体上下文', mainTotal(), 255, millis() < compressFlashUntil);
+  if (subAlpha > 0) {
+    drawBar(g.subX, g.barY, g.barW, g.barH, SUB_CAP, subBlocks,
+            '子代理上下文', subTotal(), subAlpha, false);
+  } else if (mode === 'sub' && !runDone) {
+    // 尚未派生时的占位提示
+    noStroke(); fill('#999999'); textSize(14); textAlign(CENTER, CENTER);
+    text('点击「单步」后\n子代理窗口在此派生', g.subX + g.barW / 2, g.barY + g.barH / 2);
+  }
+}
+
+function drawBar(x, y, w, h, cap, blocks, title, total, alpha, flashRed) {
+  push();
+  // 标题
+  noStroke(); fill(26, 58, 108, alpha * 255);
+  textSize(15); textAlign(CENTER, BOTTOM); textStyle(BOLD);
+  text(title, x + w / 2, y - 8);
+  textStyle(NORMAL);
+  // 外框（触顶闪烁红色）
+  if (flashRed) { stroke('#d32f2f'); strokeWeight(3); }
+  else { stroke('#666666'); strokeWeight(1); }
+  fill(255, 255, 255, alpha * 255);
+  rect(x, y, w, h);
+  strokeWeight(1);
+  // 自底向上堆叠块
+  let cy = y + h;
+  for (const b of blocks) {
+    const bh = (b.tokens / cap) * h;
+    cy -= bh;
+    const bc = color(b.col);
+    let a = alpha * 255;
+    if (b.flash && millis() < b.flash) a = alpha * (150 + 105 * sin(frameCount * 0.3));
+    fill(red(bc), green(bc), blue(bc), a);
+    noStroke();
+    rect(x + 1, cy, w - 2, Math.max(bh - 1, 1));
+    if (bh > 16 && b.tokens >= 200) {
+      fill(255, 255, 255, a); textSize(11); textAlign(CENTER, CENTER);
+      text(b.label, x + w / 2, cy + bh / 2);
+    }
+  }
+  // 刻度：25% / 50% / 75%
+  stroke(0, 0, 0, alpha * 60);
+  for (const f of [0.25, 0.5, 0.75]) {
+    line(x, y + h * (1 - f), x + 6, y + h * (1 - f));
+    line(x + w - 6, y + h * (1 - f), x + w, y + h * (1 - f));
+  }
+  noStroke(); fill(85, 85, 85, alpha * 255); textSize(11); textAlign(LEFT, CENTER);
+  text(Math.round(cap * 0.5) + '', x + w + 4, y + h * 0.5);
+  text(cap + '', x + w + 4, y + 6);
+  // Token 计数（开关控制）
+  if (chkTokens.checked()) {
+    fill(33, 37, 41, alpha * 255); textSize(13); textAlign(CENTER, TOP);
+    text(total + ' / ' + cap + ' tokens', x + w / 2, y + h + 6);
+    const pct = Math.round(100 * total / cap);
+    fill(pct > 90 ? color('#c62828') : color('#2e7d32'), alpha * 255);
+    text('已用 ' + pct + '%', x + w / 2, y + h + 22);
+  }
+  pop();
+}
+
+function drawCenterMessage() {
+  const g = barGeom();
+  const cx = canvasWidth / 2;
+  if (message && millis() < messageUntil) {
+    const w = Math.min(360, canvasWidth * 0.4);
+    stroke(255, 152, 0, 220); fill(255, 248, 225, 240);
+    rect(cx - w / 2, g.barY + 60, w, 56, 10);
+    noStroke(); fill('#bf6c00'); textSize(14); textAlign(CENTER, CENTER);
+    const lines = wrapText(message, w - 20, 14);
+    for (let i = 0; i < lines.length; i++) {
+      text(lines[i], cx, g.barY + 88 + (i - (lines.length - 1) / 2) * 18);
+    }
+  }
+  // 子代理 → 主代理 的结论箭头
+  if (conclusionAdded && subAlpha > 0.05) {
+    stroke(63, 81, 181, subAlpha * 255); strokeWeight(2);
+    const y = g.barY + 30;
+    line(g.subX - 8, y, g.mainX + g.barW + 8, y);
+    noStroke(); fill(63, 81, 181, subAlpha * 255);
+    triangle(g.mainX + g.barW + 8, y - 5, g.mainX + g.barW + 8, y + 5, g.mainX + g.barW + 16, y);
+    textSize(12); textAlign(CENTER, BOTTOM);
+    text('只回传结论 ' + CONCLUSION_TOKENS + ' tokens', cx, y - 6);
+    strokeWeight(1);
+  }
+}
+
+function drawCompareLine() {
+  // 两模式 Token 消耗对比（同步更新）
+  const y = 424;
+  noStroke(); textAlign(CENTER, CENTER); textSize(13);
+  let txt;
+  const soloNow = mode === 'solo' ? mainTotal() : (soloResult ? soloResult.tokens : null);
+  const subNow = mode === 'sub' ? mainTotal() : (subResult ? subResult.tokens : null);
+  const soloTxt = soloNow ? ('亲自执行：主窗口 ' + soloNow + ' tokens' +
+                 ((soloResult && soloResult.compressed) || (mode === 'solo' && mainBlocks.some(b => b.label === '压缩摘要')) ? '（已压缩）' : ''))
+               : '亲自执行：未运行';
+  const subTxt = subNow ? ('派生子代理：主窗口 ' + subNow + ' tokens') : '派生子代理：未运行';
+  txt = '主上下文消耗对比 —— ' + soloTxt + ' ｜ ' + subTxt;
+  fill('#333333');
+  text(txt, canvasWidth / 2, y);
+}
+
+function wrapText(str, maxW, size) {
+  textSize(size);
+  const lines = [];
+  let cur = '';
+  for (const ch of str) {
+    if (textWidth(cur + ch) > maxW && cur.length > 0) { lines.push(cur); cur = ch; }
+    else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+    </script>
+</body>
+</html>

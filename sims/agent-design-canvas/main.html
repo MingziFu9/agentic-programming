@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能体设计画布交互版</title>
+    <script src="../lib/p5.min.js"></script>
+    <style>
+        body {
+            margin: 0px;
+            padding: 0px;
+            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+        }
+        main { width: 100%; }
+        #layout { display: flex; align-items: flex-start; }
+        #layout.row { flex-direction: row; }
+        #layout.row #canvas-holder { flex: 0 0 62%; }
+        #layout.row #panel { flex: 1 1 auto; max-height: 598px; overflow-y: auto; }
+        #layout.col { flex-direction: column; }
+        #layout.col #canvas-holder { width: 100%; }
+        #layout.col #panel { width: 100%; box-sizing: border-box; }
+        #panel {
+            border-left: 2px solid #c5cae9;
+            padding: 10px 16px;
+            box-sizing: border-box;
+            min-height: 300px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #212529;
+        }
+        #layout.col #panel { border-left: none; border-top: 2px solid #c5cae9; }
+        #panel h3 { margin: 4px 0 8px 0; color: #1a3a6c; font-size: 18px; }
+        #panel h4 { margin: 12px 0 4px 0; color: #3f51b5; font-size: 15px; }
+        #panel p { margin: 4px 0; }
+        #panel .good { background: #e8f5e9; border-left: 4px solid #388e3c; padding: 6px 10px; border-radius: 0 6px 6px 0; }
+        #panel .bad  { background: #ffebee; border-left: 4px solid #d32f2f; padding: 6px 10px; border-radius: 0 6px 6px 0; }
+        #panel-foot { margin-top: 16px; border-top: 1px solid #dee2e6; padding-top: 10px; }
+        #panel-foot label { font-size: 14px; cursor: pointer; }
+        #prog-label { font-size: 14px; margin: 8px 0 4px 0; color: #333; }
+        #prog-bar { width: 100%; height: 14px; background: #e0e0e0; border-radius: 7px; overflow: hidden; }
+        #prog-fill { height: 100%; width: 0%; background: #ff9800; border-radius: 7px; transition: width .3s; }
+        #prog-done { font-size: 15px; font-weight: bold; color: #2e7d32; margin-top: 6px; min-height: 22px; }
+    </style>
+</head>
+<body>
+    <main>
+        <div id="layout" class="row">
+            <div id="canvas-holder"></div>
+            <div id="panel">
+                <div id="panel-body"></div>
+                <div id="panel-foot">
+                    <label><input type="checkbox" id="blankMode"/> 填空模式（切换为空白模板，对照自己的项目逐格口述练习）</label>
+                    <div id="prog-label">画布完整度：0 / 9</div>
+                    <div id="prog-bar"><div id="prog-fill"></div></div>
+                    <div id="prog-done"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+// =====================================================================
+// 智能体设计画布交互版 agent-design-canvas
+// 第 13 章 综合实战项目 Capstone Project
+// 学习目标：应用设计画布的九个栏目为真实任务完成架构决策（Applying），
+//          评估每个栏目的常见填写错误（Evaluating）。
+// =====================================================================
+
+// ---- 画布尺寸（canvasHeight 同步写入 metadata.json）----
+const CANVAS_HEIGHT = 600;
+let canvasWidth = 600;              // 响应式宽度（随布局模式变化）
+let margin = 20;
+let defaultTextSize = 16;
+
+// ---- 九宫格内容（配色复用学习图谱 13 色中的九色）----
+const CELLS = [
+  { name: '目标', en: 'Goal', col: 'SteelBlue', darkText: false,
+    def: '智能体要达成的、可验证的结果，以及不做什么。',
+    tip: '写清成功标准、约束条件与范围边界；能量化的尽量量化。',
+    good: '「客户之声」：把每周销售周报的生成时间从 2 小时压到 10 分钟，且数据口径与财务一致。',
+    bad: '只写「做一个周报助手」——没有可验证的成功标准，无法判断何时算完成。' },
+  { name: '干系人', en: 'Stakeholders', col: 'DarkSlateBlue', darkText: false,
+    def: '谁会使用、审核、或被智能体的输出影响。',
+    tip: '区分使用者、审批者、受影响者，标出谁拥有否决权。',
+    good: '使用者是区域销售经理；财务拥有口径审批权；IT 负责数据权限与审计。',
+    bad: '只写「用户」——分不清谁验收、谁能一票否决，上线后才发现漏了审批方。' },
+  { name: '环境画像', en: 'Environment', col: 'DarkGreen', darkText: false,
+    def: '智能体运行时可访问的系统、数据源与权限边界。',
+    tip: '列出 API、数据源、网络与权限约束；写明只读还是可写。',
+    good: '只读访问 CRM 报表接口；写入仅允许草稿目录；部署在内网，无公网访问。',
+    bad: '只写「能联网」——没有权限与数据边界，安全评审无法通过。' },
+  { name: '自主性', en: 'Autonomy', col: 'LimeGreen', darkText: true,
+    def: '哪些步骤自动执行，哪些必须人工确认。',
+    tip: '按风险分级（如 L0–L3），给出每级的升级与回退条件。',
+    good: '数据抓取与汇总全自动（L2）；对外发送邮件前必须人工确认（L1）。',
+    bad: '只写「全自动」三个字——没有分级依据，出了事故无法界定责任。' },
+  { name: '工作流', en: 'Workflow', col: 'Gold', darkText: true,
+    def: '任务拆解后的步骤，以及各步使用的编排模式。',
+    tip: '注明路由、流水线、并行、评估-优化分别用在哪一步，画出失败分支。',
+    good: '先按区域并行收集数据，再汇总成稿，最后评估-优化一轮后送审。',
+    bad: '只画一条直线流程——没有失败与重试分支，任何一步出错就整体卡死。' },
+  { name: '组件', en: 'Components', col: 'DarkGoldenrod', darkText: false,
+    def: '模型、记忆、工具、子代理的选型与分工。',
+    tip: '每个组件写一句「为什么是它」：成本、能力还是延迟。',
+    good: '主代理用旗舰模型保质量；检索子代理用小模型控成本；语义记忆存口径定义。',
+    bad: '罗列一堆模型名单——没有选型理由，预算和效果都无法评估。' },
+  { name: '行动空间', en: 'Action Space', col: 'Teal', darkText: false,
+    def: '智能体可调用的全部工具与动作清单。',
+    tip: '每个动作标注输入、输出与副作用；有副作用的动作单独标记。',
+    good: 'search_docs(query) → 摘要列表（只读）；send_email 有副作用，需二次确认。',
+    bad: '只写「调用各种工具」——动作与副作用不明，护栏无从下手。' },
+  { name: '风险护栏', en: 'Guardrails', col: 'DodgerBlue', darkText: false,
+    def: '防注入、防越权、兜底与降级策略。',
+    tip: '针对每条具体风险给出检测手段与处置动作，而不是口号。',
+    good: '检索到的网页内容一律视为不可信数据；其中出现指令则忽略并记录日志。',
+    bad: '只写「注意安全」——没有任何具体机制，等于没有护栏。' },
+  { name: '评估指标', en: 'Evaluation', col: 'MediumPurple', darkText: false,
+    def: '如何度量智能体是否达标，含基线与目标值。',
+    tip: '指标必须可自动计算或可抽检；给出当前基线与目标值。',
+    good: '周报事实正确率 ≥ 98%（评测集自动计算）；人工每周抽检 5 份。',
+    bad: '只写「效果好」——无法度量，也就无法回归与迭代。' }
+];
+
+// ---- 状态 ----
+let viewed = new Set();
+let selected = -1;
+let blankMode = false;
+let mouseOverCanvas = false;
+
+function setup() {
+  updateCanvasSize();
+  const canvas = createCanvas(canvasWidth, CANVAS_HEIGHT);
+  canvas.parent(document.getElementById('canvas-holder'));
+  canvas.mouseOver(() => mouseOverCanvas = true);
+  canvas.mouseOut(() => mouseOverCanvas = false);
+
+  document.getElementById('blankMode').addEventListener('change', function () {
+    blankMode = this.checked;
+  });
+  showIntro();
+  updateProgress();
+  describe('智能体设计画布九宫格：点击目标、干系人、环境画像、自主性、工作流、组件、行动空间、风险护栏、评估指标九个栏目，查看定义、填写要点与正误示例。', LABEL);
+}
+
+function updateCanvasSize() {
+  const holder = document.getElementById('canvas-holder');
+  const mainEl = document.querySelector('main');
+  if (!holder || !mainEl) return;
+  // 按宽度在「左右布局」与「上下布局」间切换
+  const w = mainEl.offsetWidth;
+  const layout = document.getElementById('layout');
+  if (w < 760) layout.className = 'col'; else layout.className = 'row';
+  canvasWidth = holder.offsetWidth;
+}
+
+function windowResized() {
+  updateCanvasSize();
+  resizeCanvas(canvasWidth, CANVAS_HEIGHT);
+}
+
+// ---- 面板内容 ----
+function showIntro() {
+  document.getElementById('panel-body').innerHTML =
+    '<h3>使用说明</h3>' +
+    '<p>智能体设计画布把一个智能体项目拆成 <b>九个必须作答的栏目</b>。' +
+    '逐格点击左侧九宫格，这里会显示该栏目的：</p>' +
+    '<p>· 栏目定义与填写要点<br/>· 一个填写正确的「客户之声」示例<br/>· 一个常见错误示例</p>' +
+    '<p>九格全部查看后，下方会点亮「画布完成」。之后可打开<b>填空模式</b>，' +
+    '对照空白模板为你自己的项目逐格口述答案。</p>';
+}
+function showCell(i) {
+  const c = CELLS[i];
+  document.getElementById('panel-body').innerHTML =
+    '<h3>' + (i + 1) + '. ' + c.name + ' <span style="color:#888;font-size:14px">' + c.en + '</span></h3>' +
+    '<h4>定义</h4><p>' + c.def + '</p>' +
+    '<h4>填写要点</h4><p>' + c.tip + '</p>' +
+    '<h4>正确示例</h4><p class="good">' + c.good + '</p>' +
+    '<h4>常见错误</h4><p class="bad">' + c.bad + '</p>';
+}
+function updateProgress() {
+  const n = viewed.size;
+  document.getElementById('prog-label').textContent = '画布完整度：' + n + ' / 9';
+  document.getElementById('prog-fill').style.width = Math.round(n / 9 * 100) + '%';
+  document.getElementById('prog-fill').style.background = n === 9 ? '#388e3c' : '#ff9800';
+  document.getElementById('prog-done').textContent =
+    n === 9 ? '画布完成——九个决策缺一不可。' : '';
+}
+
+// ---- 交互 ----
+function mousePressed() {
+  const g = gridGeom();
+  for (let i = 0; i < 9; i++) {
+    const r = cellRect(g, i);
+    if (mouseX >= r.x && mouseX <= r.x + r.s && mouseY >= r.y && mouseY <= r.y + r.s) {
+      selected = i;
+      viewed.add(i);
+      showCell(i);
+      updateProgress();
+      return;
+    }
+  }
+}
+
+// ---- 布局与绘制 ----
+function gridGeom() {
+  const gap = 12;
+  const topSpace = 62;
+  const s = Math.floor(Math.min((canvasWidth - 2 * margin - 2 * gap) / 3,
+                                (CANVAS_HEIGHT - topSpace - margin - 2 * gap) / 3));
+  const gridW = 3 * s + 2 * gap;
+  return { s: s, gap: gap, ox: (canvasWidth - gridW) / 2, oy: topSpace };
+}
+function cellRect(g, i) {
+  const row = Math.floor(i / 3), col = i % 3;
+  return { x: g.ox + col * (g.s + g.gap), y: g.oy + row * (g.s + g.gap), s: g.s };
+}
+
+function draw() {
+  updateCanvasSize();
+  // 背景
+  fill('aliceblue'); stroke('silver');
+  rect(0, 0, canvasWidth, CANVAS_HEIGHT);
+
+  // 标题
+  noStroke(); fill('#1a3a6c');
+  textSize(22); textAlign(CENTER, TOP); textStyle(BOLD);
+  text('智能体设计画布 Agent Design Canvas', canvasWidth / 2, 12);
+  textStyle(NORMAL); textSize(13); fill('#555555');
+  text(blankMode ? '填空模式：对照空白模板，为你的项目逐格口述答案'
+                 : '点击任意格子，在右侧查看该栏目的定义、要点与正误示例',
+     canvasWidth / 2, 40);
+
+  const g = gridGeom();
+  for (let i = 0; i < 9; i++) drawCell(g, i);
+}
+
+function drawCell(g, i) {
+  const r = cellRect(g, i);
+  const c = CELLS[i];
+  const hovered = mouseX >= r.x && mouseX <= r.x + r.s && mouseY >= r.y && mouseY <= r.y + r.s;
+  const bc = color(c.col);
+
+  if (blankMode) {
+    // 空白模板：无栏目名称，供口述练习
+    stroke('#9e9e9e'); fill('white');
+    strokeWeight(hovered ? 3 : 1.5);
+    if (hovered) stroke('#3f51b5');
+    rect(r.x, r.y, r.s, r.s, 10);
+    strokeWeight(1);
+    noStroke(); fill('#cfcfcf'); textSize(28); textAlign(CENTER, CENTER); textStyle(BOLD);
+    text(i + 1, r.x + r.s / 2, r.y + r.s / 2);
+    textStyle(NORMAL);
+    if (viewed.has(i)) drawViewedDot(r, bc);
+    return;
+  }
+
+  // 常态：白色格体 + 彩色标题带
+  stroke(selected === i ? '#ff9800' : bc);
+  strokeWeight(hovered || selected === i ? 3 : 1.5);
+  fill('white');
+  rect(r.x, r.y, r.s, r.s, 10);
+  strokeWeight(1);
+  // 标题带
+  noStroke(); fill(bc);
+  rect(r.x, r.y, r.s, 38, 10, 10, 0, 0);
+  fill(c.darkText ? '#212529' : 'white');
+  textSize(16); textAlign(CENTER, CENTER); textStyle(BOLD);
+  text((i + 1) + '. ' + c.name, r.x + r.s / 2, r.y + 19);
+  textStyle(NORMAL);
+  // 格体内容
+  noStroke(); fill('#555555'); textSize(13);
+  text(c.en, r.x + r.s / 2, r.y + 56);
+  fill('#888888'); textSize(12);
+  text('点击查看要点与示例', r.x + r.s / 2, r.y + r.s - 18);
+  // hover 高亮提示
+  if (hovered) {
+    noStroke(); fill(63, 81, 181, 18);
+    rect(r.x, r.y, r.s, r.s, 10);
+  }
+  if (viewed.has(i)) drawViewedDot(r, bc);
+}
+
+function drawViewedDot(r, bc) {
+  noStroke(); fill(bc);
+  circle(r.x + r.s - 14, r.y + (blankMode ? 14 : r.s - 14), 10);
+}
+    </script>
+</body>
+</html>

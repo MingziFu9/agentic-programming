@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能体执行轨迹查看器 MicroSim (p5.js)</title>
+    <script src="../lib/p5.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif; background: #f8f9fa; }
+        main { position: relative; }
+        main button {
+            background: #3F51B5; color: white; border: none; border-radius: 4px;
+            padding: 4px 12px; font-size: 14px; cursor: pointer;
+        }
+        main button:hover { background: #303F9F; }
+        main select { font-size: 14px; padding: 3px 4px; }
+    </style>
+</head>
+<body>
+    <main></main>
+<script>
+// 智能体执行轨迹查看器 agent-trace-viewer
+// 画布总高度（供 iframe 高度同步脚本读取）
+const CANVAS_HEIGHT = 520;
+const CONTROL_HEIGHT = 46;
+
+let canvasWidth = 400;
+let drawHeight = CANVAS_HEIGHT - CONTROL_HEIGHT; // 474
+let canvasHeight = CANVAS_HEIGHT;
+let margin = 10;
+let defaultTextSize = 14;
+
+const INDIGO = '#3F51B5';
+const INDIGO_DARK = '#303F9F';
+const ORANGE = '#FF9800';
+const GREEN = '#2E7D32';
+const CRIMSON = '#DC143C';
+
+const STAGES = ['Perceive', 'Plan', 'Act', 'Observe'];
+const STAGE_CN = { Perceive: '感知', Plan: '规划', Act: '行动', Observe: '观察' };
+const STAGE_COLOR = { Perceive: '#4682B4', Plan: INDIGO, Act: ORANGE, Observe: '#2E8B57' };
+const SWEEP_DUR = 180;   // 一轮中每个阶段高亮时长 ms
+const TRANS_DUR = 250;   // 阶段颜色过渡 250ms
+
+// 内置轨迹：每轮含 阶段、动作、参数、结果、理由 五个字段
+const SCRIPTS = {
+  calc: {
+    name: '计算器任务（成功）',
+    task: '任务：计算 (7+5)×9',
+    maxSteps: 10,
+    rounds: [
+      { phase: 'Act', action: 'add',  params: '7, 5',   result: '12',       reason: '任务要求先算括号内的加法，首步选择 add 工具。' },
+      { phase: 'Act', action: 'mul',  params: '12, 9',  result: '108',      reason: '选择 mul：因为上一步结果为 12，需再乘以 9。' },
+      { phase: 'Act', action: 'finish', params: '108',  result: '任务完成', reason: '两步计算已得到最终结果，无需更多工具调用，输出答案。' }
+    ],
+    final: '最终答案：108'
+  },
+  fix: {
+    name: '修测试任务（死循环）',
+    task: '任务：修复 test_login 失败',
+    maxSteps: 10,
+    rounds: [
+      { phase: 'Act', action: 'read', params: 'test_logs/auth.log',   result: 'AssertionError: 401 != 200 (test_login)', reason: '先读取测试日志，定位失败用例与报错信息。' },
+      { phase: 'Act', action: 'edit', params: 'src/auth.py',          result: '已修改 token 过期判断逻辑',              reason: '401 提示鉴权失败，疑似 token 过期判断有误。' },
+      { phase: 'Act', action: 'run',  params: 'pytest tests/test_login.py', result: '仍失败：401 != 200',               reason: '修改后需重新运行测试验证修复是否生效。' },
+      { phase: 'Act', action: 'edit', params: 'src/auth.py',          result: '仍失败：401 != 200',  reason: '再次微调同一处判断，与第 2 步思路雷同。' },
+      { phase: 'Act', action: 'run',  params: 'pytest tests/test_login.py', result: '仍失败：401 != 200', reason: '重复运行同一测试，没有引入新信息。' },
+      { phase: 'Act', action: 'edit', params: 'src/auth.py',          result: '仍失败：401 != 200',  reason: '第三次修改同一文件，动作开始重复。' },
+      { phase: 'Act', action: 'run',  params: 'pytest tests/test_login.py', result: '仍失败：401 != 200', reason: '动作-结果对与第 5 步完全一致，已进入死循环。' },
+      { phase: 'Act', action: 'edit', params: 'src/auth.py',          result: '仍失败：401 != 200',  reason: '未改变策略，继续重复相同修改。' },
+      { phase: 'Act', action: 'run',  params: 'pytest tests/test_login.py', result: '仍失败：401 != 200', reason: '重复动作不产生新观察，循环无法自行退出。' },
+      { phase: 'Act', action: 'edit', params: 'src/auth.py',          result: '仍失败：401 != 200',  reason: '第 10 步：达到 max_steps 上限，触发熔断。' }
+    ],
+    final: null
+  }
+};
+
+// 回放状态
+let scriptKey = 'calc';
+let currentRound = 0;      // 已完成轮数
+let sweeping = false;
+let sweepStart = 0;
+let stageChangeT = 0;
+let curStage = -1;
+let entries = [];          // [{round, line, reason, red, kind}] kind: round|final|breaker
+let traceScroll = 0;
+let traceView = null;
+let autoPlay = false;
+let lastAutoT = 0;
+let finished = false;      // 成功 或 熔断
+let breaker = false;
+let fadeA = 0;             // 切换脚本淡出遮罩 alpha
+let fadeDir = 0;           // 0 无, 1 淡出中, -1 淡入中
+let pendingScript = null;
+let hoverEntry = null;
+let mouseOverCanvas = false;
+let pulsePhase = 0;
+
+let stepBtn, autoBtn, resetBtn, scriptSelect;
+
+function setup() {
+  updateCanvasSize();
+  const canvas = createCanvas(canvasWidth, canvasHeight);
+  canvas.parent(document.querySelector('main'));
+  canvas.mouseOver(() => mouseOverCanvas = true);
+  canvas.mouseOut(() => mouseOverCanvas = false);
+  textFont('Segoe UI, Microsoft YaHei, sans-serif');
+
+  const cy = drawHeight + 8;
+  stepBtn = createButton('单步推进');
+  stepBtn.position(10, cy);
+  stepBtn.parent(document.querySelector('main'));
+  stepBtn.mousePressed(() => { autoPlay = false; autoBtn.html('自动播放'); startSweep(); });
+
+  autoBtn = createButton('自动播放');
+  autoBtn.position(96, cy);
+  autoBtn.parent(document.querySelector('main'));
+  autoBtn.mousePressed(toggleAuto);
+
+  resetBtn = createButton('重置');
+  resetBtn.position(182, cy);
+  resetBtn.parent(document.querySelector('main'));
+  resetBtn.mousePressed(() => loadScript(scriptKey));
+
+  scriptSelect = createSelect();
+  scriptSelect.position(canvasWidth - 215, 8);
+  scriptSelect.parent(document.querySelector('main'));
+  scriptSelect.option('计算器任务（成功）', 'calc');
+  scriptSelect.option('修测试任务（死循环）', 'fix');
+  scriptSelect.selected('calc');
+  scriptSelect.changed(() => { pendingScript = scriptSelect.value(); fadeDir = 1; });
+
+  loadScript('calc');
+  describe('智能体执行轨迹查看器：逐轮回放两条内置轨迹，左侧环形图高亮 Perceive、Plan、Act、Observe 当前阶段，右侧轨迹区逐行追加动作与结果。成功脚本三轮完成；死循环脚本从第 4 步开始重复并标红，第 10 步触发 max_steps 熔断。悬停轨迹行可查看决策理由。', LABEL);
+}
+
+function loadScript(key) {
+  scriptKey = key;
+  currentRound = 0;
+  sweeping = false; curStage = -1;
+  entries = []; traceScroll = 0;
+  autoPlay = false; autoBtn.html('自动播放');
+  finished = false; breaker = false;
+  hoverEntry = null;
+}
+
+function toggleAuto() {
+  if (finished) return;
+  autoPlay = !autoPlay;
+  autoBtn.html(autoPlay ? '暂停' : '自动播放');
+  lastAutoT = millis();
+}
+
+// 开始回放一轮（四个阶段快速扫过后追加轨迹行）
+function startSweep() {
+  if (finished || sweeping) return;
+  const script = SCRIPTS[scriptKey];
+  if (currentRound >= script.rounds.length) return;
+  sweeping = true;
+  sweepStart = millis();
+}
+
+function finishSweep() {
+  const script = SCRIPTS[scriptKey];
+  const r = script.rounds[currentRound];
+  const roundNo = currentRound + 1;
+  let red = 0;
+  if (scriptKey === 'fix' && roundNo >= 4) red = Math.min(1, 0.3 + (roundNo - 4) * 0.16);
+  entries.push({
+    round: roundNo,
+    line: '[step ' + roundNo + '] ' + r.action + '(' + r.params + ') → ' + r.result,
+    reason: r.reason, red: red, kind: 'round'
+  });
+  currentRound++;
+  sweeping = false; curStage = -1;
+  traceScroll = 0;
+
+  if (currentRound >= script.rounds.length) {
+    finished = true;
+    autoPlay = false; autoBtn.html('自动播放');
+    if (scriptKey === 'fix') {
+      breaker = true;
+      entries.push({ round: roundNo, line: '[熔断] 已达 max_steps=' + script.maxSteps + '，步数耗尽：升级人工处理', reason: 'max_steps 是智能体的安全阀：防止死循环无限消耗 Token 与时间。', red: 1, kind: 'breaker' });
+    } else {
+      entries.push({ round: roundNo, line: '[完成] ' + script.final, reason: '三轮内完成任务，轨迹结束。', red: 0, kind: 'final' });
+    }
+  }
+}
+
+function draw() {
+  syncCanvasSize();
+
+  fill('aliceblue'); stroke('silver'); strokeWeight(1);
+  rect(0, 0, canvasWidth, drawHeight);
+  fill('white'); rect(0, drawHeight, canvasWidth, CONTROL_HEIGHT);
+
+  noStroke(); fill('black');
+  textAlign(CENTER, TOP); textSize(20); textStyle(BOLD);
+  text('智能体执行轨迹查看器 Agent Trace Viewer', canvasWidth / 2, 8);
+  textStyle(NORMAL);
+
+  // 阶段扫过动画
+  if (sweeping) {
+    const idx = Math.floor((millis() - sweepStart) / SWEEP_DUR);
+    if (idx !== curStage && idx < 4) { curStage = idx; stageChangeT = millis(); }
+    if (idx >= 4) finishSweep();
+  }
+  // 自动播放：每秒一轮
+  if (autoPlay && !finished && !sweeping && millis() - lastAutoT >= 1000) {
+    startSweep();
+    lastAutoT = millis();
+  }
+  if (mouseOverCanvas) pulsePhase += 0.06;
+
+  const panelY = 44, panelH = drawHeight - 54;
+  const leftW = canvasWidth * 0.32;
+  drawLoopPanel(margin, panelY, leftW, panelH);
+  drawTracePanel(margin + leftW + 10, panelY, canvasWidth - leftW - margin * 2 - 10, panelH);
+
+  // 控制区状态
+  const script = SCRIPTS[scriptKey];
+  noStroke(); fill('#666666'); textAlign(RIGHT, CENTER); textSize(13);
+  text('第 ' + currentRound + '/' + script.rounds.length + ' 轮', canvasWidth - 10, drawHeight + CONTROL_HEIGHT / 2);
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+
+  // 悬停浮层（理由）
+  if (hoverEntry) drawTooltip(hoverEntry.reason);
+
+  // 脚本切换淡出/淡入
+  if (fadeDir !== 0) {
+    if (fadeDir === 1) {
+      fadeA += 18;
+      if (fadeA >= 255) { fadeA = 255; loadScript(pendingScript); fadeDir = -1; }
+    } else {
+      fadeA -= 18;
+      if (fadeA <= 0) { fadeA = 0; fadeDir = 0; }
+    }
+    noStroke(); fill(248, 249, 250, fadeA);
+    rect(0, 0, canvasWidth, canvasHeight);
+  }
+}
+
+// ---------------- 左侧：循环状态面板 ----------------
+function drawLoopPanel(px, py, pw, ph) {
+  fill('white'); stroke('silver'); strokeWeight(1);
+  rect(px, py, pw, ph, 8);
+  noStroke(); fill(INDIGO_DARK); textAlign(LEFT, TOP); textSize(15); textStyle(BOLD);
+  text('循环状态 Agent Loop', px + 10, py + 8);
+  textStyle(NORMAL);
+
+  const cx = px + pw / 2, cy = py + 100;
+  const R = Math.min(56, pw * 0.19, ph * 0.16);
+  const nodeR = Math.max(14, R * 0.4);
+  drawStageRing(cx, cy, R, nodeR);
+
+  // 状态区
+  const script = SCRIPTS[scriptKey];
+  const sy = cy + R + nodeR + 22;
+  noStroke(); textAlign(CENTER, TOP); textSize(13);
+  fill('#444444');
+  text(ellipsize(script.task, pw - 20), cx, sy);
+  text('max_steps = ' + script.maxSteps, cx, sy + 20);
+
+  let statusText, statusColor;
+  if (breaker) { statusText = '步数耗尽：升级人工处理'; statusColor = CRIMSON; }
+  else if (finished) { statusText = script.final + '（任务成功）'; statusColor = GREEN; }
+  else if (currentRound === 0 && !sweeping) { statusText = '等待回放：点击「单步推进」'; statusColor = '#666666'; }
+  else { statusText = '回放中：第 ' + (sweeping ? currentRound + 1 : currentRound) + ' 轮'; statusColor = INDIGO; }
+  fill(statusColor); textStyle(BOLD); textSize(14);
+  const lines = wrapLines(statusText, pw - 24);
+  for (let i = 0; i < lines.length; i++) text(lines[i], cx, sy + 48 + i * 20);
+  textStyle(NORMAL);
+
+  // 熔断时的额外提示
+  if (breaker) {
+    noStroke(); fill('#B85C00'); textSize(12);
+    const tip = wrapLines('观察：第 4 步起动作开始重复并逐行标红——这就是死循环失败模式的特征。', pw - 24);
+    for (let i = 0; i < tip.length; i++) text(tip[i], cx, sy + 48 + lines.length * 20 + 8 + i * 17);
+  }
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+function drawStageRing(cx, cy, R, nodeR) {
+  noFill(); stroke('#CCCCCC'); strokeWeight(2);
+  circle(cx, cy, R * 2);
+  for (let i = 0; i < 4; i++) {
+    const a = -HALF_PI + i * HALF_PI + HALF_PI / 2;
+    const axp = cx + cos(a) * R, ayp = cy + sin(a) * R;
+    const tx = -sin(a), ty = cos(a);
+    fill('#999999'); noStroke();
+    triangle(axp + tx * 6, ayp + ty * 6,
+             axp - tx * 4 - ty * 4, ayp - ty * 4 + tx * 4,
+             axp - tx * 4 + ty * 4, ayp - ty * 4 - tx * 4);
+  }
+  const t = Math.min(1, (millis() - stageChangeT) / TRANS_DUR);
+  for (let i = 0; i < 4; i++) {
+    const a = -HALF_PI + i * HALF_PI;
+    const nx = cx + cos(a) * R, ny = cy + sin(a) * R;
+    let base = color('white'), border = color('#BBBBBB');
+    if (breaker) { base = color(CRIMSON); border = color('#8B0000'); }
+    else if (finished) { base = lerpColor(color('white'), color(GREEN), 1); border = color(GREEN); }
+    else if (sweeping && i === curStage) {
+      base = lerpColor(color('white'), color(STAGE_COLOR[STAGES[i]]), t);
+      border = color(STAGE_COLOR[STAGES[i]]);
+    } else if (sweeping && i < curStage) {
+      base = lerpColor(color('white'), color(STAGE_COLOR[STAGES[i]]), 0.35);
+      border = color(STAGE_COLOR[STAGES[i]]);
+    }
+    const active = breaker || finished || (sweeping && i === curStage);
+    fill(base); stroke(border); strokeWeight(active ? 3 : 1.5);
+    circle(nx, ny, nodeR * 2);
+    noStroke(); fill(active ? border : color('#555555'));
+    textSize(12); textStyle(active ? BOLD : NORMAL); textAlign(CENTER, CENTER);
+    const lx = cx + cos(a) * (R + nodeR + 28);
+    const ly2 = cy + sin(a) * (R + nodeR + 14);
+    text(STAGES[i], a === -HALF_PI ? nx : lx, a === HALF_PI ? ny + nodeR + 12 : ly2);
+    fill(active ? 'white' : '#666666'); textSize(11);
+    text(STAGE_CN[STAGES[i]], nx, ny);
+    textStyle(NORMAL);
+  }
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+// ---------------- 右侧：Trace 滚动区 ----------------
+function drawTracePanel(px, py, pw, ph) {
+  fill('white'); stroke('silver'); strokeWeight(1);
+  rect(px, py, pw, ph, 8);
+  noStroke(); fill(INDIGO_DARK); textAlign(LEFT, TOP); textSize(15); textStyle(BOLD);
+  text('执行轨迹 Trace（悬停行查看决策理由）', px + 10, py + 8);
+  textStyle(NORMAL);
+
+  const ax = px + 10, ay = py + 32, aw = pw - 20, ah = ph - 42;
+  fill('#FAFAFA'); stroke('#DDDDDD');
+  rect(ax, ay, aw, ah, 4);
+
+  textSize(13);
+  const lineH = 18, pad = 8;
+  let rows = [];
+  for (const e of entries) {
+    const wrapped = wrapLines(e.line, aw - pad * 2);
+    for (const ln of wrapped) rows.push({ text: ln, entry: e });
+  }
+  const totalH = rows.length * lineH;
+  const maxScroll = Math.max(0, totalH - ah);
+  traceScroll = constrain(traceScroll, 0, maxScroll);
+  const offsetY = totalH - ah - traceScroll;
+
+  hoverEntry = null;
+  let y = ay + pad - offsetY;
+  for (const r of rows) {
+    if (y > ay - lineH && y < ay + ah) {
+      // 悬停检测
+      const hovered = mouseX > ax && mouseX < ax + aw && mouseY > y && mouseY < y + lineH;
+      if (r.entry.red > 0) {
+        noStroke(); fill(255, 235 - r.entry.red * 60, 235 - r.entry.red * 60);
+        rect(ax + 2, y - 1, aw - 4, lineH, 2);
+      }
+      if (hovered) {
+        noStroke(); fill(63, 81, 181, 28);
+        rect(ax + 2, y - 1, aw - 4, lineH, 2);
+        hoverEntry = r.entry;
+      }
+      noStroke();
+      if (r.entry.kind === 'breaker') fill(CRIMSON);
+      else if (r.entry.kind === 'final') fill(GREEN);
+      else fill(lerpColor(color('#333333'), color(CRIMSON), r.entry.red));
+      textAlign(LEFT, TOP); textSize(13);
+      textStyle(r.entry.kind !== 'round' ? BOLD : NORMAL);
+      text(r.text, ax + pad, y);
+      textStyle(NORMAL);
+    }
+    y += lineH;
+  }
+  traceView = { x: ax, y: ay, w: aw, h: ah, totalH: totalH };
+  if (entries.length === 0) {
+    noStroke(); fill('#999999'); textAlign(CENTER, CENTER); textSize(13);
+    text('点击「单步推进」回放第一轮', ax + aw / 2, ay + ah / 2);
+  }
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+function drawTooltip(reasonText) {
+  const tw = Math.min(300, canvasWidth * 0.4);
+  textSize(12);
+  const lines = wrapLines('理由：' + reasonText, tw - 16);
+  const th = lines.length * 16 + 14;
+  let tx = mouseX + 14, ty = mouseY + 12;
+  if (tx + tw > canvasWidth - 4) tx = canvasWidth - tw - 4;
+  if (ty + th > drawHeight - 4) ty = mouseY - th - 10;
+  fill(255, 255, 255, 245); stroke(INDIGO); strokeWeight(1);
+  rect(tx, ty, tw, th, 6);
+  noStroke(); fill('#333333'); textAlign(LEFT, TOP); textSize(12);
+  for (let i = 0; i < lines.length; i++) text(lines[i], tx + 8, ty + 7 + i * 16);
+  textAlign(LEFT, CENTER); textSize(defaultTextSize);
+}
+
+function mouseWheel(event) {
+  if (traceView && mouseX > traceView.x && mouseX < traceView.x + traceView.w &&
+      mouseY > traceView.y && mouseY < traceView.y + traceView.h) {
+    traceScroll += event.deltaY * 0.5;
+    return false;
+  }
+}
+
+// ---------------- 工具函数 ----------------
+function wrapLines(s, maxW) {
+  const lines = []; let cur = '';
+  for (const ch of s) {
+    if (textWidth(cur + ch) > maxW && cur.length > 0) { lines.push(cur); cur = ch; }
+    else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function ellipsize(s, maxW) {
+  if (textWidth(s) <= maxW) return s;
+  while (s.length > 1 && textWidth(s + '…') > maxW) s = s.slice(0, -1);
+  return s + '…';
+}
+
+function syncCanvasSize() {
+  const w = Math.floor(document.querySelector('main').getBoundingClientRect().width);
+  if (w > 0 && w !== canvasWidth) {
+    canvasWidth = w;
+    resizeCanvas(canvasWidth, canvasHeight);
+    scriptSelect.position(canvasWidth - 215, 8);
+  }
+}
+
+function updateCanvasSize() {
+  const w = Math.floor(document.querySelector('main').getBoundingClientRect().width);
+  if (w > 0) canvasWidth = w;
+}
+
+function windowResized() {
+  updateCanvasSize();
+  resizeCanvas(canvasWidth, canvasHeight);
+  scriptSelect.position(canvasWidth - 215, 8);
+}
+</script>
+</body>
+</html>

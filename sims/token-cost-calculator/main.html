@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- CANVAS_HEIGHT: 540 -->
+<title>智能体任务成本计算器</title>
+<script src="../lib/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, sans-serif;
+    background: #ffffff;
+    color: #212529;
+  }
+  #container {
+    width: 100%;
+    max-width: 880px;
+    height: 540px;
+    margin: 0 auto;
+    padding: 8px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #3f51b5;
+    flex: 0 0 auto;
+  }
+  header h1 { font-size: 17px; color: #303f9f; }
+  header .note { font-size: 12px; color: #8a8a8a; }
+  #main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 12px;
+    padding-top: 8px;
+  }
+  #chart-wrap {
+    flex: 1 1 62%;
+    min-width: 0;
+    position: relative;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  #panel {
+    flex: 1 1 38%;
+    min-width: 0;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    overflow-y: auto;
+  }
+  #panel h2 { font-size: 13px; color: #303f9f; margin-bottom: 4px; }
+  .slider-row { margin-bottom: 5px; }
+  .slider-row label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 1px;
+  }
+  .slider-row label .val { color: #f57c00; font-weight: 700; }
+  .slider-row input[type=range] { width: 100%; accent-color: #3f51b5; }
+  .field { margin: 6px 0; font-size: 12.5px; }
+  .field select {
+    width: 100%;
+    padding: 4px;
+    font-size: 12.5px;
+    border: 1px solid #bdbdbd;
+    border-radius: 5px;
+    margin-top: 2px;
+  }
+  #price-tag {
+    font-size: 11.5px;
+    color: #555;
+    background: #fff8e1;
+    border: 1px solid #ffe0b2;
+    border-radius: 5px;
+    padding: 4px 6px;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    margin: 8px 0 2px;
+    cursor: pointer;
+  }
+  .toggle-row input { accent-color: #f57c00; }
+  #summary {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    border-top: 1px dashed #cfd8dc;
+    padding-top: 6px;
+  }
+  #summary b { color: #303f9f; }
+  #summary .save { color: #2e7d32; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="container">
+  <header>
+    <h1>智能体任务成本计算器</h1>
+    <span class="note">成本 = 输入 Token × 输入单价 + 输出 Token × 输出单价 · 示例价格，非真实定价</span>
+  </header>
+  <div id="main">
+    <div id="chart-wrap"><canvas id="chart"></canvas></div>
+    <div id="panel">
+      <h2>任务参数</h2>
+      <div class="slider-row">
+        <label><span>轮次数</span><span class="val" id="rounds-val">15</span></label>
+        <input type="range" id="rounds" min="1" max="40" step="1" value="15">
+      </div>
+      <div class="slider-row">
+        <label><span>首轮输入 Token</span><span class="val" id="first-val">4000</span></label>
+        <input type="range" id="first" min="500" max="20000" step="100" value="4000">
+      </div>
+      <div class="slider-row">
+        <label><span>每轮新增输入 Token</span><span class="val" id="add-val">800</span></label>
+        <input type="range" id="add" min="0" max="5000" step="50" value="800">
+      </div>
+      <div class="slider-row">
+        <label><span>每轮输出 Token</span><span class="val" id="out-val">600</span></label>
+        <input type="range" id="out" min="100" max="2000" step="50" value="600">
+      </div>
+      <div class="field">
+        <label for="model">模型档位</label>
+        <select id="model">
+          <option value="flagship">旗舰</option>
+          <option value="mid" selected>中档</option>
+          <option value="lite">轻量</option>
+        </select>
+        <div id="price-tag"></div>
+      </div>
+      <label class="toggle-row">
+        <input type="checkbox" id="compare">
+        对比模式：叠加「每轮新增输入减半」情景的累计成本
+      </label>
+      <div id="summary"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// CANVAS_HEIGHT: 540
+const CANVAS_HEIGHT = 540;
+
+// 三组教学示例单价（元 / 百万 Token），非真实定价
+const MODELS = {
+  flagship: { name: '旗舰', inPrice: 30,  outPrice: 90 },
+  mid:      { name: '中档', inPrice: 8,   outPrice: 24 },
+  lite:     { name: '轻量', inPrice: 1.5, outPrice: 6  }
+};
+
+let rounds = 15, firstInput = 4000, addInput = 800, outTokens = 600;
+let modelKey = 'mid', compareMode = false;
+
+// 成本公式：与章节 Python 示例一致
+function computeSeries(first, add, out, prices, n) {
+  const inCosts = [], outCosts = [], cum = [];
+  let c = 0;
+  for (let i = 0; i < n; i++) {
+    const inTok = first + i * add;
+    const ic = inTok * prices.inPrice / 1e6;
+    const oc = out * prices.outPrice / 1e6;
+    inCosts.push(ic);
+    outCosts.push(oc);
+    c += ic + oc;
+    cum.push(c);
+  }
+  return { inCosts, outCosts, cum, total: c };
+}
+
+function fmt(v) {
+  return '¥' + v.toFixed(v < 1 ? 4 : 2);
+}
+
+const INDIGO = '#3f51b5', ORANGE = '#f57c00', DARK = '#37474f', GREEN = '#2e7d32';
+
+const chart = new Chart(document.getElementById('chart'), {
+  type: 'bar',
+  data: {
+    labels: [],
+    datasets: [
+      {
+        type: 'bar', label: '输入成本（元/轮）', stack: 'cost',
+        data: [], backgroundColor: 'rgba(63,81,181,0.75)',
+        borderColor: INDIGO, borderWidth: 1, yAxisID: 'y', order: 2
+      },
+      {
+        type: 'bar', label: '输出成本（元/轮）', stack: 'cost',
+        data: [], backgroundColor: 'rgba(245,124,0,0.75)',
+        borderColor: ORANGE, borderWidth: 1, yAxisID: 'y', order: 2
+      },
+      {
+        type: 'line', label: '累计成本（元）',
+        data: [], borderColor: DARK, backgroundColor: DARK,
+        borderWidth: 2, pointRadius: 0, yAxisID: 'y1', order: 1, tension: 0.2
+      },
+      {
+        type: 'line', label: '累计成本 · 新增输入减半（元）',
+        data: [], borderColor: GREEN, backgroundColor: GREEN,
+        borderWidth: 2, borderDash: [6, 4], pointRadius: 0, yAxisID: 'y1',
+        order: 1, tension: 0.2, hidden: true
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    scales: {
+      x: {
+        stacked: true,
+        title: { display: true, text: '轮次', font: { size: 11 } },
+        ticks: { font: { size: 10 }, maxRotation: 0 }
+      },
+      y: {
+        stacked: true, beginAtZero: true, position: 'left',
+        title: { display: true, text: '单轮成本（元）', font: { size: 11 } },
+        ticks: { font: { size: 10 } }, grid: { color: '#eeeeee' }
+      },
+      y1: {
+        beginAtZero: true, position: 'right',
+        title: { display: true, text: '累计成本（元）', font: { size: 11 } },
+        ticks: { font: { size: 10 } }, grid: { drawOnChartArea: false }
+      }
+    },
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12 } },
+      tooltip: {
+        callbacks: {
+          label(ctx) {
+            return ctx.dataset.label + '：' + fmt(ctx.parsed.y);
+          }
+        }
+      }
+    }
+  }
+});
+
+function refresh() {
+  const prices = MODELS[modelKey];
+  const base = computeSeries(firstInput, addInput, outTokens, prices, rounds);
+  const alt = computeSeries(firstInput, addInput / 2, outTokens, prices, rounds);
+
+  chart.data.labels = Array.from({ length: rounds }, (_, i) => i + 1);
+  chart.data.datasets[0].data = base.inCosts;
+  chart.data.datasets[1].data = base.outCosts;
+  chart.data.datasets[2].data = base.cum;
+  chart.data.datasets[3].data = alt.cum;
+  chart.data.datasets[3].hidden = !compareMode;
+  chart.update();
+
+  document.getElementById('price-tag').innerHTML =
+    MODELS[modelKey].name + '档单价：输入 ¥' + prices.inPrice + ' / 百万 Token · ' +
+    '输出 ¥' + prices.outPrice + ' / 百万 Token<br>（示例价格，非真实定价）';
+
+  let html = '当前情景总成本：<b>' + fmt(base.total) + '</b>' +
+    '（输入 ' + fmt(base.inCosts.reduce((a, b) => a + b, 0)) +
+    ' + 输出 ' + fmt(base.outCosts.reduce((a, b) => a + b, 0)) + '）';
+  if (compareMode) {
+    const saved = base.total - alt.total;
+    const pct = base.total > 0 ? (saved / base.total * 100) : 0;
+    html += '<br>新增输入减半情景：<b>' + fmt(alt.total) + '</b>' +
+      ' · 节省 <span class="save">' + fmt(saved) + '（' + pct.toFixed(1) + '%）</span>';
+  }
+  document.getElementById('summary').innerHTML = html;
+}
+
+// 滑块事件防抖 100ms 后触发重算
+let debounceTimer = null;
+function scheduleRefresh() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(refresh, 100);
+}
+
+function bindSlider(id, valId, setter, formatter) {
+  document.getElementById(id).addEventListener('input', e => {
+    setter(parseFloat(e.target.value));
+    document.getElementById(valId).textContent = formatter(e.target.value);
+    scheduleRefresh();
+  });
+}
+bindSlider('rounds', 'rounds-val', v => { rounds = v; }, v => v);
+bindSlider('first', 'first-val', v => { firstInput = v; }, v => Number(v).toLocaleString());
+bindSlider('add', 'add-val', v => { addInput = v; }, v => Number(v).toLocaleString());
+bindSlider('out', 'out-val', v => { outTokens = v; }, v => Number(v).toLocaleString());
+
+document.getElementById('model').addEventListener('change', e => {
+  modelKey = e.target.value;
+  refresh();
+});
+document.getElementById('compare').addEventListener('change', e => {
+  compareMode = e.target.checked;
+  refresh();
+});
+
+window.addEventListener('resize', () => { chart.resize(); });
+document.getElementById('first-val').textContent = firstInput.toLocaleString();
+document.getElementById('add-val').textContent = addInput.toLocaleString();
+document.getElementById('out-val').textContent = outTokens.toLocaleString();
+refresh();
+</script>
+</body>
+</html>
